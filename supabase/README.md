@@ -34,3 +34,12 @@ A game's line stops moving at noon Eastern on its own day, except Saturday and S
 Each spread pick remembers the line it was made on. If the line moves, the pick stays and the card shows a note with a Got it button. If the favorite changes, the spread pick is cleared, the winner pick stays, and the card says so. Pickem picks never depend on the line.
 
 An existing database needs `migrations/002_line_lock_and_champions.sql` run once in the SQL editor. A new database only needs `schema.sql`.
+
+## Weeks, lock rule and rankings (migration 003)
+
+Run `migrations/003_weeks_rankings.sql` once in the SQL editor, after 002. It adds a lock rule per week
+(Friday noon or kickoff), several live weeks at once, deleting a week, and a rankings table. A fresh
+install gets all of this from `schema.sql`.
+
+The rankings job (`node scripts/sync.mjs rankings`, workflow "Update rankings") runs every 6 hours. It stores the
+College Football Playoff ranking when ESPN has one and the AP poll until then.

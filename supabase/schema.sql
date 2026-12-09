@@ -41,6 +41,7 @@ create table public.weeks (
   label text not null,            -- 'Week 13', 'Bowls', ...
   sort int not null,
   published boolean not null default false,
+  lines_lock text not null default 'noon' check (lines_lock in ('noon','kickoff')),
   created_at timestamptz not null default now(),
   unique (season, sort)
 );
@@ -85,6 +86,13 @@ create table public.champions (
   player_id uuid not null references public.players(id)
 );
 
+create table public.rankings (
+  team text primary key,
+  rank int not null check (rank between 1 and 25),
+  poll text not null check (poll in ('cfp','ap')),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.players enable row level security;
 alter table public.sessions enable row level security;
 alter table public.login_attempts enable row level security;
@@ -92,6 +100,7 @@ alter table public.weeks enable row level security;
 alter table public.games enable row level security;
 alter table public.picks enable row level security;
 alter table public.champions enable row level security;
+alter table public.rankings enable row level security;
 
 -- ---------- game rules enforced in the database ----------
 
@@ -107,11 +116,18 @@ $$;
 
 -- Once a game's line has locked its line and favorite are frozen, no matter who writes.
 -- A week holds at most 12 games.
+create function public.game_lock_at(k timestamptz, mode text) returns timestamptz
+language sql stable as $$
+  select case when mode = 'kickoff' then k else least(k, public.line_lock_at(k)) end
+$$;
+
 create function public.games_guard() returns trigger
 language plpgsql as $$
+declare mode text;
 begin
-  if tg_op = 'INSERT' or new.kickoff is distinct from old.kickoff then
-    new.line_locks_at := least(new.kickoff, public.line_lock_at(new.kickoff));
+  if tg_op = 'INSERT' or new.kickoff is distinct from old.kickoff or new.week_id is distinct from old.week_id then
+    select w.lines_lock into mode from public.weeks w where w.id = new.week_id;
+    new.line_locks_at := public.game_lock_at(new.kickoff, coalesce(mode, 'noon'));
   end if;
   if tg_op = 'UPDATE' and least(old.kickoff, coalesce(old.line_locks_at, old.kickoff)) <= now() then
     new.line := old.line;
@@ -246,7 +262,7 @@ begin
     return jsonb_build_object('week', null, 'players', '[]'::jsonb, 'games', '[]'::jsonb);
   end if;
   return jsonb_build_object(
-    'week', jsonb_build_object('id', w.id, 'label', w.label, 'season', w.season, 'sort', w.sort),
+    'week', jsonb_build_object('id', w.id, 'label', w.label, 'season', w.season, 'sort', w.sort, 'lines_lock', w.lines_lock),
     'players', (select coalesce(jsonb_agg(name order by name), '[]'::jsonb) from public.players where active),
     'games', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -276,10 +292,11 @@ create function public.list_weeks(p_token uuid) returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
   perform public._me(p_token);
-  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'season', season, 'label', label, 'sort', sort)
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'season', season, 'label', label, 'sort', sort, 'lines_lock', lines_lock)
                                     order by season desc, sort desc)
                    from public.weeks where published), '[]'::jsonb);
 end $$;
+
 
 -- Pick rules: the winner can be home or away. With the underdog as winner only ML is allowed.
 -- With the favorite as winner ML is not allowed. Both null clears the pick.
@@ -509,6 +526,54 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- Weeks that still have a game to play. More than one can be live at once.
+create function public.live_weeks(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', w.id, 'label', w.label, 'season', w.season, 'sort', w.sort, 'lines_lock', w.lines_lock,
+      'live', (select count(*) from public.games g where g.week_id = w.id and g.status <> 'final' and now() >= g.kickoff))
+      order by w.season, w.sort)
+    from public.weeks w
+    where w.published and exists (select 1 from public.games g where g.week_id = w.id and g.status <> 'final')
+  ), '[]'::jsonb);
+end $$;
+
+-- Switch a week between Friday-noon locks and kickoff locks. Lines that have already locked stay locked.
+create function public.host_set_week_options(p_token uuid, p_week uuid, p_lines_lock text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  if p_lines_lock not in ('noon', 'kickoff') then raise exception 'Unknown lock rule'; end if;
+  if not exists (select 1 from public.weeks where id = p_week) then raise exception 'Unknown week'; end if;
+  update public.weeks set lines_lock = p_lines_lock where id = p_week;
+  update public.games set line_locks_at = public.game_lock_at(kickoff, p_lines_lock)
+   where week_id = p_week and kickoff > now() and coalesce(line_locks_at, kickoff) > now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Deletes a week and the picks made on its games. The games return to the feed.
+create function public.host_delete_week(p_token uuid, p_week uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  if not exists (select 1 from public.weeks where id = p_week) then raise exception 'Unknown week'; end if;
+  delete from public.picks where game_id in (select id from public.games where week_id = p_week);
+  delete from public.weeks where id = p_week;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Team ranks for the site: the playoff ranking when it is out, otherwise the AP poll.
+create function public.get_rankings(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((select jsonb_object_agg(team, jsonb_build_object('rank', rank, 'poll', poll)) from public.rankings), '{}'::jsonb);
+end $$;
+
+
 -- ---------- permissions ----------
 
 revoke all on all tables in schema public from anon, authenticated;
@@ -520,7 +585,8 @@ grant execute on function
   public.host_feed(uuid), public.host_create_week(uuid, int, text),
   public.host_set_week_games(uuid, uuid, uuid[], text), public.host_publish_week(uuid, uuid, boolean),
   public.host_list_players(uuid), public.host_add_player(uuid, text), public.host_reset_code(uuid, uuid),
-  public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int)
+  public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int),
+  public.live_weeks(uuid), public.host_set_week_options(uuid, uuid, text), public.host_delete_week(uuid, uuid), public.get_rankings(uuid)
 to anon, authenticated;
 
 -- Make the API pick up the new functions right away

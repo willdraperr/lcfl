@@ -108,3 +108,23 @@ export function scoreUpdate(game, e) {
     down_distance: final ? null : e.down_distance, field_spot: final ? null : e.field_spot,
   };
 }
+
+// ESPN's rankings feed lists each poll with its ranked teams. Use the College Football Playoff
+// ranking when it has been released, otherwise the AP poll. Returns [{ team, rank, poll }].
+export function parseRankings(json, canon) {
+  const polls = (json && json.rankings) || [];
+  const named = (re) => polls.find(p => re.test(`${p.type || ''} ${p.name || ''} ${p.shortName || ''}`) && (p.ranks || []).length);
+  const cfp = named(/playoff|\bcfp\b/i);
+  const ap = named(/\bap\b/i);
+  const pick = cfp || ap;
+  if (!pick) return [];
+  const poll = pick === cfp ? 'cfp' : 'ap';
+  const out = [];
+  for (const r of pick.ranks) {
+    const rank = Number(r.current != null ? r.current : r.rank);
+    const t = r.team || {};
+    const name = t.location || t.displayName || t.name;
+    if (name && rank >= 1 && rank <= 25) out.push({ team: canon(name), rank, poll });
+  }
+  return out;
+}

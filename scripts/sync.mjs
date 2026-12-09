@@ -1,7 +1,8 @@
-// Usage: node scripts/sync.mjs odds | scores [--dry]
+// Usage: node scripts/sync.mjs odds | scores | rankings [--dry]
 // odds:   pulls spreads from The Odds API (costs 1 credit per run) and keeps lines current until kickoff.
 // scores: pulls live scores from ESPN's public scoreboard (free) while games are on.
-import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate } from './lib.mjs';
+// rankings: pulls the College Football Playoff ranking, or the AP poll until it is out (free).
+import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings } from './lib.mjs';
 
 const mode = process.argv[2], dry = process.argv.includes('--dry');
 const { SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
@@ -103,6 +104,18 @@ async function scores() {
   console.log(`Scores: ${live} live, ${final} final, ${rows.length} checked`);
 }
 
+async function rankings() {
+  const { json } = await getJson(`${ESPN}/rankings`);
+  const canon = await loadCanon();
+  const rows = parseRankings(json, canon);
+  if (!rows.length) { console.log('No poll with ranked teams in the feed, leaving the rankings as they are'); return; }
+  console.log(`Rankings: ${rows.length} teams from the ${rows[0].poll === 'cfp' ? 'College Football Playoff ranking' : 'AP poll'}`);
+  if (dry) { console.log(rows.slice(0, 5)); return; }
+  await sb('DELETE', '/rankings?rank=gte.0');
+  await sb('POST', '/rankings', rows);
+}
+
 if (mode === 'odds') await odds();
 else if (mode === 'scores') await scores();
+else if (mode === 'rankings') await rankings();
 else throw new Error('Usage: node scripts/sync.mjs odds|scores [--dry]');

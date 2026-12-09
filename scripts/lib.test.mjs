@@ -87,3 +87,27 @@ test('non-bowl headlines are ignored', () => {
   const e = parseEspnEvent(espn('pre', false, { notes: [{ headline: 'Rivalry Week' }] }), canon);
   assert.equal(e.bowl, '');
 });
+
+import { parseRankings } from './lib.mjs';
+test('rankings use the playoff ranking when it is out', () => {
+  const canon = makeCanon([{ location: 'Ohio State', short: 'Ohio State' }, { location: 'Navy', short: 'Navy' }]);
+  const feed = { rankings: [
+    { name: 'AP Top 25', type: 'ap', ranks: [{ current: 1, team: { location: 'Navy' } }] },
+    { name: 'College Football Playoff', type: 'cfp', ranks: [{ current: 1, team: { location: 'Ohio State' } }, { current: 2, team: { location: 'Navy' } }] },
+  ] };
+  const r = parseRankings(feed, canon);
+  assert.deepEqual(r.map(x => [x.team, x.rank, x.poll]), [['Ohio State', 1, 'cfp'], ['Navy', 2, 'cfp']]);
+});
+test('rankings fall back to the AP poll', () => {
+  const canon = makeCanon([{ location: 'Navy', short: 'Navy' }]);
+  const feed = { rankings: [
+    { name: 'AP Top 25', type: 'ap', ranks: [{ current: 22, team: { location: 'Navy' } }, { current: 30, team: { location: 'Nope' } }] },
+    { name: 'College Football Playoff', type: 'cfp', ranks: [] },
+    { name: 'Coaches Poll', type: 'usa', ranks: [{ current: 3, team: { location: 'Navy' } }] },
+  ] };
+  assert.deepEqual(parseRankings(feed, canon), [{ team: 'Navy', rank: 22, poll: 'ap' }]);
+});
+test('rankings are empty when no poll is ranked', () => {
+  assert.deepEqual(parseRankings({ rankings: [] }, makeCanon([])), []);
+  assert.deepEqual(parseRankings({}, makeCanon([])), []);
+});

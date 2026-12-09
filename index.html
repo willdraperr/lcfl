@@ -108,6 +108,10 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .helmet{position:relative;flex:none;width:64px;height:52px}
 .helmet .badge{position:absolute;inset:0;display:grid;place-items:center;font:900 16px var(--serif);color:var(--h);background:color-mix(in srgb,var(--h) 13%,var(--tile));border:1.5px solid var(--ui2);border-radius:4px}
 .helmet img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+:root[data-theme="dark"] .helmet img{background:#B7B5AC;border-radius:6px}
+.pr{margin-left:7px;font:600 12px var(--sans);color:var(--muted);white-space:nowrap}
+.wkchips{margin-bottom:14px}
+.cr .why{font:500 13px var(--sans);color:var(--muted)}
 .helmet.sm{width:38px;height:31px}
 .helmet.sm .badge{font-size:11px;border-width:1px}
 
@@ -198,7 +202,7 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .sit{display:flex;flex-wrap:wrap;gap:2px 18px;font:600 14px var(--sans);color:var(--muted);margin:-4px 0 12px}
 .sit b{color:var(--fg);font-weight:700}
 .res{overflow-x:auto}
-.rg{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(4,minmax(98px,1fr));min-width:580px}
+.rg{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(var(--np,4),minmax(98px,1fr));min-width:calc(180px + var(--np,4) * 98px)}
 .rg>div{padding:9px 10px;min-width:0;border-top:1.5px dotted var(--ui3)}
 .rg>.h{border-top:0;display:flex;align-items:flex-end;font:900 14px var(--serif)}
 .rg>.h.ln{font:600 12px var(--sans);color:var(--muted)}
@@ -206,6 +210,7 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .tmr{display:flex;align-items:center;gap:8px;min-width:0}
 .tmr+.tmr{margin-top:7px}
 .tmr .n{font:900 16px/1.15 var(--serif);min-width:0;overflow-wrap:anywhere}
+.tmr .n .pr{display:block;margin:3px 0 0}
 .tmr .sc{margin-left:auto;padding-left:6px;font:900 20px var(--serif);font-variant-numeric:tabular-nums lining-nums}
 .tmr.lose .n,.tmr.lose .sc{color:var(--muted);font-weight:700}
 .tmr .ball{flex:none}
@@ -386,6 +391,8 @@ const ABBR={'Cincinnati':'CIN','Alabama':'ALA','Appalachian State':'APP','Middle
 const HUES=['--hue-red','--hue-orange','--hue-yellow','--hue-green','--hue-cyan','--hue-blue','--hue-purple','--hue-magenta'];
 const abbr=t=>ABBR[t]||t.slice(0,3).toUpperCase();
 const lastName=n=>n.split(' ').pop();
+const rk=t=>{const r=state.ranks[t];return r?`<span class="pr" title="${r.poll==='cfp'?'College Football Playoff ranking':'AP poll'}">${r.poll==='ap'?'AP ':''}#${r.rank}</span>`:''};
+const atKickoff=g=>g.lockAt&&new Date(g.lockAt).getTime()===new Date(g.ko).getTime();
 const matchup=g=>g.home?`${abbr(g[g.home==='a'?'b':'a'])} at ${abbr(g[g.home])}`:`${abbr(g.a)} vs ${abbr(g.b)}`;
 const gameLabel=g=>g.bowl||g.name||matchup(g);
 function whenParts(g){
@@ -431,8 +438,8 @@ let FEED=[],FRIENDS=[],CHAMPS=[],BOARD=[];
 const LIMIT=12;
 const state={
   user:null,token:null,tab:'picks',rank:'pickem',open:null,week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
-  show:'all',accent:'orange',picks:{},loading:false,results:[],weekList:[],cache:{},
-  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',mode:'new',codes:{},champSeason:null,champPlayer:''}
+  show:'all',accent:'orange',picks:{},loading:false,results:[],weekList:[],cache:{},liveWeeks:[],weekId:null,ranks:{},
+  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},champSeason:null,champPlayer:''}
 };
 const VALID={show:['all','open','live','final']};
 try{const v=JSON.parse(localStorage.getItem('lcfl-view')||'{}');Object.keys(VALID).forEach(k=>{if(VALID[k].includes(v[k]))state[k]=v[k]})}catch(e){}
@@ -504,7 +511,7 @@ function chipFor(g){
 function openCard(g){
   const mine=state.picks[g.id]||{},f=g.fav,d=dogSide(g);
   const tile=side=>`<button class="tile" type="button" data-a="win" data-g="${g.id}" data-side="${side}" aria-pressed="${mine.w===side}">
-      ${helmet(g[side])}<span class="t"><span class="nm">${esc(g[side])}</span><span class="ln">${lineTxt(g,side)}</span></span></button>`;
+      ${helmet(g[side])}<span class="t"><span class="nm">${esc(g[side])}${rk(g[side])}</span><span class="ln">${lineTxt(g,side)}</span></span></button>`;
   const spread=`<button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="fav" aria-pressed="${mine.s==='fav'}" ${mine.w===d?'aria-disabled="true"':''}>${esc(g[f])} ${MINUS}${g.line.toFixed(1)}</button>
      <button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="dog" aria-pressed="${mine.s==='dog'}" ${mine.w===d?'aria-disabled="true"':''}>${esc(g[d])} +${g.line.toFixed(1)}</button>
      <button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="ml" aria-pressed="${mine.s==='ml'}" ${mine.w===f?'aria-disabled="true"':''}>${esc(g[d])} ML</button>`;
@@ -512,7 +519,7 @@ function openCard(g){
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>
     <div class="body"><div class="step"><div class="teams">${tile('a')}${tile('b')}</div></div>
     <div class="step"><div class="opts">${g.noline?'<span class="ln">Line not posted</span>':spread}</div>${note?`<div class="note" role="status"><span>${esc(note.text)}</span><button class="ghost" type="button" data-a="keep" data-g="${g.id}">Got it</button></div>`:''}</div></div>
-    <div class="foot"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${n} of ${FRIENDS.length||4} picked${g.lockAt&&!g.noline?`<span class="ll">${isLineLocked(g)?'Line locked':'Line locks '+esc(fmtLock(g))}</span>`:''}</div></article>`;
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${n} of ${FRIENDS.length||4} picked${g.lockAt&&!g.noline?`<span class="ll">${isLineLocked(g)?'Line locked':(atKickoff(g)?'Line locks at kickoff':'Line locks '+esc(fmtLock(g)))}</span>`:''}</div></article>`;
 }
 
 /* ---------- locked games: compact grid (teams stacked, friends as columns) ---------- */
@@ -533,13 +540,13 @@ function gridCard(g){
   const f=g.fav;
   const rows=['a','b'].map(s=>{
     const i=s==='a'?0:1,mine=score?score[i]:null,opp=score?score[1-i]:null;
-    return `<div class="tmr${score&&mine<opp?' lose':''}">${helmet(g[s],true)}<span class="n">${esc(g[s])}</span>${lv&&lv.poss===s?BALL:''}<span class="sc">${score?score[i]:''}</span></div>`;
+    return `<div class="tmr${score&&mine<opp?' lose':''}">${helmet(g[s],true)}<span class="n">${esc(g[s])}${rk(g[s])}</span>${lv&&lv.poss===s?BALL:''}<span class="sc">${score?score[i]:''}</span></div>`;
   }).join('');
   const heads=FRIENDS.map(n=>`<div class="h${n===state.user.name?' me':''}" title="${esc(n)}">${esc(lastName(n))}</div>`).join('');
   const cells=FRIENDS.map(n=>{const me=n===state.user.name;const pk=(g.others&&g.others[n])||(me?state.picks[g.id]:null);return pickCell(g,pk,score,fin,me)}).join('');
   const sit=lv?`<div class="sit">${[lv.q?`<span><b>${esc(qtrTxt(lv.q))}</b></span>`:'',lv.dd?`<span>${esc(lv.dd)}</span>`:'',lv.spot?`<span>${esc(lv.spot)}</span>`:'',coverTxt(g,score)].join('')}</div>`:'';
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>${sit}
-    <div class="res"><div class="rg"><div class="h ln">${g.noline?'':`${esc(abbr(g[f]))} ${g.line.toFixed(1)}`}</div>${heads}
+    <div class="res"><div class="rg" style="--np:${Math.max(FRIENDS.length,1)}"><div class="h ln">${g.noline?'':`${esc(abbr(g[f]))} ${g.line.toFixed(1)}`}</div>${heads}
     <div class="tm">${rows}</div>${cells}</div></div></article>`;
 }
 
@@ -575,6 +582,7 @@ function picksView(){
   const card=g=>status(g)==='open'?openCard(g):gridCard(g);
   return `<div class="split"><div class="main">
     <div class="head"><h1>${esc(state.week||'Picks')}</h1></div>
+    ${state.liveWeeks.length>1?`<div class="seg wkchips" role="group" aria-label="Week">${state.liveWeeks.map(w=>`<button type="button" data-a="livewk" data-w="${w.id}" aria-pressed="${w.id===state.weekId}">${esc(w.label)}</button>`).join('')}</div>`:''}
     <div class="viewbar">
       <div class="vb"><span>Show</span><div class="seg" role="group" aria-label="Show">${segBtn('show','all','All')}${segBtn('show','open','Open')}${segBtn('show','live','Live'+(liveCount()?'<span class="livedot" role="img" aria-label="Game in progress"></span>':''))}${segBtn('show','final','Final')}</div></div>
     </div>
@@ -723,16 +731,28 @@ async function loadHost(){
   try{
     const [feed,players,weeks]=await Promise.all([api('host_feed'),api('host_list_players'),api('list_weeks')]);
     h.feed=feed.map(adaptGame);h.players=players;state.weekList=weeks;if(!h.champPlayer&&players.length)h.champPlayer=players[0].id;
-    const cur=state.weekInfo;
-    h.mode=cur&&FEED.some(g=>status(g)!=='final')?'edit':'new';
+    if(h.editId&&!weeks.some(x=>x.id===h.editId))h.editId=null;
     resetSel();h.loaded=true;
   }catch(e){handleErr(e)}
   render();
 }
 function resetSel(){
-  const h=state.host,cur=state.weekInfo;
-  h.sel=new Set(h.mode==='edit'&&cur?h.feed.filter(g=>g.week_id===cur.id).map(g=>g.id):[]);
-  h.label=h.mode==='edit'&&cur?cur.label:'';
+  const h=state.host,w=h.editId?state.weekList.find(x=>x.id===h.editId):null;
+  h.sel=new Set(w?h.feed.filter(g=>g.week_id===w.id).map(g=>g.id):[]);
+  h.label=w?w.label:'';h.lock=w?(w.lines_lock||'noon'):'noon';h.confirmDel=null;
+}
+const lockText=m=>m==='kickoff'?'Lines lock at kickoff':'Lines lock Friday noon';
+function weeksPanel(){
+  const h=state.host,list=[...state.weekList].sort((a,b)=>b.season-a.season||b.sort-a.sort);
+  if(!list.length)return '';
+  const rows=list.map(w=>{
+    const gs=h.feed.filter(g=>g.week_id===w.id),done=gs.length&&gs.every(g=>status(g)==='final');
+    const act=h.confirmDel===w.id
+      ?`<span class="why">Delete this week and its picks?</span> <button class="ghost" type="button" data-a="hdelgo" data-w="${w.id}">Delete</button> <button class="ghost" type="button" data-a="hdelno">Cancel</button>`
+      :`<button class="ghost" type="button" data-a="hedit" data-w="${w.id}">Edit</button> <button class="ghost" type="button" data-a="hdel" data-w="${w.id}">Delete</button>`;
+    return `<div class="cr"><span><b>${esc(w.label)}</b> <span class="why">${gs.length} games \u00b7 ${done?'Final':'Live'} \u00b7 ${lockText(w.lines_lock)}</span></span><span></span><span>${act}</span></div>`;
+  }).join('');
+  return `<section class="panel codes"><header><h2>Weeks</h2></header><div class="in">${rows}</div></section>`;
 }
 function champSeasons(){
   const cy=new Date().getMonth()<6?new Date().getFullYear()-1:new Date().getFullYear();
@@ -749,20 +769,21 @@ async function reloadChamps(){CHAMPS=(await api('get_champions')).map(c=>({year:
 function hostView(){
   const h=state.host,cur=state.weekInfo;
   if(!h.loaded)return `<div class="head"><h1>Host</h1></div><p class="empty">Loading</p>`;
-  const target=h.mode==='edit'&&cur?cur.id:null,n=h.sel.size;
+  const target=h.editId,n=h.sel.size,editing=target?state.weekList.find(x=>x.id===target):null;
   const feed=[...h.feed].sort((a,b)=>ko(a)-ko(b));
-  const modes=cur?`<div class="seg" role="group" aria-label="Week"><button type="button" data-a="hmode" data-m="edit" aria-pressed="${h.mode==='edit'}">Edit ${esc(cur.label)}</button><button type="button" data-a="hmode" data-m="new" aria-pressed="${h.mode==='new'}">New week</button></div>`:'';
+  const modes=`<div class="seg" role="group" aria-label="Lines lock"><button type="button" data-a="hlock" data-m="noon" aria-pressed="${h.lock==='noon'}">Friday noon</button><button type="button" data-a="hlock" data-m="kickoff" aria-pressed="${h.lock==='kickoff'}">Kickoff</button></div>`;
   const rows=feed.map(g=>{
     const on=h.sel.has(g.id),taken=g.week_id&&g.week_id!==target,open=status(g)==='open';
     const dis=(!on&&n>=LIMIT)||taken;
     return `<label class="fr"><input type="checkbox" data-a="feed" data-g="${g.id}" ${on?'checked':''} ${dis?'aria-disabled="true"':''}>
-      <span class="g">${esc(g.a)} at ${esc(g.b)}<small>${esc([g.name,fmtWhen(g),taken?'In another week':''].filter(Boolean).join(' \u00b7 '))}</small></span>
+      <span class="g">${esc(g.a)}${rk(g.a)} at ${esc(g.b)}${rk(g.b)}<small>${esc([g.name,fmtWhen(g),taken?'In another week':''].filter(Boolean).join(' \u00b7 '))}</small></span>
       <span class="l">${g.noline?'No line':`${esc(g[g.fav])} ${MINUS}${g.line.toFixed(1)}`}<small>${isLineLocked(g)?'locked':'updating'}</small></span></label>`;
   }).join('');
   const people=h.players.map(p=>`<div class="cr"><span><b>${esc(p.name)}</b>${p.host?'<span class="badge-host">HOST</span>':''}</span><code>${h.codes[p.id]?esc(h.codes[p.id]):'\u2014'}</code>
     <span>${h.codes[p.id]?'<button class="ghost" type="button" data-a="copy" data-i="'+p.id+'">Copy</button> ':''}<button class="ghost" type="button" data-a="reset" data-i="${p.id}">New code</button></span></div>`).join('');
   return `<div class="head"><h1>Host</h1></div>
-    <section class="panel"><header><h2>Week setup</h2><span class="hcount">${n} of ${LIMIT}</span><button class="btn" type="button" data-a="publish" ${n?'':'aria-disabled="true"'}>${target?'Save':'Publish'} ${n} games</button></header><div class="in">
+    ${weeksPanel()}
+    <section class="panel" id="setup"><header><h2>${editing?'Edit '+esc(editing.label):'New week'}</h2>${editing?'<button class="ghost" type="button" data-a="hnew">New week</button>':''}<span class="hcount">${n} of ${LIMIT}</span><button class="btn" type="button" data-a="publish" ${n?'':'aria-disabled="true"'}>${target?'Save':'Publish'} ${n} games</button></header><div class="in">
       ${modes}
       <div class="field"><label for="weekName">Week name</label><input id="weekName" value="${esc(h.label)}" placeholder="Bowls"></div>
       <div class="feed" role="group" aria-label="Games from the odds feed">${rows||'<p class="empty">No games in the feed yet</p>'}</div>
@@ -778,7 +799,7 @@ function hostView(){
 }
 
 /* ---------- shell ---------- */
-const liveCount=()=>activeGames().filter(g=>status(g)==='live').length;
+const liveCount=()=>activeGames().filter(g=>status(g)==='live').length+state.liveWeeks.filter(w=>w.id!==state.weekId).reduce((n,w)=>n+(w.live||0),0);
 function render(){
   const app=$('#app'),signed=!!state.user;
   $('#signin').hidden=signed;app.hidden=!signed;$('#nav').hidden=!signed;$('#outBtn').hidden=!signed;
@@ -808,8 +829,8 @@ function setTheme(t){
 function signOut(msg){
   if(state.token)rpc('logout',{p_token:state.token}).catch(()=>{});
   try{localStorage.removeItem('lcfl-token')}catch(e){}
-  Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null});
-  state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',mode:'new',codes:{}};
+  Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null,liveWeeks:[],weekId:null,ranks:{}});
+  state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{}};
   FEED=[];FRIENDS=[];BOARD=[];CHAMPS=[];
   $('#codeInput').value='';$('#codeErr').textContent=msg||'';render();
 }
@@ -823,10 +844,17 @@ function applyWeek(w){
   FEED=(w.games||[]).map(adaptGame);
   state.picks={};FEED.forEach(g=>{if(g.mine)state.picks[g.id]=g.mine});
 }
+/* Loads the weeks still in play, the poll ranks, and the selected week. Both extras are optional. */
+async function loadCurrent(){
+  const [lw,rk]=await Promise.all([api('live_weeks').catch(()=>[]),api('get_rankings').catch(()=>({}))]);
+  state.liveWeeks=lw;state.ranks=rk||{};
+  if(!lw.some(x=>x.id===state.weekId))state.weekId=lw.length?lw[0].id:null;
+  return api('get_week',{p_week:state.weekId});
+}
 async function refreshWeek(){
   if(!state.token)return;
   try{
-    const w=await api('get_week');applyWeek(w);
+    const w=await loadCurrent();applyWeek(w);
     if(state.tab==='leaderboard'&&state.weekList.length)state.results=await api('season_results',{p_season:Math.max(...state.weekList.map(x=>x.season))});
     computeBoard();render();
   }catch(e){handleErr(e)}
@@ -834,7 +862,7 @@ async function refreshWeek(){
 async function boot(){
   state.loading=true;state.tab='picks';render();
   try{
-    const [w,champs,weeks]=await Promise.all([api('get_week'),api('get_champions'),api('list_weeks')]);
+    const [w,champs,weeks]=await Promise.all([loadCurrent(),api('get_champions'),api('list_weeks')]);
     applyWeek(w);CHAMPS=champs.map(c=>({year:c.season,name:c.name}));state.weekList=weeks;
     const season=weeks.length?Math.max(...weeks.map(x=>x.season)):new Date().getFullYear();
     state.results=await api('season_results',{p_season:season});
@@ -913,20 +941,36 @@ document.addEventListener('click',e=>{
     if(b.checked){if(h.sel.size>=LIMIT||b.getAttribute('aria-disabled')==='true'){b.checked=false;return}h.sel.add(d.g)}else h.sel.delete(d.g);
     render();return;
   }
-  if(a==='hmode'){state.host.mode=d.m;resetSel();render();return}
+  if(a==='hlock'){state.host.lock=d.m;render();return}
+  if(a==='hedit'){state.host.editId=d.w;resetSel();render();const el=document.getElementById('setup');if(el)el.scrollIntoView({block:'start'});return}
+  if(a==='hnew'){state.host.editId=null;resetSel();render();return}
+  if(a==='hdel'){state.host.confirmDel=d.w;render();return}
+  if(a==='hdelno'){state.host.confirmDel=null;render();return}
+  if(a==='hdelgo'){
+    (async()=>{
+      try{
+        await api('host_delete_week',{p_week:d.w});
+        const h=state.host;state.cache={};if(h.editId===d.w)h.editId=null;if(state.weekId===d.w)state.weekId=null;h.confirmDel=null;
+        await loadHost();await refreshWeek();toast('Week deleted');
+      }catch(e){handleErr(e)}
+    })();
+    return;
+  }
+  if(a==='livewk'){state.weekId=d.w;refreshWeek();return}
   if(a==='publish'){
     const h=state.host;if(!h.sel.size)return;
     const label=(h.label||'').trim()||'Week';
     (async()=>{
       try{
-        let id=h.mode==='edit'&&state.weekInfo?state.weekInfo.id:null;
+        let id=h.editId;
         if(!id){
           const first=h.feed.find(g=>h.sel.has(g.id));
           id=(await api('host_create_week',{p_season:seasonOf(first),p_label:label})).id;
         }
+        await api('host_set_week_options',{p_week:id,p_lines_lock:h.lock});
         await api('host_set_week_games',{p_week:id,p_games:[...h.sel],p_label:label});
         await api('host_publish_week',{p_week:id,p_published:true});
-        state.cache={};h.loaded=false;state.tab='picks';
+        state.cache={};h.loaded=false;h.editId=null;state.weekId=id;state.tab='picks';
         await boot();toast('Week published');
       }catch(e){handleErr(e)}
     })();

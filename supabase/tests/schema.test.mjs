@@ -173,6 +173,45 @@ ok('friend cannot clear champion',/Host only/.test(await fails('host_clear_champ
 await rpc('host_clear_champion',host.token,2025);
 ok('champion removed',(await rpc('get_champions',zt.token)).length===0);
 
+
+// ---- lock rule per week, several live weeks, deleting a week, rankings
+const sat=new Date(Date.now()+10*86400e3);sat.setUTCHours(23,0,0,0);while(sat.getUTCDay()!==6)sat.setUTCDate(sat.getUTCDate()+1);
+const wpost=await rpc('host_create_week',host.token,2026,'Postseason A');
+const wcfp=await rpc('host_create_week',host.token,2026,'Playoffs');
+ok('new week locks at noon by default',(await q('select lines_lock from public.weeks where id=$1',[wpost.id]))[0].lines_lock==='noon');
+const pg1=(await q("insert into public.games(external_id,away,home,kickoff,fav_side,line) values ('p1','A','B',$1,'home',3.5) returning id",[sat.toISOString()]))[0].id;
+const pg2=(await q("insert into public.games(external_id,away,home,kickoff,fav_side,line) values ('p2','C','D',$1,'home',6.5) returning id",[new Date(sat.getTime()+3600e3).toISOString()]))[0].id;
+await rpc('host_set_week_options',host.token,wpost.id,'kickoff');
+await rpc('host_set_week_games',host.token,wpost.id,[pg1],'Postseason A');
+const lockOf=async id=>new Date((await q('select line_locks_at from public.games where id=$1',[id]))[0].line_locks_at).getTime();
+ok('game added to a kickoff week locks at kickoff',await lockOf(pg1)===sat.getTime());
+await rpc('host_set_week_games',host.token,wcfp.id,[pg2],'Playoffs');
+ok('game in a noon week locks before kickoff',await lockOf(pg2)<sat.getTime()+3600e3);
+await rpc('host_set_week_options',host.token,wcfp.id,'kickoff');
+ok('switching a week to kickoff moves the lock',await lockOf(pg2)===sat.getTime()+3600e3);
+ok('friend cannot change the lock rule',/Host only/.test(await fails('host_set_week_options',zt.token,wcfp.id,'noon')||''));
+ok('unknown lock rule rejected',/Unknown lock rule/.test(await fails('host_set_week_options',host.token,wcfp.id,'never')||''));
+await rpc('host_publish_week',host.token,wpost.id,true);
+await rpc('host_publish_week',host.token,wcfp.id,true);
+const liveW=await rpc('live_weeks',zt.token);
+ok('two weeks are live at once',liveW.filter(x=>x.label==='Postseason A'||x.label==='Playoffs').length===2,JSON.stringify(liveW.map(x=>x.label)));
+ok('live weeks are in week order',liveW.findIndex(x=>x.label==='Postseason A')<liveW.findIndex(x=>x.label==='Playoffs'));
+await rpc('set_pick',zt.token,pg1,'home','fav');
+ok('pick saved before deleting',(await q('select 1 from public.picks where game_id=$1',[pg1])).length===1);
+ok('friend cannot delete a week',/Host only/.test(await fails('host_delete_week',zt.token,wpost.id)||''));
+await rpc('host_delete_week',host.token,wpost.id);
+ok('deleted week is gone',(await q('select 1 from public.weeks where id=$1',[wpost.id])).length===0);
+ok('its picks are gone',(await q('select 1 from public.picks where game_id=$1',[pg1])).length===0);
+ok('its game is back in the feed',(await q('select week_id from public.games where id=$1',[pg1]))[0].week_id===null);
+ok('other live week untouched',(await rpc('live_weeks',zt.token)).some(x=>x.label==='Playoffs'));
+await q("update public.games set status='final' where id=$1",[pg2]);
+ok('a week with every game final is no longer live',!(await rpc('live_weeks',zt.token)).some(x=>x.label==='Playoffs'));
+await q("insert into public.rankings(team,rank,poll) values ('Ohio State',1,'cfp'),('Navy',22,'ap')");
+const rk=await rpc('get_rankings',zt.token);
+ok('rankings returned by team',rk['Ohio State'].rank===1&&rk['Ohio State'].poll==='cfp'&&rk['Navy'].poll==='ap');
+await db.exec('set role anon');let dn=null;try{await q('select * from public.rankings')}catch(e){dn=e.message}
+ok('anon cannot read the rankings table',/permission denied/.test(dn||''));await db.exec('reset role');
+
 // brute force limit
 for(let i=0;i<31;i++)await rpc('login','AAA-BBBBBB');
 ok('rate limit after repeated failures',/Too many/.test((await rpc('login',codes['W. Draper'])).error||''));
