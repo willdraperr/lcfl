@@ -522,3 +522,6 @@ grant execute on function
   public.host_list_players(uuid), public.host_add_player(uuid, text), public.host_reset_code(uuid, uuid),
   public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int)
 to anon, authenticated;
+
+-- Make the API pick up the new functions right away
+notify pgrst, 'reload schema';

@@ -197,3 +197,6 @@ update public.picks k set line_seen = g.line, fav_seen = g.fav_side
 revoke execute on function public.line_lock_at(timestamptz), public.games_fav_changed(),
   public.ack_line(uuid, uuid), public.host_clear_champion(uuid, int) from public;
 grant execute on function public.ack_line(uuid, uuid), public.host_clear_champion(uuid, int) to anon, authenticated;
+
+-- Make the API pick up the new functions right away
+notify pgrst, 'reload schema';
