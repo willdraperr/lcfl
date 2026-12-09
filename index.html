@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Lawrence College Football League</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="favicons/head-1.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon-32.png">
+<link rel="apple-touch-icon" href="favicons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@1&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..900&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
 <style>
@@ -238,13 +241,18 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .cell i{font:600 13px var(--sans);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
 .chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);justify-self:center;margin-top:-4px;transition:transform .15s}
 .rowbtn[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-top:4px}
-.more{border-top:1.5px dotted var(--ui3);padding:16px 8px 22px 64px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.more h3{font:900 17px var(--serif);margin:0 0 10px}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
-dt{color:var(--muted)} dd{margin:0;font:900 15px var(--serif);text-align:right;font-variant-numeric:tabular-nums lining-nums}
-.wks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.wks span{font:600 13px var(--sans);border:1.5px solid var(--ui3);border-radius:4px;padding:3px 9px;font-variant-numeric:tabular-nums lining-nums}
-.wks span.best{border-color:var(--accent);color:var(--accent)}
+.more{border-top:1.5px dotted var(--ui3);padding:10px 0 18px}
+.mr{display:grid;grid-template-columns:40px minmax(0,1fr) 116px 116px 22px;gap:10px;align-items:baseline;padding:5px 8px}
+.mr .ml{grid-column:2;color:var(--muted);font-size:15px}
+.mr .ml[title]{cursor:help}
+.mv{font-variant-numeric:tabular-nums lining-nums}
+.mv b{font:900 15px var(--serif)}
+.mv small{font:600 12px var(--sans);color:var(--muted);margin-left:6px}
+.wkhead{margin-top:8px;padding-top:12px;border-top:1.5px dotted var(--ui3)}
+.wkhead .ml{font:600 13px var(--sans);color:var(--faint)}
+.wkrow .ml,.wkrow .mv{font-size:14px}
+.wkrow .mv{font:600 14px var(--sans)}
+.wkrow .mv.best{color:var(--accent);font-weight:800}
 
 /* host */
 .panel{margin-bottom:40px}
@@ -267,6 +275,13 @@ dt{color:var(--muted)} dd{margin:0;font:900 15px var(--serif);text-align:right;f
 .codes .cr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 16px;align-items:center;padding:10px 0;border-top:1.5px dotted var(--ui3)}
 .codes .cr:first-child{border-top:0}
 .codes .cr b{font:900 17px var(--serif)}
+.sys .sr{display:grid;grid-template-columns:minmax(0,9.5em) 84px minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:10px 0;border-top:1.5px dotted var(--ui3)}
+.sys .sr:first-child{border-top:0}
+.sn{font:900 16px var(--serif)}
+.sn small{display:block;font:600 12px var(--sans);color:var(--muted)}
+.sd{font:500 13px var(--sans);color:var(--muted);overflow-wrap:anywhere}
+.st{font:700 12px var(--sans);letter-spacing:.04em;border:1.5px solid currentColor;border-radius:6px;padding:2px 8px;text-align:center;white-space:nowrap}
+.st.ok{color:var(--green)}.st.bad{color:var(--red)}.st.warn{color:var(--yellow)}.st.mute{color:var(--muted)}
 .codes code{font:900 17px var(--serif);letter-spacing:.07em;border:1.5px dashed var(--ui3);border-radius:4px;padding:2px 10px;font-variant-numeric:tabular-nums lining-nums}
 .badge-host{font:700 11px var(--sans);color:var(--accent);margin-left:10px;letter-spacing:.08em}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:6px;font:600 14px var(--sans);z-index:20;max-width:calc(100% - 32px)}
@@ -313,9 +328,11 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .mine .mh{display:grid;grid-template-columns:1fr 14px;gap:10px;align-items:center}
 }
 @media (max-width:640px){
+  .sys .sr{grid-template-columns:minmax(0,1fr) auto}.sys .sd{grid-column:1/-1}
   h1{font-size:32px}
   .teams{grid-template-columns:1fr}
-  .more{grid-template-columns:1fr;padding-left:8px}
+  .mr{grid-template-columns:30px minmax(0,1fr) 92px 92px 14px;gap:6px;padding-inline:4px}
+  .mv small{display:block;margin-left:0}
   .bh,.rowbtn{grid-template-columns:30px minmax(0,1fr) 92px 92px 14px;gap:6px;padding-inline:4px}
   .board{background:linear-gradient(90deg,transparent 36px,color-mix(in srgb,var(--red) 45%,transparent) 36px 38px,transparent 38px)}
   .pn{font-size:19px}
@@ -440,7 +457,7 @@ function adaptGame(x){
 let FEED=[],FRIENDS=[],CHAMPS=[],BOARD=[];
 const LIMIT=12;
 const state={
-  user:null,token:null,tab:'picks',rank:'pickem',open:null,week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
+  user:null,token:null,tab:'picks',rank:'pickem',open:{},week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
   show:'all',accent:'orange',picks:{},loading:false,results:[],weekList:[],cache:{},liveWeeks:[],weekId:null,ranks:{},
   host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},champSeason:null,champPlayer:'',mode:'reg',wk:0}
 };
@@ -637,26 +654,35 @@ function trophy(name){
 }
 const gbTxt=x=>x===0?'0':MINUS+x;
 const rec=s=>`${s.c}–${s.n-s.c}`;
-function detail(s,title){
-  return `<div><h3>${title}</h3><dl>
-    <dt>Average correct per week</dt><dd>${s.avg.toFixed(1)}</dd>
-    <dt>Best week</dt><dd>${s.n?`${s.best.c}–${s.best.n-s.best.c} (${esc(s.labels[s.best.wk-1])})`:'\u2014'}</dd>
-    <dt>Longest streak</dt><dd>${s.long} correct</dd>
-    <dt>Current streak</dt><dd>${s.n?`${s.cur} ${s.curW?'correct':'missed'}`:'\u2014'}</dd></dl>
-    <div class="wks">${s.weeks.map((w,i)=>`<span class="${i+1===s.best.wk?'best':''}">${esc(s.labels[i])} ${w[0]}–${w[1]-w[0]}</span>`).join('')}</div></div>`;
+const streakTxt=s=>s.n?`${s.cur} ${s.curW?'correct':'missed'}`:'\u2014';
+function detail(p){
+  const a=p.pickem,b=p.spread;
+  const best=s=>s.n?`<b>${s.best.c}\u2013${s.best.n-s.best.c}</b><small>${esc(s.labels[s.best.wk-1])}</small>`:'<b>\u2014</b>';
+  const row=(label,x,y,tip)=>`<div class="mr"><span class="ml"${tip?` title="${esc(tip)}"`:''}>${label}</span><span class="mv">${x}</span><span class="mv">${y}</span></div>`;
+  const labels=[...new Set([...a.labels,...b.labels])];
+  const wk=(s,l)=>{const i=s.labels.indexOf(l);return i<0?'\u2014':`${s.weeks[i][0]}\u2013${s.weeks[i][1]-s.weeks[i][0]}`};
+  const bestOf=(s,l)=>s.n&&s.labels[s.best.wk-1]===l;
+  return `<div class="more">
+    ${row('Average correct per week',`<b>${a.avg.toFixed(1)}</b>`,`<b>${b.avg.toFixed(1)}</b>`)}
+    ${row('Best week',best(a),best(b))}
+    ${row('Longest streak',`<b>${a.long}</b><small>correct</small>`,`<b>${b.long}</b><small>correct</small>`,'The most picks in a row you got right, counting games in the order they were played. A push does not break a streak.')}
+    ${row('Current streak',`<b>${a.n?a.cur:'\u2014'}</b><small>${a.n?(a.curW?'correct':'missed'):''}</small>`,`<b>${b.n?b.cur:'\u2014'}</b><small>${b.n?(b.curW?'correct':'missed'):''}</small>`,'The run you are on right now: picks in a row, up to the latest finished game, that were all correct or all missed.')}
+    <div class="mr wkhead"><span class="ml">Week by week</span><span class="mv"></span><span class="mv"></span></div>
+    ${labels.map(l=>`<div class="mr wkrow"><span class="ml">${esc(l)}</span><span class="mv${bestOf(a,l)?' best':''}">${wk(a,l)}</span><span class="mv${bestOf(b,l)?' best':''}">${wk(b,l)}</span></div>`).join('')}
+  </div>`;
 }
 function boardView(){
   const m=state.rank,o=m==='pickem'?'spread':'pickem';
   const rows=[...BOARD].sort((a,b)=>b[m].c-a[m].c||b[o].c-a[o].c);
   const lead={pickem:Math.max(0,...BOARD.map(p=>p.pickem.c)),spread:Math.max(0,...BOARD.map(p=>p.spread.c))};
   const body=rows.map((p,i)=>{
-    const open=state.open===p.name;
+    const open=!!state.open[p.name];
     return `<div class="row"><button class="rowbtn" type="button" data-a="row" data-n="${esc(p.name)}" aria-expanded="${open}">
       <span class="rk num">${i+1}</span><span class="pn"><span>${esc(p.name)}</span>${trophy(p.name)}</span>
       <span class="cell"><b>${rec(p.pickem)}</b><i>${(p.pickem.pct*100).toFixed(0)}% · ${gbTxt(lead.pickem-p.pickem.c)}</i></span>
       <span class="cell"><b>${rec(p.spread)}</b><i>${(p.spread.pct*100).toFixed(0)}% · ${gbTxt(lead.spread-p.spread.c)}</i></span>
       <span class="chev" aria-hidden="true"></span></button>
-      ${open?`<div class="more">${detail(p.pickem,'Pickem')}${detail(p.spread,'Spread')}</div>`:''}</div>`;
+      ${open?detail(p):''}</div>`;
   }).join('');
   return `<div class="head"><h1>Leaderboard</h1>
     <div class="seg" role="group" aria-label="Rank by"><button type="button" data-a="rank" data-m="pickem" aria-pressed="${m==='pickem'}">Rank by Pickem</button><button type="button" data-a="rank" data-m="spread" aria-pressed="${m==='spread'}">Rank by Spread</button></div></div>
@@ -736,12 +762,40 @@ function top25View(){
   return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">\u2190 Mini games</button></div><div class="head"><h1>Top 25</h1></div><div class="board">${Array.from({length:25},(_,i)=>`<div class="slot"><span class="rk num">${i+1}</span><span class="blank"></span></div>`).join('')}</div>`;
 }
 
+/* ---------- host status: when each job last ran, and the free-tier limits ---------- */
+const JOBS=[['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['rankings','Rankings',3*3600e3*4,'every 3 hours']];
+function ago(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago'}
+function systemPanel(){
+  const st=state.host.status;
+  if(!st)return `<section class="panel"><header><h2>System</h2><button class="ghost" type="button" data-a="sysrefresh">Refresh</button></header><div class="in"><p class="empty">Status not available. Run migration 007 in Supabase.</p></div></section>`;
+  const by=Object.fromEntries((st.jobs||[]).map(j=>[j.job,j]));
+  const jobRows=JOBS.map(([k,label,late,every])=>{
+    const j=by[k];let tag,cls,detail;
+    if(!j){tag='Never run';cls='mute';detail=every}
+    else if(!j.ok){tag='Failed';cls='bad';detail=j.detail||''}
+    else if(Date.now()-new Date(j.ran_at)>late){tag='Late';cls='warn';detail=(j.detail||'')}
+    else{tag='OK';cls='ok';detail=j.detail||''}
+    return `<div class="sr"><span class="sn">${label}<small>${j?ago(j.ran_at):every}</small></span><span class="st ${cls}">${tag}</span><span class="sd">${esc(detail)}</span></div>`;
+  }).join('');
+  const o=by.odds,left=o&&o.credits_remaining!=null?o.credits_remaining:null,used=o&&o.credits_used!=null?o.credits_used:null;
+  const quota=left!=null&&used!=null?left+used:500;
+  const mb=st.db_bytes/1048576;
+  const lim=(label,val,note,cls)=>`<div class="sr"><span class="sn">${label}</span><span class="st ${cls}">${val}</span><span class="sd">${note}</span></div>`;
+  const credits=left==null?lim('Odds API credits','\u2014','Shows after the next lines run','mute'):lim('Odds API credits',`${left} left`,`${used} of ${quota} used this month`,left<50?'bad':left<120?'warn':'ok');
+  const db=lim('Database size',`${mb<10?mb.toFixed(1):Math.round(mb)} MB`,'of 500 MB on the free plan',mb>400?'bad':mb>250?'warn':'ok');
+  const noLine=st.games_upcoming-st.games_with_lines;
+  const feedRow=lim('Upcoming games',String(st.games_upcoming),`${st.games_with_lines} with a line${noLine>0?`, ${noLine} without`:''}`,noLine>0?'warn':'ok');
+  const use=lim('Players and picks',`${st.players} players`,`${st.picks} picks saved`,'mute');
+  return `<section class="panel"><header><h2>System</h2><button class="ghost" type="button" data-a="sysrefresh">Refresh</button></header><div class="in sys">${jobRows}${credits}${db}${feedRow}${use}</div></section>`;
+}
+
 /* ---------- host (Draper only) ---------- */
 const seasonOf=g=>{const d=new Date(g.ko);return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear()};
 async function loadHost(){
   const h=state.host;
   try{
-    const [feed,players,weeks]=await Promise.all([api('host_feed'),api('host_list_players'),api('list_weeks')]);
+    const [feed,players,weeks,status]=await Promise.all([api('host_feed'),api('host_list_players'),api('list_weeks'),api('host_status').catch(()=>null)]);
+    h.status=status;players.forEach(x=>{if(x.code)h.codes[x.id]=x.code});
     h.feed=feed.map(adaptGame);h.players=players;state.weekList=weeks;if(!h.champPlayer&&players.length)h.champPlayer=players[0].id;
     if(h.editId&&!weeks.some(x=>x.id===h.editId))h.editId=null;
     resetSel();h.loaded=true;
@@ -812,7 +866,7 @@ function hostView(){
       <span class="l">${g.noline?'No line':`${esc(g[g.fav])} ${MINUS}${g.line.toFixed(1)}`}<small>${isLineLocked(g)?'locked':'updating'}</small></span></label>`;
   }).join('');
   const people=h.players.map(p=>`<div class="cr"><span><b>${esc(p.name)}</b>${p.host?'<span class="badge-host">HOST</span>':''}</span><code>${h.codes[p.id]?esc(h.codes[p.id]):'\u2014'}</code>
-    <span>${h.codes[p.id]?'<button class="ghost" type="button" data-a="copy" data-i="'+p.id+'">Copy</button> ':''}<button class="ghost" type="button" data-a="reset" data-i="${p.id}">New code</button></span></div>`).join('');
+    <span>${h.codes[p.id]?'<button class="ghost" type="button" data-a="copy" data-i="'+p.id+'">Copy</button> ':''}<button class="ghost" type="button" data-a="reset" data-i="${p.id}">${h.codes[p.id]?'New code':'Set code'}</button></span></div>`).join('');
   return `<div class="head"><h1>Host</h1></div>
     ${weeksPanel()}
     <section class="panel" id="setup"><header><h2>${editing?'Edit '+esc(editing.label):'New week'}</h2>${editing?'<button class="ghost" type="button" data-a="hnew">New week</button>':''}<span class="hcount">${n} of ${LIMIT}</span><button class="btn" type="button" data-a="publish" ${n?'':'aria-disabled="true"'}>${target?'Save':'Publish'} ${n} games</button></header><div class="in">
@@ -825,14 +879,21 @@ function hostView(){
         <select id="champPlayer" aria-label="Champion">${h.players.map(x=>`<option value="${x.id}" ${x.id===h.champPlayer?'selected':''}>${esc(x.name)}</option>`).join('')}</select></span><span></span>
         <span><button class="ghost" type="button" data-a="champset">Set champion</button></span></div>
     </div></section>
-    <section class="panel codes"><header><h2>Friend codes</h2></header><div class="in">${people}
-      <div class="cr"><span><input id="newFriend" aria-label="New friend name" placeholder="Name"></span><span></span><span><button class="ghost" type="button" data-a="addfriend">Add a friend</button></span></div>
-    </div></section>`;
+    <section class="panel codes"><header><h2>Friend codes</h2></header><div class="in">${people}</div></section>
+    ${systemPanel()}`;
 }
 
 /* ---------- shell ---------- */
 const liveCount=()=>activeGames().filter(g=>status(g)==='live').length+state.liveWeeks.filter(w=>w.id!==state.weekId).reduce((n,w)=>n+(w.live||0),0);
+/* The tab icon is the head of last year's champion. Head 1 until someone has won. */
+const HEADS={'S. Srivastava':1,'W. Draper':2,'V. Kaushik':3,'R. Gavenda':4};
+function setFavicon(){
+  const last=typeof CHAMPS!=='undefined'?CHAMPS[CHAMPS.length-1]:null,n=(last&&HEADS[last.name])||1;
+  const el=document.getElementById('favicon'),href='favicons/head-'+n+'.svg';
+  if(el&&el.getAttribute('href')!==href)el.setAttribute('href',href);
+}
 function render(){
+  setFavicon();
   const app=$('#app'),signed=!!state.user;
   $('#signin').hidden=signed;app.hidden=!signed;$('#nav').hidden=!signed;$('#outBtn').hidden=!signed;
   $('#who').textContent=signed?state.user.name+(state.user.host?' · host':''):'';
@@ -967,7 +1028,7 @@ document.addEventListener('click',e=>{
   if(a==='accmenu'){state.accentOpen=!state.accentOpen;render();return}
   if(a==='accent'){state.accentOpen=false;state.accent=d.c;try{localStorage.setItem('lcfl-accent',d.c)}catch(x){}applyAccent();render();return}
   if(a==='rank'){state.rank=d.m;render();return}
-  if(a==='row'){state.open=state.open===d.n?null:d.n;render();return}
+  if(a==='row'){state.open={...state.open,[d.n]:!state.open[d.n]};render();return}
   if(a==='feed'){
     const h=state.host;
     if(b.checked){if(h.sel.size>=LIMIT||b.getAttribute('aria-disabled')==='true'){b.checked=false;return}h.sel.add(d.g)}else h.sel.delete(d.g);
@@ -1024,14 +1085,8 @@ document.addEventListener('click',e=>{
     (async()=>{try{await api('host_clear_champion',{p_season:+d.s});await reloadChamps();render();toast('Champion removed')}catch(e){handleErr(e)}})();
     return;
   }
-  if(a==='addfriend'){
-    const name=($('#newFriend').value||'').trim();if(!name)return;
-    (async()=>{try{
-      const r=await api('host_add_player',{p_name:name});
-      state.host.players=await api('host_list_players');
-      const p=state.host.players.find(x=>x.name===name);if(p)state.host.codes[p.id]=r.code;
-      await refreshWeek();render();toast('Added '+name);
-    }catch(e){handleErr(e)}})();
+  if(a==='sysrefresh'){
+    (async()=>{try{state.host.status=await api('host_status');render();toast('Status refreshed')}catch(e){handleErr(e)}})();
     return;
   }
 });

@@ -49,10 +49,14 @@ async function scoreboard(from, to) {
 }
 const patch = (id, fields) => dry ? console.log('PATCH', id, fields) : sb('PATCH', `/games?id=eq.${id}`, { ...fields, updated_at: new Date().toISOString() });
 
+let credits = {};
+
 async function odds() {
   if (!ODDS_API_KEY) throw new Error('ODDS_API_KEY must be set');
   const { json: events, headers } = await getJson(`https://api.the-odds-api.com/v4/sports/americanfootball_ncaaf/odds?regions=us&markets=spreads&oddsFormat=american&dateFormat=iso&apiKey=${ODDS_API_KEY}`);
-  console.log(`Odds API: ${events.length} events, credits used ${headers.get('x-requests-used')}, remaining ${headers.get('x-requests-remaining')}`);
+  const num = h => { const n = parseInt(headers.get(h), 10); return Number.isFinite(n) ? n : null; };
+  credits = { credits_used: num('x-requests-used'), credits_remaining: num('x-requests-remaining') };
+  console.log(`Odds API: ${events.length} events, credits used ${credits.credits_used}, remaining ${credits.credits_remaining}`);
   const canon = await loadCanon();
   const now = Date.now();
   const existing = await sb('GET', `/games?select=id,external_id,kickoff,line_locks_at,away,home,name,fav_side,line&external_id=not.is.null`);
@@ -72,7 +76,8 @@ async function odds() {
     } else unchanged++;
   }
   if (inserts.length) { if (dry) console.log('INSERT', inserts); else await sb('POST', '/games', inserts); }
-  console.log(`Lines: ${inserts.length} new, ${updated} changed, ${unchanged} unchanged, ${skipped} started or locked`);
+  const summary = `Lines: ${inserts.length} new, ${updated} changed, ${unchanged} unchanged, ${skipped} started or locked`;
+  console.log(summary);
 
   // Bowl names come from ESPN. Failure here never blocks the lines.
   try {
@@ -85,12 +90,13 @@ async function odds() {
     }
     console.log(`Bowl names set: ${named}`);
   } catch (e) { console.log('Bowl names skipped:', e.message); }
+  return summary;
 }
 
 async function scores() {
   const now = Date.now();
   const rows = await sb('GET', `/games?select=id,away,home,kickoff,status,name&week_id=not.is.null&status=neq.final&kickoff=gte.${new Date(now - 5 * 86400e3).toISOString()}&kickoff=lte.${new Date(now + 15 * 60e3).toISOString()}`);
-  if (!rows.length) { console.log('No games on right now'); return; }
+  if (!rows.length) { console.log('No games on right now'); return 'No games on right now'; }
   const canon = await loadCanon();
   const t = rows.map(g => new Date(g.kickoff).getTime());
   let live = 0, final = 0;
@@ -101,21 +107,46 @@ async function scores() {
     if (!g.name && e.bowl) u.name = e.bowl;
     await patch(g.id, u); u.status === 'final' ? final++ : live++;
   }
-  console.log(`Scores: ${live} live, ${final} final, ${rows.length} checked`);
+  const summary = `Scores: ${live} live, ${final} final, ${rows.length} checked`;
+  console.log(summary);
+  return summary;
 }
 
 async function rankings() {
   const { json } = await getJson(`${ESPN}/rankings`);
   const canon = await loadCanon();
   const rows = parseRankings(json, canon);
-  if (!rows.length) { console.log('No poll with ranked teams in the feed, leaving the rankings as they are'); return; }
-  console.log(`Rankings: ${rows.length} teams from the ${rows[0].poll === 'cfp' ? 'College Football Playoff ranking' : 'AP poll'}`);
-  if (dry) { console.log(rows.slice(0, 5)); return; }
+  if (!rows.length) { const m = 'No poll with ranked teams in the feed, leaving the rankings as they are'; console.log(m); return m; }
+  const summary = `Rankings: ${rows.length} teams from the ${rows[0].poll === 'cfp' ? 'College Football Playoff ranking' : 'AP poll'}`;
+  console.log(summary);
+  if (dry) { console.log(rows.slice(0, 5)); return summary; }
   await sb('DELETE', '/rankings?rank=gte.0');
   await sb('POST', '/rankings', rows);
+  return summary;
 }
 
-if (mode === 'odds') { await odds(); await rankings().catch(e => console.log('Rankings skipped:', e.message)); }
-else if (mode === 'scores') await scores();
-else if (mode === 'rankings') await rankings();
-else throw new Error('Usage: node scripts/sync.mjs odds|scores [--dry]');
+// Each run leaves one row in sync_status so the Host tab can show when a job last ran and whether it worked.
+async function record(job, ok, detail) {
+  if (dry) return;
+  const row = { job, ran_at: new Date().toISOString(), ok, detail: String(detail ?? '').slice(0, 500) };
+  if (job === 'odds') { row.credits_used = credits.credits_used ?? null; row.credits_remaining = credits.credits_remaining ?? null; }
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/sync_status?on_conflict=job', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(row),
+    });
+    if (!r.ok) console.log('Status not recorded:', r.status, (await r.text()).slice(0, 200));
+  } catch (e) { console.log('Status not recorded:', e.message); }
+}
+async function run(job, fn) {
+  try { const d = await fn(); await record(job, true, d); }
+  catch (e) { await record(job, false, e.message); throw e; }
+}
+
+if (mode === 'odds') {
+  await run('odds', odds);
+  await run('rankings', rankings).catch(e => console.log('Rankings skipped:', e.message));
+} else if (mode === 'scores') await run('scores', scores);
+else if (mode === 'rankings') await run('rankings', rankings);
+else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings [--dry]');

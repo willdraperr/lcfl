@@ -16,6 +16,7 @@ create table public.players (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   code_hash text not null,
+  code_plain text,
   is_host boolean not null default false,
   active boolean not null default true,
   created_at timestamptz not null default now()
@@ -97,6 +98,16 @@ create table public.rankings (
 alter table public.players enable row level security;
 alter table public.sessions enable row level security;
 alter table public.login_attempts enable row level security;
+
+create table public.sync_status (
+  job text primary key,
+  ran_at timestamptz not null default now(),
+  ok boolean not null,
+  detail text,
+  credits_remaining int,
+  credits_used int
+);
+alter table public.sync_status enable row level security;
 alter table public.weeks enable row level security;
 alter table public.games enable row level security;
 alter table public.picks enable row level security;
@@ -202,14 +213,14 @@ begin
   return prefix || '-' || suffix;
 end $$;
 
--- Creates a player and returns the plain code once. Only the hash is stored.
+-- Creates a player and returns the code. The hash is used to sign in; the code is kept so the host can show it.
 create function public._create_player(p_name text, p_host boolean default false) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare c text;
 begin
   c := public._new_code(p_name);
-  insert into public.players (name, code_hash, is_host)
-  values (p_name, crypt(c, gen_salt('bf')), p_host);
+  insert into public.players (name, code_hash, code_plain, is_host)
+  values (p_name, crypt(c, gen_salt('bf')), c, p_host);
   return c;
 end $$;
 
@@ -484,18 +495,8 @@ create function public.host_list_players(p_token uuid) returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
   perform public._host(p_token);
-  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'host', is_host, 'active', active) order by name)
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'host', is_host, 'active', active, 'code', code_plain) order by name)
                    from public.players), '[]'::jsonb);
-end $$;
-
--- The plain code is returned once and never stored.
-create function public.host_add_player(p_token uuid, p_name text) returns jsonb
-language plpgsql security definer set search_path = public, extensions as $$
-declare c text;
-begin
-  perform public._host(p_token);
-  c := public._create_player(btrim(p_name), false);
-  return jsonb_build_object('name', btrim(p_name), 'code', c);
 end $$;
 
 create function public.host_reset_code(p_token uuid, p_player uuid) returns jsonb
@@ -508,7 +509,7 @@ begin
   select * into p from public.players where id = p_player;
   if p.id is null then raise exception 'Unknown player'; end if;
   c := public._new_code(p.name);
-  update public.players set code_hash = crypt(c, gen_salt('bf')) where id = p.id;
+  update public.players set code_hash = crypt(c, gen_salt('bf')), code_plain = c where id = p.id;
   delete from public.sessions where player_id = p.id;
   return jsonb_build_object('name', p.name, 'code', c);
 end $$;
@@ -583,12 +584,30 @@ end $$;
 revoke all on all tables in schema public from anon, authenticated;
 revoke execute on all functions in schema public from public;
 
+create function public.host_status(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  return jsonb_build_object(
+    'jobs', coalesce((select jsonb_agg(jsonb_build_object('job', job, 'ran_at', ran_at, 'ok', ok, 'detail', detail,
+                        'credits_remaining', credits_remaining, 'credits_used', credits_used) order by job) from public.sync_status), '[]'::jsonb),
+    'db_bytes', pg_database_size(current_database()),
+    'games_upcoming', (select count(*) from public.games where kickoff > now()),
+    'games_with_lines', (select count(*) from public.games where kickoff > now() and line is not null),
+    'players', (select count(*) from public.players where active),
+    'picks', (select count(*) from public.picks),
+    'rankings', (select count(*) from public.rankings)
+  );
+end $$;
+revoke all on function public.host_status(uuid) from public;
+grant execute on function public.host_status(uuid) to anon, authenticated;
+
 grant execute on function
   public.login(text), public.logout(uuid), public.get_week(uuid, uuid), public.list_weeks(uuid),
   public.set_pick(uuid, uuid, text, text), public.ack_line(uuid, uuid), public.season_results(uuid, int), public.get_champions(uuid),
   public.host_feed(uuid), public.host_create_week(uuid, int, text),
   public.host_set_week_games(uuid, uuid, uuid[], text), public.host_publish_week(uuid, uuid, boolean),
-  public.host_list_players(uuid), public.host_add_player(uuid, text), public.host_reset_code(uuid, uuid),
+  public.host_list_players(uuid), public.host_reset_code(uuid, uuid), public.host_status(uuid),
   public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int),
   public.live_weeks(uuid), public.host_set_week_options(uuid, uuid, text), public.host_delete_week(uuid, uuid), public.get_rankings(uuid)
 to anon, authenticated;

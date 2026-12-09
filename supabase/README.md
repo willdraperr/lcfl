@@ -58,3 +58,12 @@ totals differ from the sheet. Then run the SQL file once in the SQL editor.
 Run `006_spread_rules.sql` once. It grades spreads the way the spreadsheet does: a final margin equal to the line,
 in either direction, is a push for every spread pick (ML included), ML wins when the underdog wins outright, and an
 underdog +x pick wins only when the underdog covers but still loses the game.
+
+## Friend codes, job status and Add a friend (migration 007)
+
+Run `007_codes_status.sql` once, after 006. Friend codes now stay on the Host tab. Codes made before this migration were
+stored as hashes only and can't be shown, so press New code once per person; after that the code stays on the table.
+The migration also removes `host_add_player`, adds a `sync_status` table that each job writes to, and adds `host_status`,
+which feeds the System panel on the Host tab (last run of each job, Odds API credits, database size).
+
+Note that the code is stored in the database next to the hash, so anyone with access to your Supabase project can read it.

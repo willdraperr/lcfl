@@ -134,11 +134,18 @@ await q('update public.games set line=9.5 where id=$1',[gOpen]);
 ok('line moves before kickoff',Number((await q('select line from public.games where id=$1',[gOpen]))[0].line)===9.5);
 
 // host tools
-const np=await rpc('host_add_player',host.token,'New Friend');
-ok('add player returns code that logs in',!!(await rpc('login',np.code)).token);
+ok('add player function is gone',/Could not find|does not exist/.test(await fails('host_add_player',host.token,'New Friend')||''));
+const listed=await rpc('host_list_players',host.token);
+ok('host list shows each friend code',listed.every(p=>p.code&&p.code===codes[p.name]),JSON.stringify(listed.map(p=>[p.name,p.code])));
 const old=codes['R. Gavenda'];const gid=(await q("select id from public.players where name='R. Gavenda'"))[0].id;
 const rc=await rpc('host_reset_code',host.token,gid);
 ok('reset replaces old code',(await rpc('login',old)).error==='Code not recognized'&&!!(await rpc('login',rc.code)).token);
+ok('reset code stays on the table',(await rpc('host_list_players',host.token)).find(p=>p.name==='R. Gavenda').code===rc.code);
+// status
+await q("insert into public.sync_status (job, ok, detail, credits_remaining, credits_used) values ('odds', true, 'Lines: 3 new', 480, 20) on conflict (job) do update set ok=excluded.ok");
+const st=await rpc('host_status',host.token);
+ok('status reports jobs, size and counts',st.jobs.length===1&&st.jobs[0].job==='odds'&&st.jobs[0].credits_remaining===480&&st.db_bytes>0&&st.players===4&&typeof st.games_upcoming==='number'&&typeof st.games_with_lines==='number',JSON.stringify(st));
+ok('status is host only',/Host only/.test(await fails('host_status',sri.token)||''));
 const secondHost=await fails('host_list_players',sri.token);ok('only host lists players',/Host only/.test(secondHost||''));
 let dupHost=null;try{await q("update public.players set is_host=true where name='S. Srivastava'")}catch(e){dupHost=e.message}
 ok('only one host allowed',/duplicate key/.test(dupHost||''),dupHost);
