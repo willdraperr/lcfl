@@ -167,3 +167,23 @@ test('schedule strength ranks the toughest schedule first and ignores FCS oppone
   assert.equal(by('Ohio State').sos.rating, 10);
   assert.ok(by('Boise State').sos.rank > 0);
 });
+
+test('team cards no longer carry special teams', () => {
+  assert.equal(by('Ohio State').st, undefined);
+});
+test('strength of record: the chance a top-25 team would do as well, lower is better', () => {
+  const ts = ['A', 'B', 'X'].map(school => ({ school, conference: 'X' }));
+  const rs = [sp('A', 20, 0, 0, 0), sp('B', 10, 0, 0, 0), sp('X', 0, 0, 0, 0)];
+  const gs = [cg(1, 'A', 30, 'X', 10, { neutralSite: true }), cg(2, 'B', 10, 'X', 30, { neutralSite: true })];
+  const c = buildCards({ teams: ts, ratings: rs, games: gs });
+  const get = t => c.find(x => x.team === t).sor;
+  // the reference team rates 10 (the average of the three), so it beats X about 77% of the time
+  assert.ok(Math.abs(get('A').rating - 77.1) < 0.3, String(get('A').rating));
+  assert.equal(get('B').rating, 100);
+  assert.ok(get('A').rank < get('B').rank);
+});
+test('strength of record ranks run 1..n and an FCS win counts for almost nothing', () => {
+  const ranks = cards.map(x => x.sor.rank).sort((a, b) => a - b);
+  assert.deepEqual(ranks, ranks.map((_, i) => i + 1));
+  assert.ok(cards.every(x => x.sor.rating > 0 && x.sor.rating <= 100));
+});

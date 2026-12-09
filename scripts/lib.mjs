@@ -143,7 +143,6 @@ export function buildCards({ teams, ratings, games }) {
     sp: rankMap(r => r.rating, true),
     off: rankMap(r => r.offense && r.offense.rating, true),
     def: rankMap(r => r.defense && r.defense.rating, false),   // a lower defensive rating is better
-    st: rankMap(r => r.specialTeams && r.specialTeams.rating, true),
   };
   const byName = new Map(rated.map(r => [r.team, r]));
   const rk = (r, key, api) => (api != null ? api : own[key].get(r.team)) ?? null;
@@ -174,6 +173,34 @@ export function buildCards({ teams, ratings, games }) {
   }
   const sosRank = new Map([...sosVal.entries()].sort((a, b) => b[1] - a[1]).map(([t], i) => [t, i + 1]));
 
+  // Strength of record: the chance that a typical top-25 team (the average SP+ rating of the
+  // 25 best teams) would win at least as many of these games as this team did. Each game's win
+  // chance comes from the rating gap, 2.5 points for home field and a 13.5 point spread of results.
+  // An opponent outside the FBS list counts as a -25 rating. A lower chance is a better record.
+  const refRating = rated.slice().sort((a, b) => b.rating - a.rating).slice(0, 25).reduce((s, r, _, a) => s + r.rating / a.length, 0);
+  const cdf = z => {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp(-z * z / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  };
+  const sorVal = new Map();
+  for (const r of rated) {
+    const gs = played.get(r.team) || [];
+    if (!gs.length) continue;
+    let dist = [1];                                    // dist[k] = chance of exactly k wins
+    for (const x of gs) {
+      const gap = refRating + (x.loc === 'H' ? 2.5 : x.loc === 'A' ? -2.5 : 0) - (x.oppRating == null ? -25 : x.oppRating);
+      const p = cdf(gap / 13.5);
+      const next = new Array(dist.length + 1).fill(0);
+      dist.forEach((q, k) => { next[k] += q * (1 - p); next[k + 1] += q * p; });
+      dist = next;
+    }
+    const wins = gs.filter(x => x.w).length;
+    sorVal.set(r.team, dist.slice(wins).reduce((a, b) => a + b, 0));
+  }
+  const sorRank = new Map([...sorVal.entries()].sort((a, b) => a[1] - b[1]).map(([t], i) => [t, i + 1]));
+
   const one = n => (n == null ? null : Math.round(n * 10) / 10);
   const wl = list => [list.filter(x => x.w).length, list.filter(x => !x.w).length];
   const cards = rated.map(r => {
@@ -186,8 +213,8 @@ export function buildCards({ teams, ratings, games }) {
       sp: { rating: one(r.rating), rank: spRank.get(r.team) },
       off: { rating: one(r.offense && r.offense.rating), rank: rk(r, 'off', r.offense && r.offense.ranking) },
       def: { rating: one(r.defense && r.defense.rating), rank: rk(r, 'def', r.defense && r.defense.ranking) },
-      st: { rating: one(r.specialTeams && r.specialTeams.rating), rank: own.st.get(r.team) ?? null },
       sos: { rating: one(sosVal.get(r.team)), rank: sosRank.get(r.team) ?? null },
+      sor: { rating: sorVal.has(r.team) ? one(sorVal.get(r.team) * 100) : null, rank: sorRank.get(r.team) ?? null },
       w2: one(r.secondOrderWins),
       margin: gs.length ? one(gs.reduce((s, x) => s + x.pf - x.pa, 0) / gs.length) : null,
       t25: wl(gs.filter(x => x.oppRank != null && x.oppRank <= 25)),
