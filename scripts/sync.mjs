@@ -61,7 +61,7 @@ async function odds() {
   const now = Date.now();
   const existing = await sb('GET', `/games?select=id,external_id,kickoff,line_locks_at,away,home,name,fav_side,line&external_id=not.is.null`);
   const byExt = new Map(existing.map(g => [g.external_id, g]));
-  const inserts = []; let updated = 0, unchanged = 0, skipped = 0;
+  const inserts = []; let updated = 0, unchanged = 0, skipped = 0; const moves = [];
   for (const ev of events) {
     const kick = new Date(ev.commence_time).getTime();
     if (kick <= now) { skipped++; continue; }                     // started
@@ -72,11 +72,17 @@ async function odds() {
     } else if (now >= Math.min(kick, Date.parse(cur.line_locks_at || cur.kickoff))) {
       skipped++;                                                  // line locked at noon: it stays as it is
     } else if (ln && (cur.fav_side !== ln.fav_side || Number(cur.line) !== ln.line || new Date(cur.kickoff).getTime() !== kick)) {
+      const fmt = (side, v) => `${side === 'home' ? cur.home : cur.away} -${Number(v).toFixed(1)}`;
+      const what = [];
+      if (cur.fav_side !== ln.fav_side || Number(cur.line) !== ln.line) what.push(`${cur.fav_side ? fmt(cur.fav_side, cur.line) : 'no line'} to ${fmt(ln.fav_side, ln.line)}`);
+      if (new Date(cur.kickoff).getTime() !== kick) what.push(`${cur.away} at ${cur.home} kickoff moved`);
+      moves.push(what.join(', '));
+      console.log('Changed:', moves[moves.length - 1]);
       await patch(cur.id, { fav_side: ln.fav_side, line: ln.line, kickoff: ev.commence_time }); updated++;
     } else unchanged++;
   }
   if (inserts.length) { if (dry) console.log('INSERT', inserts); else await sb('POST', '/games', inserts); }
-  const summary = `Lines: ${inserts.length} new, ${updated} changed, ${unchanged} unchanged, ${skipped} started or locked`;
+  const summary = `Lines: ${inserts.length} new, ${updated} changed${moves.length ? ` (${moves.slice(0, 4).join('; ')}${moves.length > 4 ? '; ...' : ''})` : ''}, ${unchanged} unchanged, ${skipped} started or locked`;
   console.log(summary);
 
   // Bowl names come from ESPN. Failure here never blocks the lines.

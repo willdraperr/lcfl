@@ -94,3 +94,9 @@ started can't be added to a week.
 those picks to the existing Week 2. It refuses to run if the player already has picks that week.
 Add `--replace` to the same command to delete that player's picks for the week first and put the new filler in their place
 (for example to change the counts). It is safe to run more than once.
+
+## Line-moved notes for older picks (migration 010)
+
+Run `010_backfill_line_seen.sql` once, after 009. Spread picks made before migration 002 had no saved line to compare with,
+so a move under them showed no note. The migration saves the current line for those picks on games that haven't started.
+The lines job now names each change (for example "BYU -1.5 to BYU -2.5") in its log and in the System panel.
