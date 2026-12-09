@@ -186,3 +186,50 @@ test('moving past either end of the list leaves the order alone', () => {
   assert.deepEqual(T.moveRp(r, 5, 6).rp, r.rp);
   assert.deepEqual(T.movePool(T.newRun(teams, 1), 2, 99).pool.slice(-1), ['team03']);
 });
+
+test('the color scale puts the best team at 1 and the worst at 0, in either direction', () => {
+  const cards = [1, 2, 3, 4, 5].map(i => ({ sp: { rank: i, rating: 30 - i }, rec: [10 - i, i], margin: i === 5 ? null : i }));
+  const sc = T.scaleFor(cards);
+  assert.deepEqual(cards.map(c => sc.sp(c)), [1, 0.75, 0.5, 0.25, 0]);
+  assert.deepEqual(cards.map(c => sc.rating(c)), [1, 0.75, 0.5, 0.25, 0]);
+  assert.deepEqual(cards.map(c => sc.rec(c)), [1, 0.75, 0.5, 0.25, 0]);
+  assert.equal(sc.mar(cards[4]), null);
+  assert.equal(sc.mar(cards[3]), 1);
+  assert.equal(sc.mar(cards[0]), 0);
+});
+
+test('ties share the middle of their spread and a stat nobody has gives no color', () => {
+  const cards = [{ off: { rank: 5 } }, { off: { rank: 5 } }, { off: { rank: 5 } }, { off: { rank: 9 } }, {}];
+  const sc = T.scaleFor(cards);
+  assert.equal(sc.off(cards[0]), 2 / 3);
+  assert.equal(sc.off(cards[3]), 0);
+  assert.equal(sc.off(cards[4]), null);
+  assert.equal(sc.def({ def: { rank: 1 } }), null);
+  assert.equal(T.scaleFor([{ off: { rank: 3 } }]).off({ off: { rank: 3 } }), 0.5);
+});
+
+test('every metric says which direction is better, and a record with no games has no color', () => {
+  for (const m of T.METRICS) assert.ok(m.dir === 'low' || m.dir === 'high', m.id);
+  const sc = T.scaleFor([{ t25: [0, 0] }, { t25: [3, 1] }, { t25: [0, 4] }]);
+  assert.equal(sc.t25({ t25: [0, 0] }), null);
+  assert.equal(sc.t25({ t25: [3, 1] }), 1);
+  assert.equal(sc.t25({ t25: [0, 4] }), 0);
+});
+
+test('scale colors run red, orange, yellow, green', () => {
+  assert.equal(T.scaleColor(0), 'var(--red)');
+  assert.equal(T.scaleColor(1), 'var(--green)');
+  assert.equal(T.scaleColor(null), null);
+  assert.match(T.scaleColor(0.5), /^color-mix\(in oklab, var\(--yellow\) 50%, var\(--orange\)\)$/);
+  assert.match(T.scaleColor(0.9), /var\(--green\)/);
+});
+
+test('head to head lists only games between the teams in the list, in list order', () => {
+  const keyOf = n => n.toLowerCase();
+  const a = { games: [{ opp: 'B', w: true, pf: 31, pa: 28, loc: 'H' }, { opp: 'C', w: false, pf: 10, pa: 20, loc: 'A' }, { opp: 'Z', w: true, pf: 50, pa: 0, loc: 'H' }, { opp: 'A', w: true, pf: 1, pa: 0, loc: 'H' }] };
+  const r = T.h2h(a, ['c', 'a', 'b'], keyOf, 'a');
+  assert.deepEqual(r.map(x => x.opp), ['c', 'b']);
+  assert.deepEqual(r.map(x => x.w), [false, true]);
+  assert.deepEqual(T.h2h({ games: [] }, ['a', 'b'], keyOf, 'a'), []);
+  assert.deepEqual(T.h2h(null, ['a'], keyOf, 'a'), []);
+});

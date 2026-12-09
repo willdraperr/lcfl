@@ -352,8 +352,8 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .btn:disabled{opacity:.45;filter:none}
 .tgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
 .tc{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:8px 9px;border:1.5px solid var(--ui3);border-radius:6px;background:var(--bg2);color:var(--fg);font:inherit;-webkit-user-select:none;user-select:none}
-button.tc{cursor:pointer}
-button.tc:hover{border-color:var(--muted)}
+.tc[role=button]{cursor:pointer}
+.tc[role=button]:hover{border-color:var(--muted)}
 .tc[data-drag]{cursor:grab}
 .tc .th{display:flex;align-items:center;gap:8px;min-width:0}
 .tc .tn{font:700 14px/1.15 var(--sans);min-width:0;flex:1 1 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -427,13 +427,55 @@ button.tc:hover{border-color:var(--muted)}
 .tip .kv i{font-style:normal;color:var(--muted)}
 .tip .kv b{font-variant-numeric:tabular-nums lining-nums}
 .tip h4{margin:8px 0 4px;font:700 10px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--red)}
-.tip .tres{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0}
-.tip .stars{--s:3;font-size:11px;letter-spacing:1px;line-height:1;background:linear-gradient(90deg,var(--yellow) calc(var(--s)/5*100%),var(--ui3) 0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tip .on{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.tip .on small{font:600 11px var(--sans);color:var(--muted);margin-left:5px}
-.tip .wl{font:800 11px var(--sans);padding:1px 6px;border-radius:4px;white-space:nowrap}
-.tip .wl.w{color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)}
-.tip .wl.l{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.tres{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0}
+.tres .stars{--s:3;font-size:11px;letter-spacing:1px;line-height:1;background:linear-gradient(90deg,var(--yellow) calc(var(--s)/5*100%),var(--ui3) 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tres .on{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tres .on small{font:600 11px var(--sans);color:var(--muted);margin-left:5px}
+.tres .wl{font:800 11px var(--sans);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.tres .wl.w{color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)}
+.tres .wl.l{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.scv{padding:0 5px;margin:0 -2px;border-radius:4px;background:color-mix(in srgb,var(--sc,transparent) 28%,transparent)}
+.cmpb{flex:none;width:22px;height:22px;margin-left:auto;display:grid;place-items:center;padding:0;border:1.5px solid var(--ui3);border-radius:6px;background:transparent;color:var(--muted)}
+.cmpb svg{width:13px;height:13px}
+.cmpb:hover{border-color:var(--muted);color:var(--fg)}
+.cmpb[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.cmpleg{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cmpleg i{font-style:normal}
+.cmpleg .bar{width:96px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--orange),var(--yellow),var(--green))}
+.cmptray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 10px;background:var(--bg);border:1.5px solid var(--ui3);border-radius:8px;box-shadow:4px 4px 0 var(--ui2)}
+.cmpchips{display:flex;gap:6px;min-width:0;overflow-x:auto}
+.cmpchip{display:flex;align-items:center;gap:6px;flex:none;padding:2px 4px 2px 6px;border:1.5px solid var(--ui3);border-radius:6px;font:600 13px var(--sans)}
+.cmpchip .helmet.sm{width:26px;height:21px}
+.cmpchip .bt{width:22px;height:20px;font-size:12px}
+.cmpchip button{width:18px;height:18px;padding:0;border:0;background:transparent;color:var(--muted);font:700 14px/1 var(--sans)}
+.cmpmask{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--fg) 40%,transparent)}
+.cmpdlg{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,calc(100vw - 24px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:var(--bg);border:1.5px solid var(--ui3);border-radius:8px;box-shadow:6px 6px 0 var(--ui2)}
+.cmpdh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-bottom:1.5px solid var(--ui3)}
+.cmpdh h2{margin:0;font:900 22px var(--serif)}
+.cmpdh .grow{flex:1 1 auto}
+.cmpbody{overflow:auto;overscroll-behavior:contain}
+.cmpgrid{display:grid;grid-template-columns:148px repeat(var(--n),minmax(176px,1fr));min-width:min-content}
+.cmpgrid>div{padding:8px 12px;border-top:1.5px solid var(--ui3)}
+.cmpk,.cmpc{position:sticky;top:0;z-index:2;background:var(--bg);border-top:0!important}
+.cmpk{left:0;z-index:3}
+.cmpc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-right:34px!important}
+.cmpc b{font:900 18px/1.1 var(--serif)}
+.cmpc em{font:600 12px var(--sans);font-style:normal;color:var(--muted);margin-top:-4px}
+.cmpc .act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cmpc .act .btn,.cmpc .act .ghost{padding:3px 10px;font:700 13px var(--sans)}
+.cmpc .act .mvb{width:24px;height:24px;display:grid;place-items:center;padding:0;border:1.5px solid var(--ui3);border-radius:6px;background:transparent;color:var(--muted);font:700 12px/1 var(--sans)}
+.cmpc .act .mvb:disabled{opacity:.3}
+.cmpx{position:absolute;top:8px;right:8px;width:22px;height:22px;padding:0;display:grid;place-items:center;border:1.5px solid var(--ui3);border-radius:6px;background:transparent;color:var(--muted);font:700 13px/1 var(--sans)}
+.cmpl{position:sticky;left:0;z-index:1;background:var(--bg);display:flex;align-items:center;font:700 12px var(--sans);color:var(--muted)}
+.cmpv{display:flex;align-items:center;font:700 15px var(--sans);font-variant-numeric:tabular-nums lining-nums;background:color-mix(in srgb,var(--sc,transparent) 30%,transparent)}
+.cmpr{padding:4px 10px!important;font-size:12px}
+.cmpr .h2h{margin-top:0;flex-direction:column;align-items:flex-start}
+.h2h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:4px;font:700 12px/1.3 var(--sans)}
+.h2h i{font:700 10px var(--sans);font-style:normal;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.h2h em{font-style:normal;font-weight:600;color:var(--fg)}
+.h2h .hw{color:var(--green)}
+.h2h .hl{color:var(--red)}
+@media (max-width:520px){.cmptray{bottom:10px;gap:8px}.cmpgrid{grid-template-columns:104px repeat(var(--n),minmax(150px,1fr))}.cmpgrid>div{padding:7px 9px}}
 @media (max-width:899px){
   .t25cols{grid-template-columns:minmax(0,1fr);gap:24px}
   .t25aside{position:static}
@@ -861,7 +903,7 @@ function gamesView(){
 }
 /* ---------- top 25 builder ----------
    Rules and scoring live in top25-logic.js. This part draws the steps and handles dragging. */
-const S25={loaded:false,loading:false,err:'',cards:[],byKey:{},order:[],run:null,metrics:T25.DEFAULT_METRICS.slice(),blind:false,cmp:false,confirm:null,confirmReset:false};
+const S25={loaded:false,loading:false,err:'',cards:[],byKey:{},order:[],run:null,metrics:T25.DEFAULT_METRICS.slice(),blind:false,cmp:false,confirm:null,confirmReset:false,cmpSel:[],cmpOpen:false,scale:null};
 const MET=Object.fromEntries(T25.METRICS.map(m=>[m.id,m]));
 const kOf=name=>helmetFile(name);
 const nameOf=k=>S25.byKey[k]?S25.byKey[k].team:k;
@@ -881,6 +923,7 @@ async function t25Load(){
     if(rk)state.ranks=rk;
     S25.cards=cards;S25.byKey={};S25.order=[];
     for(const c of cards){const k=kOf(c.team);if(!S25.byKey[k]){S25.byKey[k]=c;S25.order.push(k)}}
+    S25.scale=T25.scaleFor(S25.order.map(k=>S25.byKey[k]));
     let saved=null;try{saved=JSON.parse(localStorage.getItem('lcfl-t25')||'null')}catch(e){}
     if(saved){
       if(Array.isArray(saved.metrics))S25.metrics=saved.metrics.filter(id=>MET[id]);
@@ -891,25 +934,33 @@ async function t25Load(){
   }catch(e){S25.err=e.message;S25.loading=false;handleErr(e);render();return}
   S25.loading=false;render();
 }
-const pins=c=>S25.metrics.map(id=>{const m=MET[id],v=m&&m.get(c);return v?`<span class="mv"><i>${m.short}</i>${v}</span>`:''}).join('');
+const scStyle=(id,c)=>{const col=S25.scale&&S25.scale[id]?T25.scaleColor(S25.scale[id](c)):null;return col?` style="--sc:${col}"`:''};
+const pins=c=>S25.metrics.map(id=>{const m=MET[id],v=m&&m.get(c);return v?`<span class="mv"><i>${m.short}</i><b class="scv"${scStyle(id,c)}>${v}</b></span>`:''}).join('');
+const VS_ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="1.8" y="3" width="4.8" height="10" rx="1"/><rect x="9.4" y="3" width="4.8" height="10" rx="1"/></g></svg>';
+const vsBtn=(k,lab)=>{const on=S25.cmpSel.includes(k);return `<button class="cmpb" type="button" data-a="t25vs" data-k="${k}" aria-pressed="${on}" aria-label="Compare ${lab||esc(nameOf(k))}" title="Compare">${VS_ICON}</button>`};
 const GRIP='<svg class="grip" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>';
 const ident=(k,lab)=>lab?`<span class="bt" aria-hidden="true">?</span><span class="tn">${lab}</span>`:`${helmet(nameOf(k),true)}<span class="tn">${esc(nameOf(k))}</span>`;
 const infBtn='<button class="inf" type="button" data-a="t25tip" aria-label="Details">i</button>';
 function poolCard(k){
-  return `<div class="tc" data-drag data-k="${k}"><div class="th">${GRIP}${ident(k)}<button class="x" type="button" data-a="t25rm" data-k="${k}" aria-label="Remove ${esc(nameOf(k))}">×</button></div><div class="tm">${pins(S25.byKey[k])}</div></div>`;
+  return `<div class="tc" data-drag data-k="${k}"><div class="th">${GRIP}${ident(k)}<button class="x" type="button" data-a="t25rm" data-k="${k}" aria-label="Remove ${esc(nameOf(k))}">×</button></div><div class="tm">${pins(S25.byKey[k])}${vsBtn(k)}</div></div>`;
 }
 function addCard(k){
-  return `<button class="tc" type="button" data-a="t25add" data-k="${k}"><div class="th">${ident(k)}<span class="plus" aria-hidden="true">+</span></div><div class="tm">${pins(S25.byKey[k])}</div></button>`;
+  return `<div class="tc" role="button" tabindex="0" data-a="t25add" data-k="${k}" aria-label="Add ${esc(nameOf(k))} to the pool"><div class="th">${ident(k)}<span class="plus" aria-hidden="true">+</span></div><div class="tm">${pins(S25.byKey[k])}${vsBtn(k)}</div></div>`;
 }
 function pickCard(k,sel){
-  return `<button class="tc${sel?' picked':''}" type="button" data-a="t25pick" data-k="${k}" aria-pressed="${sel}"><div class="th">${ident(k)}</div><div class="tm">${pins(S25.byKey[k])}</div></button>`;
+  return `<div class="tc${sel?' picked':''}" role="button" tabindex="0" data-a="t25pick" data-k="${k}" aria-pressed="${sel}"><div class="th">${ident(k)}</div><div class="tm">${pins(S25.byKey[k])}${vsBtn(k)}</div></div>`;
 }
 function keepCard(k){
-  return `<div class="tc keep" data-k="${k}"><div class="th">${ident(k)}</div><div class="tm">${pins(S25.byKey[k])}<span class="tag">Carry-over</span></div></div>`;
+  return `<div class="tc keep" data-k="${k}"><div class="th">${ident(k)}</div><div class="tm">${pins(S25.byKey[k])}<span class="tag">Carry-over</span>${vsBtn(k)}</div></div>`;
 }
-function rankCard(k,i,n,lab,last){
+const H2H_PREP={A:'at',H:'vs',N:'vs'};
+function h2hRows(k,keys,labels){
+  return T25.h2h(S25.byKey[k],keys,kOf,k).map(x=>{const m=x.pf-x.pa;return `<span class="${x.w?'hw':'hl'}">${x.w?'W +':'L −'}${Math.abs(m)} <em>${H2H_PREP[x.loc]||'vs'} ${labels?labels[x.opp]:esc(nameOf(x.opp))}</em></span>`}).join('');
+}
+const h2hHtml=(k,keys,labels)=>{const rows=h2hRows(k,keys,labels);return rows?`<div class="h2h"><i>H2H</i>${rows}</div>`:''};
+function rankCard(k,i,n,lab,last,labels){
   const lk=i<n;
-  return `<div class="tc${lk?' lk':''}${i===n-1?' cut':''}" data-drag data-k="${k}"${lab?` data-b="${lab}"`:''}><span class="rn${lk?'':' hold'}">${lk?T25.ROUNDS[S25.run.round].from+i:'Hold'}</span>${GRIP}<div class="cbody"><div class="th">${ident(k,lab)}</div><div class="tm">${pins(S25.byKey[k])}</div></div><span class="mvs"><button class="mvb" type="button" data-a="t25up" data-i="${i}" aria-label="Move up"${i===0?' disabled':''}>▲</button><button class="mvb" type="button" data-a="t25down" data-i="${i}" aria-label="Move down"${i===last?' disabled':''}>▼</button></span>${infBtn}</div>`;
+  return `<div class="tc${lk?' lk':''}${i===n-1?' cut':''}" data-drag data-k="${k}"${lab?` data-b="${lab}"`:''}><span class="rn${lk?'':' hold'}">${lk?T25.ROUNDS[S25.run.round].from+i:'Hold'}</span>${GRIP}<div class="cbody"><div class="th">${ident(k,lab)}</div><div class="tm">${pins(S25.byKey[k])}${vsBtn(k,lab)}</div>${h2hHtml(k,S25.run.rp,labels)}</div><span class="mvs"><button class="mvb" type="button" data-a="t25up" data-i="${i}" aria-label="Move up"${i===0?' disabled':''}>▲</button><button class="mvb" type="button" data-a="t25down" data-i="${i}" aria-label="Move down"${i===last?' disabled':''}>▼</button></span>${infBtn}</div>`;
 }
 function groupHead(r,i){
   const cfg=T25.ROUNDS[i],done=i<r.locked.length;
@@ -943,22 +994,22 @@ function t25Head(r,sub){
     :`<button class="ghost" type="button" data-a="t25reset">Start over</button>`;
   return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">← Mini games</button></div><div class="head"><div><h1>Top 25</h1><div class="t25sub">${sub}</div></div><div class="mpick">${ctl}</div></div>`;
 }
+const metricsBar=()=>`<div class="t25bar"><div class="mpick" role="group" aria-label="Show on cards"><b>Show on cards</b>${T25.METRICS.map(m=>`<button type="button" data-a="t25metric" data-id="${m.id}" aria-pressed="${S25.metrics.includes(m.id)}">${m.label}</button>`).join('')}</div>${LEGEND}</div>`;
 function poolView(r){
   const n=r.pool.length,cands=S25.order.filter(k=>!r.pool.includes(k)).slice(0,T25.POOL);
-  const bar=`<div class="mpick" role="group" aria-label="Show on cards"><b>Show on cards</b>${T25.METRICS.map(m=>`<button type="button" data-a="t25metric" data-id="${m.id}" aria-pressed="${S25.metrics.includes(m.id)}">${m.label}</button>`).join('')}</div>`;
-  return `<div class="t25">${t25Head(r,'Pool')}<div class="t25bar">${bar}</div><div class="t25bar"><span class="t25cnt${n!==T25.POOL?' bad':''}">${n} / ${T25.POOL}</span><button class="btn" type="button" data-a="t25start"${n===T25.POOL?'':' disabled'}>Start ranking</button></div><div class="tgrid" data-sort="pool">${r.pool.map(poolCard).join('')}</div><h2 class="t25h">Next ${cands.length} by SP+</h2><div class="tgrid cand">${cands.map(addCard).join('')}</div></div>`;
+  return `<div class="t25">${t25Head(r,'Pool')}${metricsBar()}<div class="t25bar"><span class="t25cnt${n!==T25.POOL?' bad':''}">${n} / ${T25.POOL}</span><button class="btn" type="button" data-a="t25start"${n===T25.POOL?'':' disabled'}>Start ranking</button></div><div class="tgrid" data-sort="pool">${r.pool.map(poolCard).join('')}</div><h2 class="t25h">Next ${cands.length} by SP+</h2><div class="tgrid cand">${cands.map(addCard).join('')}</div></div>`;
 }
 function listView(r){
   const cfg=T25.ROUNDS[r.round],pickN=T25.SIX-r.hold.length,locked=new Set(T25.lockedKeys(r)),avail=r.pool.filter(k=>!locked.has(k)&&!r.hold.includes(k));
   const back=r.round===0&&!r.locked.length?`<button class="ghost" type="button" data-a="t25topool">Back to pool</button>`:'';
   const hold=r.hold.length?`<h2 class="t25h" style="margin-top:0">Carried over</h2><div class="tgrid">${r.hold.map(keepCard).join('')}</div>`:'';
-  return `<div class="t25">${t25Head(r,`Round ${r.round+1} of ${T25.ROUNDS.length} · ranks ${cfg.from}–${cfg.to}`)}<div class="t25cols"><div>${hold}<h2 class="t25h"${r.hold.length?'':' style="margin-top:0"'}>Pick ${pickN}</h2><div class="t25bar"><span class="t25cnt">${r.added.length} / ${pickN}</span><span class="grow"></span>${back}<button class="btn" type="button" data-a="t25go"${T25.need(r)===0?'':' disabled'}>Rank these six</button></div><div class="tgrid">${avail.map(k=>pickCard(k,r.added.includes(k))).join('')}</div></div>${asideHtml(r)}</div></div>`;
+  return `<div class="t25">${t25Head(r,`Round ${r.round+1} of ${T25.ROUNDS.length} · ranks ${cfg.from}–${cfg.to}`)}${metricsBar()}<div class="t25cols"><div>${hold}<h2 class="t25h"${r.hold.length?'':' style="margin-top:0"'}>Pick ${pickN}</h2><div class="t25bar"><span class="t25cnt">${r.added.length} / ${pickN}</span><span class="grow"></span>${back}<button class="btn" type="button" data-a="t25go"${T25.need(r)===0?'':' disabled'}>Rank these six</button></div><div class="tgrid">${avail.map(k=>pickCard(k,r.added.includes(k))).join('')}</div></div>${asideHtml(r)}</div></div>`;
 }
 function rankView(r){
   const cfg=T25.ROUNDS[r.round],labels=S25.blind?T25.blindLabels(r):null;
   const sw=`<button class="bsw" type="button" role="switch" aria-checked="${S25.blind}" data-a="t25blind"><i aria-hidden="true"></i>Blind</button>`;
-  const cards=r.rp.map((k,i)=>rankCard(k,i,cfg.lock,labels&&labels[k],r.rp.length-1)).join('');
-  return `<div class="t25">${t25Head(r,`Round ${r.round+1} of ${T25.ROUNDS.length} · ranks ${cfg.from}–${cfg.to}`)}<div class="t25cols"><div><div class="t25bar">${sw}<span class="grow"></span><button class="ghost" type="button" data-a="t25tolist">Back</button><button class="btn" type="button" data-a="t25lock">Lock ranks ${cfg.from}–${cfg.to}</button></div><div class="rlist" data-sort="rp">${cards}</div></div>${asideHtml(r)}</div></div>`;
+  const cards=r.rp.map((k,i)=>rankCard(k,i,cfg.lock,labels&&labels[k],r.rp.length-1,labels)).join('');
+  return `<div class="t25">${t25Head(r,`Round ${r.round+1} of ${T25.ROUNDS.length} · ranks ${cfg.from}–${cfg.to}`)}${metricsBar()}<div class="t25cols"><div><div class="t25bar">${sw}<span class="grow"></span><button class="ghost" type="button" data-a="t25tolist">Back</button><button class="btn" type="button" data-a="t25lock">Lock ranks ${cfg.from}–${cfg.to}</button></div><div class="rlist" data-sort="rp">${cards}</div></div>${asideHtml(r)}</div></div>`;
 }
 const arrow=x=>x.diff==null?'<span class="d nr" title="Not in the committee’s top 25">NR</span>'
   :x.diff===0?'<span class="d eq" title="Same spot as the committee">=</span>'
@@ -977,19 +1028,61 @@ function finalView(r){
   }
   return `<div class="t25">${t25Head(r,'Final')}<div class="fwrap">${bar}${body}</div></div>`;
 }
+const LEGEND='<span class="cmpleg" title="Against every FBS team"><i>Worst</i><span class="bar"></span><i>Best</i></span>';
+function blindNow(){const r=S25.run;return S25.blind&&r&&r.phase==='rank'&&r.step==='rank'?T25.blindLabels(r):null}
+function cmpActions(k,r,labels){
+  if(r.phase==='pool')return r.pool.includes(k)
+    ?`<button class="ghost" type="button" data-a="t25rm" data-k="${k}">Remove from pool</button>`
+    :`<button class="btn" type="button" data-a="t25add" data-k="${k}">Add to pool</button>`;
+  if(r.phase==='rank'&&r.step==='list'){
+    if(r.hold.includes(k))return '<span class="tag">Carry-over</span>';
+    const locked=new Set(T25.lockedKeys(r));
+    if(!r.pool.includes(k)||locked.has(k))return '';
+    const on=r.added.includes(k),full=T25.need(r)===0&&!on;
+    return `<button class="${on?'btn':'ghost'}" type="button" data-a="t25pick" data-k="${k}" aria-pressed="${on}"${full?' aria-disabled="true"':''}>${on?'Picked':'Pick'}</button>`;
+  }
+  if(r.phase==='rank'&&r.step==='rank'){
+    const i=r.rp.indexOf(k),cfg=T25.ROUNDS[r.round];if(i<0)return '';
+    return `<span class="tag">${i<cfg.lock?'Rank '+(cfg.from+i):'Hold'}</span><button class="mvb" type="button" data-a="t25up" data-i="${i}" aria-label="Move up"${i===0?' disabled':''}>▲</button><button class="mvb" type="button" data-a="t25down" data-i="${i}" aria-label="Move down"${i===r.rp.length-1?' disabled':''}>▼</button>`;
+  }
+  return '';
+}
+function cmpStatus(r){
+  if(r.phase==='pool')return `<span class="t25cnt${r.pool.length!==T25.POOL?' bad':''}">Pool ${r.pool.length} / ${T25.POOL}</span>`;
+  if(r.phase==='rank'&&r.step==='list'){const n=T25.SIX-r.hold.length;return `<span class="t25cnt">Picked ${r.added.length} / ${n}</span>`}
+  return '';
+}
+function cmpUi(){
+  const r=S25.run;if(!r||r.phase==='final')return '';
+  const labels=blindNow(),sel=S25.cmpSel.filter(k=>S25.byKey[k]&&(!labels||labels[k]));
+  if(!sel.length)return '';
+  if(!S25.cmpOpen){
+    const chips=sel.map(k=>{const lab=labels&&labels[k];return `<span class="cmpchip">${lab?'<span class="bt" aria-hidden="true">?</span>':helmet(nameOf(k),true)}<span>${lab||esc(nameOf(k))}</span><button type="button" data-a="t25vs" data-k="${k}" aria-label="Remove ${lab||esc(nameOf(k))}">×</button></span>`}).join('');
+    return `<div class="cmptray" role="region" aria-label="Compare"><div class="cmpchips">${chips}</div><button class="btn" type="button" data-a="t25cmpopen">Compare ${sel.length}</button><button class="ghost" type="button" data-a="t25cmpclear">Clear</button></div>`;
+  }
+  const cols=sel.map(k=>{
+    const c=S25.byKey[k],lab=labels&&labels[k];
+    const head=lab?`<span class="bt" aria-hidden="true">?</span><b>${lab}</b>`:`${helmet(c.team)}<b>${esc(c.team)}</b><em>${esc(c.conf||'')}</em>`;
+    return `<div class="cmpc">${head}<div class="act">${cmpActions(k,r,labels)}</div><button class="cmpx" type="button" data-a="t25vs" data-k="${k}" aria-label="Remove from compare">×</button></div>`;
+  }).join('');
+  const rows=T25.METRICS.map(m=>`<div class="cmpl">${m.label}</div>`+sel.map(k=>{const c=S25.byKey[k],v=m.get(c);return `<div class="cmpv"${scStyle(m.id,c)}>${v||'–'}</div>`}).join('')).join('');
+  const h2hRow=sel.length>1?`<div class="cmpl">Head to head</div>`+sel.map(k=>`<div class="cmpr"><div class="h2h">${h2hRows(k,sel,labels)||'–'}</div></div>`).join(''):'';
+  const res=`<div class="cmpl">Results</div>`+sel.map(k=>`<div class="cmpr">${gamesHtml(S25.byKey[k],!!labels)||'–'}</div>`).join('');
+  return `<div class="cmpmask" data-a="t25cmpclose"></div><div class="cmpdlg" role="dialog" aria-modal="true" aria-label="Compare teams"><div class="cmpdh"><h2>Compare</h2>${cmpStatus(r)}${LEGEND}<span class="grow"></span><button class="ghost close" type="button" data-a="t25cmpclose">Close</button></div><div class="cmpbody"><div class="cmpgrid" style="--n:${sel.length}"><div class="cmpk"></div>${cols}${rows}${h2hRow}${res}</div></div></div>`;
+}
 function top25View(){
   const back=`<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">← Mini games</button></div><div class="head"><h1>Top 25</h1></div>`;
   if(!S25.loaded)return `<div class="t25">${back}<p class="empty">${S25.err?esc(S25.err):'Loading'}</p></div>`;
   if(S25.order.length<=T25.POOL)return `<div class="t25">${back}<p class="empty">Team data has not loaded yet.</p></div>`;
   const r=S25.run;
-  return r.phase==='pool'?poolView(r):r.phase==='final'?finalView(r):r.step==='list'?listView(r):rankView(r);
+  return (r.phase==='pool'?poolView(r):r.phase==='final'?finalView(r):r.step==='list'?listView(r):rankView(r))+cmpUi();
 }
 function copyText(t){
   const fallback=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copied':'Could not copy')};
   try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),fallback)}catch(e){fallback()}
 }
 function t25Act(a,d){
-  let r=S25.run;const scroll=['t25start','t25go','t25lock','t25tolist','t25topool','t25reopenok','t25reopen','t25resetok'];
+  let r=S25.run;const sig=x=>x.phase+'|'+x.step+'|'+x.round+'|'+x.locked.length,before=sig(r);const scroll=['t25start','t25go','t25lock','t25tolist','t25topool','t25reopenok','t25reopen','t25resetok'];
   switch(a){
     case 't25tip':return;
     case 't25metric':{const on=S25.metrics.includes(d.id);S25.metrics=T25.METRICS.map(m=>m.id).filter(id=>id===d.id?!on:S25.metrics.includes(id));break}
@@ -1009,22 +1102,35 @@ function t25Act(a,d){
     case 't25blind':S25.blind=!S25.blind;break;
     case 't25cmp':S25.cmp=!S25.cmp;break;
     case 't25copy':{const cm=committee(),mine=T25.finalList(r);copyText(T25.toText(mine,nameOf,S25.cmp&&cm.has?T25.compare(mine,cm.map):null));return}
+    case 't25vs':{
+      if(S25.cmpSel.includes(d.k))S25.cmpSel=S25.cmpSel.filter(k=>k!==d.k);
+      else{if(S25.cmpSel.length>=4){toast('Up to 4 teams');return}S25.cmpSel=S25.cmpSel.concat(d.k)}
+      if(!S25.cmpSel.length)S25.cmpOpen=false;
+      break}
+    case 't25cmpopen':S25.cmpOpen=true;break;
+    case 't25cmpclose':S25.cmpOpen=false;break;
+    case 't25cmpclear':S25.cmpSel=[];S25.cmpOpen=false;break;
     case 't25reset':S25.confirmReset=true;break;
     case 't25resetno':S25.confirmReset=false;break;
     case 't25resetok':r=t25Fresh();S25.confirmReset=false;S25.confirm=null;S25.cmp=false;break;
   }
-  S25.run=r;t25Save();render();
+  S25.run=r;if(sig(r)!==before){S25.cmpSel=[];S25.cmpOpen=false}
+  t25Save();render();
+  if(a==='t25cmpopen')setTimeout(()=>{const c=document.querySelector('.cmpdlg .close');if(c)c.focus()},0);
   if(scroll.includes(a)&&!(a==='t25reopen'&&S25.confirm!=null))window.scrollTo(0,0);
 }
 
-/* hover details: one floating box, so no card ever moves */
-function tipHtml(k,lab){
-  const c=S25.byKey[k],pinned=new Set(S25.metrics),blind=!!lab;
-  const rest=T25.METRICS.filter(m=>!pinned.has(m.id)).map(m=>{const v=m.get(c);return v?`<div class="kv"><i>${m.label}</i><b>${v}</b></div>`:''}).join('');
-  const games=c.games.slice().sort(T25.byToughest).map(g=>{
+function gamesHtml(c,blind){
+  return c.games.slice().sort(T25.byToughest).map(g=>{
     const t=T25.tier(g.oppRank),loc=g.loc==='H'?'Home':g.loc==='A'?'Away':'Neutral',m=g.pf-g.pa;
     return `<div class="tres"><span class="stars" style="--s:${t.stars}" role="img" aria-label="${t.stars} stars">★★★★★</span><span class="on">${blind?t.label:esc(g.opp)}<small>${blind?loc:t.label+' · '+loc}</small></span><span class="wl ${g.w?'w':'l'}">${g.w?'W +':'L −'}${Math.abs(m)}</span></div>`;
   }).join('');
+}
+/* hover details: one floating box, so no card ever moves */
+function tipHtml(k,lab){
+  const c=S25.byKey[k],pinned=new Set(S25.metrics),blind=!!lab;
+  const rest=T25.METRICS.filter(m=>!pinned.has(m.id)).map(m=>{const v=m.get(c);return v?`<div class="kv"><i>${m.label}</i><b class="scv"${scStyle(m.id,c)}>${v}</b></div>`:''}).join('');
+  const games=gamesHtml(c,blind);
   const head=blind?`<span class="bt" aria-hidden="true">?</span><span>${lab}</span>`:`${helmet(c.team,true)}<span>${esc(c.team)}</span>`;
   return `<div class="tt">${head}<em>${blind?'':esc(c.conf||'')}</em></div>${rest}${games?`<h4>Results, toughest opponent first</h4>${games}`:''}`;
 }
@@ -1437,6 +1543,8 @@ document.addEventListener('change',e=>{if(e.target.id==='champSeason')state.host
 document.addEventListener('input',e=>{if(e.target.id==='weekName')state.host.label=e.target.value});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&DRAG&&DRAG.on){endDrag(false);return}
+  if(e.key==='Escape'&&S25.cmpOpen){S25.cmpOpen=false;render();return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tc[role=button]')){e.preventDefault();e.target.click();return}
   if(e.key==='Escape'&&state.accentOpen){state.accentOpen=false;render();return}
   if(e.key.toLowerCase()!=='m'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;

@@ -34,21 +34,68 @@
     return (v < 0 ? MINUS : signed ? '+' : '') + t;
   };
   const rank = r => (r && r.rank != null ? '#' + r.rank : null);
+  // numeric versions of the same stats, for the color scale
+  const pct = p => (p && p[0] + p[1] > 0 ? p[0] / (p[0] + p[1]) : null);
+  const rk = r => (r && r.rank != null ? r.rank : null);
   const METRICS = [
-    { id: 'rec', short: 'Rec', label: 'Record', get: c => pair(c.rec) },
-    { id: 'conf', short: 'Conf', label: 'Conference record', get: c => (c.confRec && c.confRec[0] + c.confRec[1] ? pair(c.confRec) : null) },
-    { id: 'sp', short: 'SP+', label: 'SP+ rank', get: c => rank(c.sp) },
-    { id: 'rating', short: 'Rating', label: 'SP+ rating', get: c => num(c.sp && c.sp.rating, 1, true) },
-    { id: 'off', short: 'Off', label: 'Offense rank', get: c => rank(c.off) },
-    { id: 'def', short: 'Def', label: 'Defense rank', get: c => rank(c.def) },
-    { id: 'st', short: 'ST', label: 'Special teams rank', get: c => rank(c.st) },
-    { id: 'sos', short: 'SOS', label: 'Schedule strength rank', get: c => rank(c.sos) },
-    { id: 'mar', short: 'Margin', label: 'Average margin', get: c => num(c.margin, 1, true) },
-    { id: 't25', short: 'vs 25', label: 'Record vs SP+ top 25', get: c => pair(c.t25) },
-    { id: 't50', short: 'vs 50', label: 'Record vs SP+ top 50', get: c => pair(c.t50) },
-    { id: 'w2', short: 'xWins', label: 'SP+ expected wins', get: c => num(c.w2, 1, false) },
+    { id: 'rec', short: 'Rec', label: 'Record', get: c => pair(c.rec), val: c => pct(c.rec), dir: 'high' },
+    { id: 'conf', short: 'Conf', label: 'Conference record', get: c => (c.confRec && c.confRec[0] + c.confRec[1] ? pair(c.confRec) : null), val: c => pct(c.confRec), dir: 'high' },
+    { id: 'sp', short: 'SP+', label: 'SP+ rank', get: c => rank(c.sp), val: c => rk(c.sp), dir: 'low' },
+    { id: 'rating', short: 'Rating', label: 'SP+ rating', get: c => num(c.sp && c.sp.rating, 1, true), val: c => (c.sp && c.sp.rating != null ? c.sp.rating : null), dir: 'high' },
+    { id: 'off', short: 'Off', label: 'Offense rank', get: c => rank(c.off), val: c => rk(c.off), dir: 'low' },
+    { id: 'def', short: 'Def', label: 'Defense rank', get: c => rank(c.def), val: c => rk(c.def), dir: 'low' },
+    { id: 'st', short: 'ST', label: 'Special teams rank', get: c => rank(c.st), val: c => rk(c.st), dir: 'low' },
+    { id: 'sos', short: 'SOS', label: 'Schedule strength rank', get: c => rank(c.sos), val: c => rk(c.sos), dir: 'low' },
+    { id: 'mar', short: 'Margin', label: 'Average margin', get: c => num(c.margin, 1, true), val: c => (c.margin == null ? null : c.margin), dir: 'high' },
+    { id: 't25', short: 'vs 25', label: 'Record vs SP+ top 25', get: c => pair(c.t25), val: c => pct(c.t25), dir: 'high' },
+    { id: 't50', short: 'vs 50', label: 'Record vs SP+ top 50', get: c => pair(c.t50), val: c => pct(c.t50), dir: 'high' },
+    { id: 'w2', short: 'xWins', label: 'SP+ expected wins', get: c => num(c.w2, 1, false), val: c => (c.w2 == null ? null : c.w2), dir: 'high' },
   ];
   const DEFAULT_METRICS = ['rec', 'sp'];
+
+  /* ---------- head to head: games a team played against any team in a list ----------
+     keyOf turns a school name from the game list into the site's team key. */
+  function h2h(card, keys, keyOf, self) {
+    const out = [];
+    ((card && card.games) || []).forEach(g => {
+      const k = keyOf(g.opp);
+      if (k !== self && keys.includes(k)) out.push({ opp: k, w: !!g.w, pf: g.pf, pa: g.pa, loc: g.loc });
+    });
+    return out.sort((x, y) => keys.indexOf(x.opp) - keys.indexOf(y.opp));
+  }
+
+  /* ---------- color scale: where a team stands against every team in the field ----------
+     scaleFor(cards) returns { metricId: card => 0..1 or null }. 1 is the best team in the field
+     for that stat and 0 is the worst. Ties share the middle of their spread. */
+  function scaleFor(cards) {
+    const out = {};
+    METRICS.forEach(m => {
+      const vals = cards.map(c => m.val(c)).filter(v => v != null).map(v => (m.dir === 'low' ? -v : v)).sort((a, b) => a - b);
+      const n = vals.length;
+      out[m.id] = c => {
+        const raw = m.val(c);
+        if (raw == null || n === 0) return null;
+        if (n === 1) return 0.5;
+        const v = m.dir === 'low' ? -raw : raw;
+        let lo = 0, hi = n;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (vals[mid] < v) lo = mid + 1; else hi = mid; }
+        const below = lo;
+        let up = lo; while (up < n && vals[up] === v) up++;
+        const equal = up - lo;
+        return Math.max(0, Math.min(1, (below + (equal - 1) / 2) / (n - 1)));
+      };
+    });
+    return out;
+  }
+  // red, orange, yellow, green: one CSS color for a value between 0 and 1
+  const STOPS = ['--red', '--orange', '--yellow', '--green'];
+  function scaleColor(p) {
+    if (p == null || isNaN(p)) return null;
+    const x = Math.max(0, Math.min(1, p)) * (STOPS.length - 1);
+    const i = Math.min(STOPS.length - 2, Math.floor(x)), t = Math.round((x - i) * 100);
+    return t === 0 ? 'var(' + STOPS[i] + ')' : t === 100 ? 'var(' + STOPS[i + 1] + ')'
+      : 'color-mix(in oklab, var(' + STOPS[i + 1] + ') ' + t + '%, var(' + STOPS[i] + '))';
+  }
   const metricValue = (id, card) => { const m = METRICS.find(x => x.id === id); return m ? m.get(card) : null; };
 
   /* ---------- a run ----------
@@ -151,6 +198,6 @@
     return 'My Top 25\n' + rows.map(x => x.mine + '. ' + name(x.key) + (cmp ? arrow(x) : '')).join('\n');
   }
 
-  const api = { POOL, SIX, ROUNDS, tier, byToughest, METRICS, DEFAULT_METRICS, metricValue, newRun, remaining, need, addToPool, removeFromPool, movePool, poolReady, startRanking, backToPool, toggleAdded, goRank, backToList, moveRp, lock, reopen, finalList, laterRounds, lockedKeys, blindLabels, shuffled, compare, toText };
+  const api = { POOL, SIX, ROUNDS, tier, byToughest, METRICS, DEFAULT_METRICS, metricValue, h2h, scaleFor, scaleColor, newRun, remaining, need, addToPool, removeFromPool, movePool, poolReady, startRanking, backToPool, toggleAdded, goRank, backToList, moveRp, lock, reopen, finalList, laterRounds, lockedKeys, blindLabels, shuffled, compare, toText };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.T25 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
