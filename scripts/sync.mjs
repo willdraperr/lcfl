@@ -6,6 +6,7 @@ import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate } from './l
 const mode = process.argv[2], dry = process.argv.includes('--dry');
 const { SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
 if (!process.env.SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_KEY must be set');
+if (/^sb_publishable_/.test(SUPABASE_SERVICE_KEY)) throw new Error('SUPABASE_SERVICE_KEY holds the publishable key. Use the Secret key (starts sb_secret_) from Project Settings, API Keys.');
 // Accept the project URL, or the dashboard link by mistake, and keep only https://<ref>.supabase.co
 const SUPABASE_URL = (() => {
   const u = new URL(process.env.SUPABASE_URL.trim());
