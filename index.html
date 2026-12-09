@@ -953,10 +953,6 @@ function mmLoad(){
 }
 function mmSave(){try{localStorage.setItem('lcfl-mm',JSON.stringify({round:SM.round,best:SM.best}))}catch(e){}}
 const mmFresh=div=>MM.newRound(MASCOTS[div],div,Math.floor(Math.random()*4294967296));
-function mmIcon(school,div){
-  if(div==='fbs')return helmet(school,true);
-  return `<span class="helmet sm"><span class="badge" style="--h:var(${HUES[hash(school)%HUES.length]})">${esc(abbr(school))}</span></span>`;
-}
 const MM_OK='<svg class="mmmark" viewBox="0 0 24 24" aria-label="Correct"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const MM_NO='<svg class="mmmark" viewBox="0 0 24 24" aria-label="Your pick"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function mmHead(sub,ctl){
@@ -982,7 +978,7 @@ function mascotView(){
   const pips=r.qs.map((x,i)=>`<i class="${i<r.i||(i===r.i&&done)?(MM.correct(r,i)?'ok':'no'):i===r.i?'cur':''}"></i>`).join('');
   const opts=q.options.map((o,i)=>{
     const cls=done?(o===q.answer?' ok':o===got?' no':' dim'):'';
-    return `<button class="mmo${cls}" type="button" data-a="mmpick" data-s="${esc(o)}"${done?' aria-disabled="true"':''}><span class="mmk" aria-hidden="true">${i+1}</span>${mmIcon(o,r.div)}<span class="mmn">${esc(o)}</span>${done&&o===q.answer?MM_OK:done&&o===got?MM_NO:''}</button>`;
+    return `<button class="mmo${cls}" type="button" data-a="mmpick" data-s="${esc(o)}"${done?' aria-disabled="true"':''}><span class="mmk" aria-hidden="true">${i+1}</span><span class="mmn">${esc(o)}</span>${done&&o===q.answer?MM_OK:done&&o===got?MM_NO:''}</button>`;
   }).join('');
   const last=r.i===r.qs.length-1;
   return `<div class="mm">${mmHead(`${label} · Question ${r.i+1} of ${r.qs.length} · Score ${MM.score(r)}`,ctl)}<div class="mmpips" aria-hidden="true">${pips}</div><div class="mmq" role="heading" aria-level="2">${esc(q.mascot)}</div><div class="mmopts" role="group" aria-label="Schools">${opts}</div><div class="mmnext">${done?`<button class="btn" type="button" data-a="mmnext">${last?'See results':'Next'}</button>`:''}</div></div>`;
