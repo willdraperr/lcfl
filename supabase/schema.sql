@@ -1,0 +1,450 @@
+-- Lawrence College Football League: database schema
+-- Run this once in the Supabase SQL editor.
+--
+-- Security model: every table is locked (row level security on, no policies), so the
+-- public anon key cannot read or write any table directly. The site only talks to the
+-- functions at the bottom, which check a login token, hide other people's picks until
+-- a game kicks off, and refuse picks after kickoff. Lines and scores are written by the
+-- scheduled job with the service role key, which bypasses row level security.
+
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+
+-- ---------- tables ----------
+
+create table public.players (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  code_hash text not null,
+  is_host boolean not null default false,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+-- exactly one host at a time
+create unique index players_one_host on public.players (is_host) where is_host;
+
+create table public.sessions (
+  token uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '120 days'
+);
+
+create table public.login_attempts (
+  at timestamptz not null default now(),
+  ok boolean not null
+);
+
+create table public.weeks (
+  id uuid primary key default gen_random_uuid(),
+  season int not null,            -- start year, 2026 for 2026-27
+  label text not null,            -- 'Week 13', 'Bowls', ...
+  sort int not null,
+  published boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (season, sort)
+);
+
+create table public.games (
+  id uuid primary key default gen_random_uuid(),
+  external_id text unique,        -- id from the odds feed
+  week_id uuid references public.weeks(id) on delete set null,
+  name text,                      -- optional, for bowl games
+  away text not null,
+  home text not null,
+  kickoff timestamptz not null,
+  fav_side text check (fav_side in ('home','away')),
+  line numeric(4,1) check (line >= 0),   -- points the favorite gives
+  status text not null default 'scheduled' check (status in ('scheduled','live','final')),
+  away_score int,
+  home_score int,
+  period text,                    -- '2nd'
+  possession text check (possession in ('home','away')),
+  down_distance text,             -- '2nd & 6'
+  field_spot text,                -- 'ALA 41'
+  updated_at timestamptz not null default now()
+);
+create index games_week on public.games (week_id);
+create index games_kickoff on public.games (kickoff);
+
+create table public.picks (
+  player_id uuid not null references public.players(id) on delete cascade,
+  game_id uuid not null references public.games(id) on delete cascade,
+  winner text check (winner in ('home','away')),
+  spread text check (spread in ('fav','dog','ml')),
+  updated_at timestamptz not null default now(),
+  primary key (player_id, game_id)
+);
+
+create table public.champions (
+  season int primary key,
+  player_id uuid not null references public.players(id)
+);
+
+alter table public.players enable row level security;
+alter table public.sessions enable row level security;
+alter table public.login_attempts enable row level security;
+alter table public.weeks enable row level security;
+alter table public.games enable row level security;
+alter table public.picks enable row level security;
+alter table public.champions enable row level security;
+
+-- ---------- game rules enforced in the database ----------
+
+-- Once a game has kicked off its line and favorite are frozen, no matter who writes.
+-- A week holds at most 12 games.
+create function public.games_guard() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'UPDATE' and old.kickoff <= now() then
+    new.line := old.line;
+    new.fav_side := old.fav_side;
+  end if;
+  if new.week_id is not null and (tg_op = 'INSERT' or new.week_id is distinct from old.week_id) then
+    if (select count(*) from public.games g where g.week_id = new.week_id and g.id <> new.id) >= 12 then
+      raise exception 'A week has at most 12 games';
+    end if;
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+create trigger games_guard before insert or update on public.games
+for each row execute function public.games_guard();
+
+-- ---------- internal helpers (not callable from the site) ----------
+
+create function public._me(p_token uuid) returns public.players
+language plpgsql security definer set search_path = public, extensions as $$
+declare r public.players;
+begin
+  select p.* into r
+  from public.sessions s join public.players p on p.id = s.player_id
+  where s.token = p_token and s.expires_at > now() and p.active;
+  if r.id is null then
+    raise exception 'Not signed in' using errcode = '28000';
+  end if;
+  return r;
+end $$;
+
+create function public._host(p_token uuid) returns public.players
+language plpgsql security definer set search_path = public, extensions as $$
+declare r public.players;
+begin
+  r := public._me(p_token);
+  if not r.is_host then
+    raise exception 'Host only' using errcode = '42501';
+  end if;
+  return r;
+end $$;
+
+-- Code looks like DRA-7K4Q9M: three letters from the name, six random characters
+-- from an alphabet with no look-alikes.
+create function public._new_code(p_name text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  alphabet constant text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  prefix text := upper(left(regexp_replace(p_name, '[^A-Za-z]', '', 'g'), 3));
+  suffix text := '';
+begin
+  if length(prefix) < 3 then prefix := rpad(prefix, 3, 'X'); end if;
+  for i in 1..6 loop
+    suffix := suffix || substr(alphabet, 1 + (get_byte(gen_random_bytes(1), 0) % 32), 1);
+  end loop;
+  return prefix || '-' || suffix;
+end $$;
+
+-- Creates a player and returns the plain code once. Only the hash is stored.
+create function public._create_player(p_name text, p_host boolean default false) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
+begin
+  c := public._new_code(p_name);
+  insert into public.players (name, code_hash, is_host)
+  values (p_name, crypt(c, gen_salt('bf')), p_host);
+  return c;
+end $$;
+
+revoke execute on function public._me(uuid), public._host(uuid), public._new_code(text),
+  public._create_player(text, boolean) from public, anon, authenticated;
+
+-- ---------- functions the site calls ----------
+
+create function public.login(p_code text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  r public.players;
+  t uuid;
+  c text := upper(btrim(coalesce(p_code, '')));
+begin
+  delete from public.login_attempts where at < now() - interval '1 day';
+  if (select count(*) from public.login_attempts where at > now() - interval '10 minutes' and not ok) >= 30 then
+    return jsonb_build_object('error', 'Too many attempts, try again in a few minutes');
+  end if;
+  select * into r from public.players where active and code_hash = crypt(c, code_hash);
+  if r.id is null then
+    insert into public.login_attempts (ok) values (false);
+    return jsonb_build_object('error', 'Code not recognized');
+  end if;
+  insert into public.login_attempts (ok) values (true);
+  insert into public.sessions (player_id) values (r.id) returning token into t;
+  return jsonb_build_object('token', t,
+    'player', jsonb_build_object('id', r.id, 'name', r.name, 'host', r.is_host));
+end $$;
+
+create function public.logout(p_token uuid) returns void
+language sql security definer set search_path = public as $$
+  delete from public.sessions where token = p_token;
+$$;
+
+-- A published week with its games. p_week null means the latest published week.
+-- Other players' picks only appear once a game has kicked off.
+create function public.get_week(p_token uuid, p_week uuid default null) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  me public.players;
+  w public.weeks;
+begin
+  me := public._me(p_token);
+  if p_week is null then
+    select * into w from public.weeks where published order by season desc, sort desc limit 1;
+  else
+    select * into w from public.weeks where id = p_week and published;
+  end if;
+  if w.id is null then
+    return jsonb_build_object('week', null, 'players', '[]'::jsonb, 'games', '[]'::jsonb);
+  end if;
+  return jsonb_build_object(
+    'week', jsonb_build_object('id', w.id, 'label', w.label, 'season', w.season, 'sort', w.sort),
+    'players', (select coalesce(jsonb_agg(name order by name), '[]'::jsonb) from public.players where active),
+    'games', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', g.id, 'name', g.name, 'away', g.away, 'home', g.home, 'kickoff', g.kickoff,
+        'fav_side', g.fav_side, 'line', g.line,
+        'status', case when g.status = 'final' then 'final' when now() >= g.kickoff then 'live' else 'open' end,
+        'away_score', g.away_score, 'home_score', g.home_score,
+        'period', g.period, 'possession', g.possession,
+        'down_distance', g.down_distance, 'field_spot', g.field_spot,
+        'mine', (select jsonb_build_object('winner', k.winner, 'spread', k.spread)
+                 from public.picks k where k.game_id = g.id and k.player_id = me.id),
+        'picked', (select count(*) from public.picks k join public.players pl on pl.id = k.player_id
+                   where k.game_id = g.id and pl.active and (k.winner is not null or k.spread is not null)),
+        'picks', case when now() >= g.kickoff then (
+            select coalesce(jsonb_agg(jsonb_build_object('player', pl.name, 'winner', k.winner, 'spread', k.spread)), '[]'::jsonb)
+            from public.picks k join public.players pl on pl.id = k.player_id
+            where k.game_id = g.id and pl.active) else null end
+      ) order by g.kickoff, g.id)
+      from public.games g where g.week_id = w.id), '[]'::jsonb)
+  );
+end $$;
+
+create function public.list_weeks(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'season', season, 'label', label, 'sort', sort)
+                                    order by season desc, sort desc)
+                   from public.weeks where published), '[]'::jsonb);
+end $$;
+
+-- Pick rules: the winner can be home or away. With the underdog as winner only ML is allowed.
+-- With the favorite as winner ML is not allowed. Both null clears the pick.
+create function public.set_pick(p_token uuid, p_game uuid, p_winner text, p_spread text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  me public.players;
+  g public.games;
+  dog text;
+begin
+  me := public._me(p_token);
+  select * into g from public.games where id = p_game;
+  if g.id is null or not exists (select 1 from public.weeks where id = g.week_id and published) then
+    raise exception 'This game is not open for picks';
+  end if;
+  if now() >= g.kickoff then
+    raise exception 'This game has kicked off';
+  end if;
+  if p_winner is not null and p_winner not in ('home', 'away') then
+    raise exception 'Winner must be home or away';
+  end if;
+  if p_spread is not null and p_spread not in ('fav', 'dog', 'ml') then
+    raise exception 'Spread must be fav, dog or ml';
+  end if;
+  if p_spread is not null and g.fav_side is null then
+    raise exception 'No line yet for this game';
+  end if;
+  if g.fav_side is not null then
+    dog := case g.fav_side when 'home' then 'away' else 'home' end;
+    if p_winner = dog and p_spread is not null and p_spread <> 'ml' then
+      raise exception 'Only ML goes with the underdog';
+    end if;
+    if p_winner = g.fav_side and p_spread = 'ml' then
+      raise exception 'ML is for the underdog';
+    end if;
+  end if;
+  if p_winner is null and p_spread is null then
+    delete from public.picks where player_id = me.id and game_id = g.id;
+  else
+    insert into public.picks (player_id, game_id, winner, spread)
+    values (me.id, g.id, p_winner, p_spread)
+    on conflict (player_id, game_id)
+    do update set winner = excluded.winner, spread = excluded.spread, updated_at = now();
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- One row per player per finished game, for the leaderboard and past weeks.
+-- pick and spread are 'w', 'l', 'p' (push) or null when the player made no pick.
+create function public.season_results(p_token uuid, p_season int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((
+    select jsonb_agg(row_to_json(x) order by x.week_sort, x.kickoff, x.game_id, x.player)
+    from (
+      select w.sort as week_sort, w.label as week_label, g.id as game_id, g.kickoff, pl.name as player,
+        case when k.winner is null then null
+             when k.winner = (case when g.home_score > g.away_score then 'home' else 'away' end) then 'w' else 'l' end as pick,
+        case when k.spread is null then null
+             when k.spread = 'ml' then
+               case when (case when g.home_score > g.away_score then 'home' else 'away' end)
+                         = (case g.fav_side when 'home' then 'away' else 'home' end) then 'w' else 'l' end
+             when m.margin = g.line then 'p'
+             when k.spread = (case when m.margin > g.line then 'fav' else 'dog' end) then 'w'
+             else 'l' end as spread
+      from public.games g
+      join public.weeks w on w.id = g.week_id and w.published and w.season = p_season
+      cross join public.players pl
+      left join public.picks k on k.game_id = g.id and k.player_id = pl.id
+      cross join lateral (select case g.fav_side when 'home' then g.home_score - g.away_score
+                                                 else g.away_score - g.home_score end as margin) m
+      where g.status = 'final' and g.fav_side is not null and pl.active
+    ) x), '[]'::jsonb);
+end $$;
+
+create function public.get_champions(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((select jsonb_agg(jsonb_build_object('season', c.season, 'name', p.name) order by c.season)
+                   from public.champions c join public.players p on p.id = c.player_id), '[]'::jsonb);
+end $$;
+
+-- ---------- host only ----------
+
+-- Upcoming games from the odds feed, plus anything already placed in a week.
+create function public.host_feed(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', g.id, 'name', g.name, 'away', g.away, 'home', g.home, 'kickoff', g.kickoff,
+      'fav_side', g.fav_side, 'line', g.line, 'week_id', g.week_id) order by g.kickoff, g.id)
+    from public.games g
+    where g.week_id is not null or g.kickoff between now() - interval '1 day' and now() + interval '21 days'
+  ), '[]'::jsonb);
+end $$;
+
+create function public.host_create_week(p_token uuid, p_season int, p_label text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w public.weeks;
+begin
+  perform public._host(p_token);
+  insert into public.weeks (season, label, sort)
+  values (p_season, p_label, coalesce((select max(sort) from public.weeks where season = p_season), 0) + 1)
+  returning * into w;
+  return jsonb_build_object('id', w.id, 'season', w.season, 'label', w.label, 'sort', w.sort);
+end $$;
+
+-- Replaces the games of a week. At most 12, and a game can only be in one week.
+create function public.host_set_week_games(p_token uuid, p_week uuid, p_games uuid[], p_label text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  perform public._host(p_token);
+  if not exists (select 1 from public.weeks where id = p_week) then
+    raise exception 'Unknown week';
+  end if;
+  if cardinality(coalesce(p_games, '{}')) > 12 then
+    raise exception 'A week has at most 12 games';
+  end if;
+  update public.games set week_id = null where week_id = p_week and not (id = any(coalesce(p_games, '{}')));
+  update public.games set week_id = p_week
+    where id = any(coalesce(p_games, '{}')) and (week_id is null or week_id = p_week);
+  select count(*) into n from public.games where week_id = p_week;
+  if n <> cardinality(coalesce(p_games, '{}')) then
+    raise exception 'Some games are already in another week';
+  end if;
+  if p_label is not null then
+    update public.weeks set label = p_label where id = p_week;
+  end if;
+  return jsonb_build_object('ok', true, 'games', n);
+end $$;
+
+create function public.host_publish_week(p_token uuid, p_week uuid, p_published boolean default true) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  if p_published and not exists (select 1 from public.games where week_id = p_week) then
+    raise exception 'Add games before publishing';
+  end if;
+  update public.weeks set published = p_published where id = p_week;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create function public.host_list_players(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'host', is_host, 'active', active) order by name)
+                   from public.players), '[]'::jsonb);
+end $$;
+
+-- The plain code is returned once and never stored.
+create function public.host_add_player(p_token uuid, p_name text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
+begin
+  perform public._host(p_token);
+  c := public._create_player(btrim(p_name), false);
+  return jsonb_build_object('name', btrim(p_name), 'code', c);
+end $$;
+
+create function public.host_reset_code(p_token uuid, p_player uuid) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  p public.players;
+  c text;
+begin
+  perform public._host(p_token);
+  select * into p from public.players where id = p_player;
+  if p.id is null then raise exception 'Unknown player'; end if;
+  c := public._new_code(p.name);
+  update public.players set code_hash = crypt(c, gen_salt('bf')) where id = p.id;
+  delete from public.sessions where player_id = p.id;
+  return jsonb_build_object('name', p.name, 'code', c);
+end $$;
+
+create function public.host_set_champion(p_token uuid, p_season int, p_player uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  insert into public.champions (season, player_id) values (p_season, p_player)
+  on conflict (season) do update set player_id = excluded.player_id;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- permissions ----------
+
+revoke all on all tables in schema public from anon, authenticated;
+revoke execute on all functions in schema public from public;
+
+grant execute on function
+  public.login(text), public.logout(uuid), public.get_week(uuid, uuid), public.list_weeks(uuid),
+  public.set_pick(uuid, uuid, text, text), public.season_results(uuid, int), public.get_champions(uuid),
+  public.host_feed(uuid), public.host_create_week(uuid, int, text),
+  public.host_set_week_games(uuid, uuid, uuid[], text), public.host_publish_week(uuid, uuid, boolean),
+  public.host_list_players(uuid), public.host_add_player(uuid, text), public.host_reset_code(uuid, uuid),
+  public.host_set_champion(uuid, int, uuid)
+to anon, authenticated;
