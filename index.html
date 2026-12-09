@@ -476,6 +476,37 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .h2h .hw{color:var(--green)}
 .h2h .hl{color:var(--red)}
 @media (max-width:520px){.cmptray{bottom:10px;gap:8px}.cmpgrid{grid-template-columns:104px repeat(var(--n),minmax(150px,1fr))}.cmpgrid>div{padding:7px 9px}}
+/* mascot match */
+.mmdivs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.mmdiv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 16px;border:1.5px solid var(--ui3);border-radius:6px;background:var(--bg2);color:var(--fg);text-align:left}
+.mmdiv:hover{border-color:var(--accent)}
+.mmdiv b{font:900 34px/1 var(--serif)}
+.mmdiv span{font:600 13px var(--sans);color:var(--muted)}
+.mmpips{display:flex;gap:4px;margin:6px 0 0}
+.mmpips i{flex:1;height:6px;border-radius:2px;background:var(--ui3)}
+.mmpips i.ok{background:var(--green)}
+.mmpips i.no{background:var(--red)}
+.mmpips i.cur{background:var(--accent)}
+.mmq{font:900 clamp(36px,8vw,64px)/1.04 var(--serif);margin:30px 0 26px;text-wrap:balance;overflow-wrap:anywhere}
+.mmopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mmo{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;text-align:left;border:1.5px solid var(--ui3);border-radius:6px;background:var(--bg2);color:var(--fg);font:700 16px/1.15 var(--sans)}
+.mmo:hover:not([aria-disabled="true"]){border-color:var(--muted)}
+.mmo .mmk{flex:none;width:10px;font:700 11px var(--sans);color:var(--muted)}
+.mmo .mmn{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.mmo .mmmark{flex:none;width:20px;height:20px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mmo.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--bg2))}
+.mmo.ok .mmmark{stroke:var(--green)}
+.mmo.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg2))}
+.mmo.no .mmmark{stroke:var(--red)}
+.mmo.dim{opacity:.55}
+.mmo[aria-disabled="true"]{cursor:default}
+.mmnext{display:flex;justify-content:flex-end;margin-top:16px;min-height:44px}
+.mmact{margin-top:20px}
+.mmrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 16px;align-items:baseline;padding:10px 0;border-top:1.5px solid var(--ui3)}
+.mmrow b{font:900 18px/1.1 var(--serif)}
+.mmrow em{display:block;font:700 15px var(--sans);font-style:normal;color:var(--green)}
+.mmrow small{display:block;font:600 12px var(--sans);color:var(--muted)}
+@media (max-width:520px){.mmdivs{gap:8px}.mmdiv{padding:14px 12px}.mmdiv b{font-size:28px}.mmopts{gap:8px}.mmo{padding:8px 10px;font-size:15px}}
 @media (max-width:899px){
   .t25cols{grid-template-columns:minmax(0,1fr);gap:24px}
   .t25aside{position:static}
@@ -547,13 +578,15 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="top25-logic.js"></script>
+<script src="mascot-data.js"></script>
+<script src="mascot-logic.js"></script>
 <script>
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['\u2019&.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 /* Names the odds and score feeds use that differ from the helmet file names. */
-const HELMET_ALIAS={'ndsu':'north-dakota','north-dakota-state':'north-dakota','usc':'southern-california','smu':'southern-methodist','lsu':'louisiana-state','miami':'miami-fl','miami-ohio':'miami-oh','miami-oh':'miami-oh','uconn':'connecticut','umass':'massachusetts','ul-monroe':'louisiana-monroe','louisiana-lafayette':'louisiana','ul-lafayette':'louisiana','nc-state':'north-carolina-state','fiu':'florida-international','florida-intl':'florida-international','usf':'south-florida','app-state':'appalachian-state','southern-miss':'southern-mississippi','sam-houston':'sam-houston-state','middle-tennessee-state':'middle-tennessee','wku':'western-kentucky','pitt':'pittsburgh','cal':'california','sjsu':'san-jose-state','san-jose-state':'san-jose-state','boston-college':'boston-college','texas-a-m':'texas-am','umass-minutemen':'massachusetts','ole-miss':'ole-miss','mississippi':'ole-miss','hawaii':'hawaii','hawai-i':'hawaii','unlv':'unlv','utsa':'utsa','ucf':'ucf'};
+const HELMET_ALIAS={'ulm':'louisiana-monroe','ndsu':'north-dakota','north-dakota-state':'north-dakota','usc':'southern-california','smu':'southern-methodist','lsu':'louisiana-state','miami':'miami-fl','miami-ohio':'miami-oh','miami-oh':'miami-oh','uconn':'connecticut','umass':'massachusetts','ul-monroe':'louisiana-monroe','louisiana-lafayette':'louisiana','ul-lafayette':'louisiana','nc-state':'north-carolina-state','fiu':'florida-international','florida-intl':'florida-international','usf':'south-florida','app-state':'appalachian-state','southern-miss':'southern-mississippi','sam-houston':'sam-houston-state','middle-tennessee-state':'middle-tennessee','wku':'western-kentucky','pitt':'pittsburgh','cal':'california','sjsu':'san-jose-state','san-jose-state':'san-jose-state','boston-college':'boston-college','texas-a-m':'texas-am','umass-minutemen':'massachusetts','ole-miss':'ole-miss','mississippi':'ole-miss','hawaii':'hawaii','hawai-i':'hawaii','unlv':'unlv','utsa':'utsa','ucf':'ucf'};
 const helmetFile=t=>{const k=slug(t);return HELMET_ALIAS[k]||k};
 const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -898,9 +931,94 @@ function accentMenu(){
 }
 function gamesView(){
   if(state.mini==='top25')return top25View();
+  if(state.mini==='mascot')return mascotView();
   const soon=MINI.map(t=>`<div class="mgr"><span class="mgt">${esc(t)}</span><span class="chip final">Soon</span></div>`).join('');
-  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>${accentMenu()}`;
+  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button><button class="mgr" type="button" data-a="mini" data-m="mascot"><span class="mgt">Mascot match</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>${accentMenu()}`;
 }
+/* ---------- mascot match ----------
+   Rules live in mascot-logic.js and the school lists in mascot-data.js. A round lives in this browser only. */
+const SM={loaded:false,round:null,best:{},confirm:false};
+const MM_LABEL=Object.fromEntries(MM.DIVISIONS.map(d=>[d.id,d.label]));
+function mmValid(r){
+  if(!r||typeof r!=='object'||!MASCOTS[r.div]||!Array.isArray(r.qs)||r.qs.length!==MM.ROUND||!Array.isArray(r.picks)||!Number.isInteger(r.i)||r.i<0||r.i>r.qs.length)return false;
+  const names=new Set(MASCOTS[r.div].map(x=>x[0]));
+  return r.qs.every(q=>q&&names.has(q.answer)&&Array.isArray(q.options)&&q.options.length===MM.OPTIONS&&q.options.every(o=>names.has(o))&&q.options.includes(q.answer));
+}
+function mmLoad(){
+  if(SM.loaded)return;SM.loaded=true;
+  try{
+    const v=JSON.parse(localStorage.getItem('lcfl-mm')||'null');
+    if(v){if(v.best&&typeof v.best==='object')SM.best=v.best;if(mmValid(v.round))SM.round=v.round}
+  }catch(e){}
+}
+function mmSave(){try{localStorage.setItem('lcfl-mm',JSON.stringify({round:SM.round,best:SM.best}))}catch(e){}}
+const mmFresh=div=>MM.newRound(MASCOTS[div],div,Math.floor(Math.random()*4294967296));
+function mmIcon(school,div){
+  if(div==='fbs')return helmet(school,true);
+  return `<span class="helmet sm"><span class="badge" style="--h:var(${HUES[hash(school)%HUES.length]})">${esc(abbr(school))}</span></span>`;
+}
+const MM_OK='<svg class="mmmark" viewBox="0 0 24 24" aria-label="Correct"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const MM_NO='<svg class="mmmark" viewBox="0 0 24 24" aria-label="Your pick"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function mmHead(sub,ctl){
+  return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">← Mini games</button></div><div class="head"><div><h1>Mascot match</h1>${sub?`<div class="t25sub">${sub}</div>`:''}</div><div class="mpick">${ctl||''}</div></div>`;
+}
+function mascotView(){
+  mmLoad();
+  const r=SM.round;
+  if(!r){
+    const cards=MM.DIVISIONS.map(d=>`<button class="mmdiv" type="button" data-a="mmdiv" data-d="${d.id}"><b>${d.label}</b><span>${MASCOTS[d.id].length} schools</span>${SM.best[d.id]!=null?`<span>Best ${SM.best[d.id]}/${MM.ROUND}</span>`:''}</button>`).join('');
+    return `<div class="mm">${mmHead('')}<div class="mmdivs">${cards}</div></div>`;
+  }
+  const label=MM_LABEL[r.div];
+  if(MM.isDone(r)){
+    const sc=MM.score(r),miss=MM.missed(r);
+    const rows=miss.map(x=>`<div class="mmrow"><b>${esc(x.mascot)}</b><span><em>${esc(x.answer)}</em><small>You picked ${esc(x.picked)}</small></span></div>`).join('');
+    return `<div class="mm">${mmHead(label+' · Final')}<div class="sum"><div><b>${sc}/${MM.total(r)}</b><span>Score</span></div><div><b>${SM.best[r.div]}/${MM.ROUND}</b><span>Best ${label}${r.newBest?' · New':''}</span></div></div><div class="t25bar mmact"><button class="btn" type="button" data-a="mmagain">Play again</button><button class="ghost" type="button" data-a="mmchange">Change division</button><button class="ghost" type="button" data-a="mmcopy">Copy result</button></div>${miss.length?`<h2 class="t25h">Missed</h2>${rows}`:''}</div>`;
+  }
+  const q=r.qs[r.i],done=MM.answered(r),got=r.picks[r.i];
+  const ctl=SM.confirm
+    ?`<span class="t25sub">Quit this round?</span><button class="ghost" type="button" data-a="mmquitok">Yes</button><button class="ghost" type="button" data-a="mmquitno">No</button>`
+    :`<button class="ghost" type="button" data-a="mmquit">Change division</button>`;
+  const pips=r.qs.map((x,i)=>`<i class="${i<r.i||(i===r.i&&done)?(MM.correct(r,i)?'ok':'no'):i===r.i?'cur':''}"></i>`).join('');
+  const opts=q.options.map((o,i)=>{
+    const cls=done?(o===q.answer?' ok':o===got?' no':' dim'):'';
+    return `<button class="mmo${cls}" type="button" data-a="mmpick" data-s="${esc(o)}"${done?' aria-disabled="true"':''}><span class="mmk" aria-hidden="true">${i+1}</span>${mmIcon(o,r.div)}<span class="mmn">${esc(o)}</span>${done&&o===q.answer?MM_OK:done&&o===got?MM_NO:''}</button>`;
+  }).join('');
+  const last=r.i===r.qs.length-1;
+  return `<div class="mm">${mmHead(`${label} · Question ${r.i+1} of ${r.qs.length} · Score ${MM.score(r)}`,ctl)}<div class="mmpips" aria-hidden="true">${pips}</div><div class="mmq" role="heading" aria-level="2">${esc(q.mascot)}</div><div class="mmopts" role="group" aria-label="Schools">${opts}</div><div class="mmnext">${done?`<button class="btn" type="button" data-a="mmnext">${last?'See results':'Next'}</button>`:''}</div></div>`;
+}
+function mmAct(a,d){
+  let r=SM.round;
+  switch(a){
+    case 'mmdiv':if(MASCOTS[d.d])r=mmFresh(d.d);break;
+    case 'mmagain':if(r)r=mmFresh(r.div);break;
+    case 'mmchange':r=null;break;
+    case 'mmquit':SM.confirm=true;break;
+    case 'mmquitno':SM.confirm=false;break;
+    case 'mmquitok':SM.confirm=false;r=null;break;
+    case 'mmpick':if(r)r=MM.pick(r,d.s);break;
+    case 'mmnext':
+      if(r){
+        r=MM.next(r);
+        if(MM.isDone(r)){
+          const sc=MM.score(r),prev=SM.best[r.div];
+          if(prev==null||sc>prev){SM.best[r.div]=sc;r={...r,newBest:prev!=null}}
+        }
+      }
+      break;
+    case 'mmcopy':if(r&&MM.isDone(r))copyText(MM.toText(r,MM_LABEL[r.div]));return;
+  }
+  SM.round=r;mmSave();render();
+  if(['mmdiv','mmagain','mmchange','mmquitok'].includes(a)||(a==='mmnext'&&r&&MM.isDone(r)))window.scrollTo(0,0);
+  if(a==='mmpick'){const n=document.querySelector('[data-a=mmnext]');if(n)n.focus()}
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||state.tab!=='games'||state.mini!=='mascot'||!SM.round||MM.isDone(SM.round))return;
+  if(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))return;
+  const r=SM.round;
+  if(/^[1-6]$/.test(e.key)&&!MM.answered(r)){const q=r.qs[r.i],o=q.options[+e.key-1];if(o){e.preventDefault();mmAct('mmpick',{s:o})}return}
+  if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&MM.answered(r)&&!(e.target&&e.target.closest&&e.target.closest('button'))){e.preventDefault();mmAct('mmnext',{})}
+});
 /* ---------- top 25 builder ----------
    Rules and scoring live in top25-logic.js. This part draws the steps and handles dragging. */
 const S25={loaded:false,loading:false,err:'',cards:[],byKey:{},order:[],run:null,metrics:T25.DEFAULT_METRICS.slice(),blind:false,cmp:false,confirm:null,confirmReset:false,cmpSel:[],cmpOpen:false,scale:null};
@@ -1443,6 +1561,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,d=b.dataset;
   if(a.startsWith('t25')){t25Act(a,d);return}
+  if(a.startsWith('mm')){mmAct(a,d);return}
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
   if(a==='signout'){signOut();return}
   if(a==='tab'){state.tab=d.t;state.mini=null;state.accentOpen=false;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();return}
