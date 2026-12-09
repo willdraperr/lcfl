@@ -1,0 +1,110 @@
+// Pure helpers for the lines and scores job. No network calls here so they can be tested.
+
+export const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Odds API names include the mascot ("Alabama Crimson Tide"). ESPN's team list gives the school name
+// ("Alabama"), which is what the site shows. Match the longest school name the odds name starts with.
+export function makeCanon(teams) {
+  const keys = [];
+  for (const t of teams) {
+    for (const k of [t.location, t.short]) if (k) keys.push({ n: norm(k), school: t.location });
+  }
+  keys.sort((a, b) => b.n.length - a.n.length);
+  return name => {
+    const n = norm(name);
+    for (const k of keys) if (n === k.n || n.startsWith(k.n + ' ')) return k.school;
+    const w = String(name).trim().split(/\s+/);
+    return w.length > 1 ? w.slice(0, -1).join(' ') : String(name);
+  };
+}
+
+const PREFERRED = ['draftkings', 'fanduel', 'betmgm', 'williamhill_us', 'espnbet', 'bovada'];
+
+// Returns { fav_side, line } from the home team's spread, or null when no book has one.
+export function pickLine(ev) {
+  const books = (ev.bookmakers || []).slice().sort((a, b) => {
+    const ia = PREFERRED.indexOf(a.key), ib = PREFERRED.indexOf(b.key);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  for (const b of books) {
+    const m = (b.markets || []).find(x => x.key === 'spreads');
+    const home = m && (m.outcomes || []).find(o => o.name === ev.home_team);
+    if (home && typeof home.point === 'number') {
+      const p = home.point;
+      return { fav_side: p <= 0 ? 'home' : 'away', line: Math.abs(p) };
+    }
+  }
+  return null;
+}
+
+const ORD = ['1st', '2nd', '3rd', '4th'];
+export function periodLabel(status) {
+  const type = (status && status.type) || {};
+  if (type.name === 'STATUS_HALFTIME') return 'Half';
+  const p = status && status.period;
+  if (!p) return null;
+  if (p <= 4) return ORD[p - 1];
+  return p === 5 ? 'OT' : (p - 4) + 'OT';
+}
+
+// One ESPN scoreboard event into the fields the site needs.
+export function parseEspnEvent(ev, canon) {
+  const c = ev.competitions && ev.competitions[0];
+  if (!c || !c.competitors) return null;
+  const status = c.status || ev.status || {};
+  const type = status.type || {};
+  const teams = c.competitors.map(t => ({
+    id: String(t.team && t.team.id),
+    name: canon((t.team && (t.team.location || t.team.displayName)) || ''),
+    score: t.score == null || t.score === '' ? null : Number(t.score),
+  }));
+  const sit = c.situation || {};
+  let dd = null, spot = null;
+  if (sit.downDistanceText) {
+    const m = /^(.*?)\s+at\s+(.+)$/.exec(sit.downDistanceText);
+    if (m) { dd = m[1]; spot = m[2]; } else dd = sit.downDistanceText;
+  }
+  if (!dd && sit.shortDownDistanceText) dd = sit.shortDownDistanceText;
+  if (!spot && sit.possessionText) spot = sit.possessionText;
+  const poss = sit.possession != null ? teams.find(t => t.id === String(sit.possession)) : null;
+  const notes = (c.notes && c.notes[0] && c.notes[0].headline) || (ev.notes && ev.notes[0] && ev.notes[0].headline) || '';
+  let bowl = String(notes).split(' - ')[0].replace(/\s+(presented|sponsored)\s+by\b.*$/i, '').trim();
+  if (!/bowl|playoff|championship|classic/i.test(bowl)) bowl = '';
+  return {
+    kickoff: new Date(ev.date).getTime(),
+    teams,
+    state: type.state || 'pre',        // pre, in, post
+    completed: !!type.completed,
+    period: type.state === 'in' ? periodLabel(status) : null,
+    possession: poss ? poss.name : null,
+    down_distance: type.state === 'in' ? dd : null,
+    field_spot: type.state === 'in' ? spot : null,
+    bowl,
+  };
+}
+
+// Find our game for an ESPN event. Neutral-site games can list home and away the other way round,
+// so compare the pair of teams without order.
+export function matchGame(games, e) {
+  const a = norm(e.teams[0].name), b = norm(e.teams[1].name);
+  return games.find(g => {
+    const h = norm(g.home), w = norm(g.away);
+    return ((h === a && w === b) || (h === b && w === a)) && Math.abs(new Date(g.kickoff).getTime() - e.kickoff) < 36 * 3600e3;
+  });
+}
+
+// Fields to write for a live or finished game, oriented to our home and away.
+export function scoreUpdate(game, e) {
+  if (e.state === 'pre') return null;
+  const byName = n => e.teams.find(t => norm(t.name) === norm(n));
+  const home = byName(game.home), away = byName(game.away);
+  if (!home || !away) return null;
+  const final = e.state === 'post' && e.completed;
+  const side = e.possession == null ? null : norm(e.possession) === norm(game.home) ? 'home' : norm(e.possession) === norm(game.away) ? 'away' : null;
+  return {
+    status: final ? 'final' : 'live',
+    home_score: home.score, away_score: away.score,
+    period: final ? null : e.period, possession: final ? null : side,
+    down_distance: final ? null : e.down_distance, field_spot: final ? null : e.field_spot,
+  };
+}

@@ -15,3 +15,14 @@ The rules are tested against an in-memory Postgres:
     cd supabase/tests
     npm init -y && npm i @electric-sql/pglite
     node schema.test.mjs
+
+## Lines and scores
+
+Two GitHub Actions keep the games current. Add these repository secrets first (Settings, Secrets and variables, Actions): `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` and `ODDS_API_KEY`.
+
+- **Update lines** runs every 3 hours and uses 1 Odds API credit per run, about 240 a month of the 500 free. It adds upcoming games, updates their spreads, and sets bowl names from ESPN. A line stops changing at kickoff, and the database refuses changes after that too.
+- **Update scores** runs every 10 minutes, does nothing unless a game is on, and then writes score, quarter, possession and down and distance from ESPN's public scoreboard.
+
+To run either one now, open the Actions tab, pick it, and click Run workflow. The log lists what changed.
+
+The spread comes from one sportsbook at a time, in this order: DraftKings, FanDuel, BetMGM, Caesars, ESPN Bet, Bovada, then any other. Tests for the parsing: `node --test scripts/lib.test.mjs`.

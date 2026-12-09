@@ -423,6 +423,7 @@ const now=()=>Date.now();
 const ko=g=>new Date(g.ko).getTime();
 const status=g=>now()<ko(g)?'open':(g.db==='final'&&g.score?'final':'live');
 const curScore=g=>{const s=status(g);return s==='final'?g.score:s==='live'&&g.live?g.live.score:null};
+const qtrTxt=(q,short)=>/^[1-4](st|nd|rd|th)$/.test(q)?q+(short?' qtr':' quarter'):q;
 const other=s=>s==='a'?'b':'a';
 const dogSide=g=>other(g.fav);
 const lineTxt=(g,side)=>g.noline?'':side===g.fav?MINUS+g.line.toFixed(1):'+'+g.line.toFixed(1);
@@ -467,7 +468,7 @@ function countdown(ms){
 function chipFor(g){
   const st=status(g);
   return st==='open'?`<span class="chip open">Open · locks in ${countdown(ko(g)-now())}</span>`
-    :st==='live'?`<span class="chip live">Live${g.live&&g.live.q?' · '+g.live.q+' qtr':''}</span>`
+    :st==='live'?`<span class="chip live">Live${g.live&&g.live.q?' · '+qtrTxt(g.live.q,true):''}</span>`
     :`<span class="chip final">Final</span>`;
 }
 
@@ -508,7 +509,7 @@ function gridCard(g){
   }).join('');
   const heads=FRIENDS.map(n=>`<div class="h${n===state.user.name?' me':''}" title="${esc(n)}">${esc(lastName(n))}</div>`).join('');
   const cells=FRIENDS.map(n=>{const me=n===state.user.name;const pk=(g.others&&g.others[n])||(me?state.picks[g.id]:null);return pickCell(g,pk,score,fin,me)}).join('');
-  const sit=lv?`<div class="sit">${[lv.q?`<span><b>${esc(lv.q)} quarter</b></span>`:'',lv.dd?`<span>${esc(lv.dd)}</span>`:'',lv.spot?`<span>${esc(lv.spot)}</span>`:'',coverTxt(g,score)].join('')}</div>`:'';
+  const sit=lv?`<div class="sit">${[lv.q?`<span><b>${esc(qtrTxt(lv.q))}</b></span>`:'',lv.dd?`<span>${esc(lv.dd)}</span>`:'',lv.spot?`<span>${esc(lv.spot)}</span>`:'',coverTxt(g,score)].join('')}</div>`:'';
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>${sit}
     <div class="res"><div class="rg"><div class="h ln">Line ${esc(abbr(g[f]))} ${MINUS}${g.line.toFixed(1)}</div>${heads}
     <div class="tm">${rows}</div>${cells}</div></div></article>`;
