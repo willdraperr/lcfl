@@ -115,7 +115,7 @@ async function rankings() {
   await sb('POST', '/rankings', rows);
 }
 
-if (mode === 'odds') await odds();
+if (mode === 'odds') { await odds(); await rankings().catch(e => console.log('Rankings skipped:', e.message)); }
 else if (mode === 'scores') await scores();
 else if (mode === 'rankings') await rankings();
 else throw new Error('Usage: node scripts/sync.mjs odds|scores [--dry]');

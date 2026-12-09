@@ -108,7 +108,7 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .helmet{position:relative;flex:none;width:64px;height:52px}
 .helmet .badge{position:absolute;inset:0;display:grid;place-items:center;font:900 16px var(--serif);color:var(--h);background:color-mix(in srgb,var(--h) 13%,var(--tile));border:1.5px solid var(--ui2);border-radius:4px}
 .helmet img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-:root[data-theme="dark"] .helmet img{background:#B7B5AC;border-radius:6px}
+:root[data-theme="dark"] .helmet img{background:#575653;border-radius:6px}
 .pr{margin-left:7px;font:600 12px var(--sans);color:var(--muted);white-space:nowrap}
 .wkchips{margin-bottom:14px}
 .cr .why{font:500 13px var(--sans);color:var(--muted)}
@@ -265,7 +265,7 @@ dt{color:var(--muted)} dd{margin:0;font:900 15px var(--serif);text-align:right;f
 .codes .cr:first-child{border-top:0}
 .codes .cr b{font:900 17px var(--serif)}
 .codes code{font:900 17px var(--serif);letter-spacing:.07em;border:1.5px dashed var(--ui3);border-radius:4px;padding:2px 10px;font-variant-numeric:tabular-nums lining-nums}
-.badge-host{font:700 11px var(--sans);color:var(--blue);margin-left:10px;letter-spacing:.08em}
+.badge-host{font:700 11px var(--sans);color:var(--accent);margin-left:10px;letter-spacing:.08em}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:6px;font:600 14px var(--sans);z-index:20;max-width:calc(100% - 32px)}
 
 /* weeks table */
@@ -447,7 +447,11 @@ const now=()=>Date.now();
 const ko=g=>new Date(g.ko).getTime();
 const status=g=>now()<ko(g)?'open':(g.db==='final'&&g.score?'final':'live');
 const isLineLocked=g=>g.lockAt?now()>=Math.min(Date.parse(g.lockAt),ko(g)):status(g)!=='open';
-const fmtLock=g=>new Date(g.lockAt).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+const fmtLock=g=>{
+  const o={timeZone:'America/New_York'},d=new Date(g.lockAt);
+  const day=d.toLocaleString('en-US',{...o,weekday:'short'}),md=d.toLocaleString('en-US',{...o,month:'numeric',day:'numeric'});
+  return `${day} ${md} ${d.toLocaleString('en-US',{...o,hour:'numeric',minute:'2-digit'})} ET`;
+};
 function lineNote(g,p){
   if(!p||g.noline)return null;
   if(p.cl&&!p.s)return {text:'Favorite changed. Your spread pick was cleared.',short:'Spread cleared'};

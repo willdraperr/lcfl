@@ -111,3 +111,8 @@ test('rankings are empty when no poll is ranked', () => {
   assert.deepEqual(parseRankings({ rankings: [] }, makeCanon([])), []);
   assert.deepEqual(parseRankings({}, makeCanon([])), []);
 });
+test('rankings read ESPN\'s real playoff entry name', () => {
+  const canon = makeCanon([{ location: 'Georgia', short: 'Georgia' }]);
+  const feed = { rankings: [{ name: 'Playoff Committee Rankings', shortName: 'CFP Rankings', type: 'cfp', ranks: [{ current: 1, previous: 1, team: { id: '61', location: 'Georgia', name: 'Bulldogs' } }] }] };
+  assert.deepEqual(parseRankings(feed, canon), [{ team: 'Georgia', rank: 1, poll: 'cfp' }]);
+});
