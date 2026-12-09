@@ -53,6 +53,7 @@ create table public.games (
   away text not null,
   home text not null,
   kickoff timestamptz not null,
+  line_locks_at timestamptz,      -- the line stops moving here, see line_lock_at()
   fav_side text check (fav_side in ('home','away')),
   line numeric(4,1) check (line >= 0),   -- points the favorite gives
   status text not null default 'scheduled' check (status in ('scheduled','live','final')),
@@ -72,6 +73,9 @@ create table public.picks (
   game_id uuid not null references public.games(id) on delete cascade,
   winner text check (winner in ('home','away')),
   spread text check (spread in ('fav','dog','ml')),
+  line_seen numeric(4,1),         -- the line the player saw when choosing the spread
+  fav_seen text check (fav_seen in ('home','away')),
+  spread_cleared boolean not null default false,  -- the favorite changed and the spread was cleared
   updated_at timestamptz not null default now(),
   primary key (player_id, game_id)
 );
@@ -91,12 +95,25 @@ alter table public.champions enable row level security;
 
 -- ---------- game rules enforced in the database ----------
 
--- Once a game has kicked off its line and favorite are frozen, no matter who writes.
+-- When a game's line stops moving: noon Eastern on the game's own day, except Saturday and Sunday
+-- games, which lock together at noon Friday. A game that kicks off before then locks at kickoff.
+create function public.line_lock_at(k timestamptz) returns timestamptz
+language sql stable as $$
+  select (date_trunc('day', k at time zone 'America/New_York')
+          - case extract(dow from k at time zone 'America/New_York')
+              when 6 then interval '1 day' when 0 then interval '2 days' else interval '0' end
+          + interval '12 hours') at time zone 'America/New_York'
+$$;
+
+-- Once a game's line has locked its line and favorite are frozen, no matter who writes.
 -- A week holds at most 12 games.
 create function public.games_guard() returns trigger
 language plpgsql as $$
 begin
-  if tg_op = 'UPDATE' and old.kickoff <= now() then
+  if tg_op = 'INSERT' or new.kickoff is distinct from old.kickoff then
+    new.line_locks_at := least(new.kickoff, public.line_lock_at(new.kickoff));
+  end if;
+  if tg_op = 'UPDATE' and least(old.kickoff, coalesce(old.line_locks_at, old.kickoff)) <= now() then
     new.line := old.line;
     new.fav_side := old.fav_side;
   end if;
@@ -111,6 +128,20 @@ end $$;
 
 create trigger games_guard before insert or update on public.games
 for each row execute function public.games_guard();
+
+-- If the favorite changes before the line locks, spread picks no longer mean what they did.
+-- Clear them, keep the winner, and flag the pick so the site can say so.
+create function public.games_fav_changed() returns trigger
+language plpgsql as $$
+begin
+  update public.picks
+     set spread = null, line_seen = null, fav_seen = null, spread_cleared = true, updated_at = now()
+   where game_id = new.id and spread is not null;
+  return null;
+end $$;
+
+create trigger games_fav_changed after update of fav_side on public.games
+for each row when (old.fav_side is distinct from new.fav_side) execute function public.games_fav_changed();
 
 -- ---------- internal helpers (not callable from the site) ----------
 
@@ -221,11 +252,14 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id', g.id, 'name', g.name, 'away', g.away, 'home', g.home, 'kickoff', g.kickoff,
         'fav_side', g.fav_side, 'line', g.line,
+        'line_lock', g.line_locks_at,
+        'line_locked', now() >= least(g.kickoff, coalesce(g.line_locks_at, g.kickoff)),
         'status', case when g.status = 'final' then 'final' when now() >= g.kickoff then 'live' else 'open' end,
         'away_score', g.away_score, 'home_score', g.home_score,
         'period', g.period, 'possession', g.possession,
         'down_distance', g.down_distance, 'field_spot', g.field_spot,
-        'mine', (select jsonb_build_object('winner', k.winner, 'spread', k.spread)
+        'mine', (select jsonb_build_object('winner', k.winner, 'spread', k.spread, 'line_seen', k.line_seen,
+                                           'fav_seen', k.fav_seen, 'cleared', k.spread_cleared)
                  from public.picks k where k.game_id = g.id and k.player_id = me.id),
         'picked', (select count(*) from public.picks k join public.players pl on pl.id = k.player_id
                    where k.game_id = g.id and pl.active and (k.winner is not null or k.spread is not null)),
@@ -285,11 +319,43 @@ begin
   if p_winner is null and p_spread is null then
     delete from public.picks where player_id = me.id and game_id = g.id;
   else
-    insert into public.picks (player_id, game_id, winner, spread)
-    values (me.id, g.id, p_winner, p_spread)
-    on conflict (player_id, game_id)
-    do update set winner = excluded.winner, spread = excluded.spread, updated_at = now();
+    -- line_seen and fav_seen remember the line the player saw when choosing the spread.
+    -- Changing only the winner keeps them, so a moved line stays flagged until acknowledged.
+    insert into public.picks (player_id, game_id, winner, spread, line_seen, fav_seen, spread_cleared)
+    values (me.id, g.id, p_winner, p_spread,
+            case when p_spread is null then null else g.line end,
+            case when p_spread is null then null else g.fav_side end, false)
+    on conflict (player_id, game_id) do update set
+      winner = excluded.winner,
+      spread = excluded.spread,
+      line_seen = case when excluded.spread is null then null
+                       when public.picks.spread is not distinct from excluded.spread then public.picks.line_seen
+                       else excluded.line_seen end,
+      fav_seen = case when excluded.spread is null then null
+                      when public.picks.spread is not distinct from excluded.spread then public.picks.fav_seen
+                      else excluded.fav_seen end,
+      spread_cleared = case when excluded.spread is not null then false else public.picks.spread_cleared end,
+      updated_at = now();
   end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- The player has seen the moved line (or the cleared spread) and keeps their pick as it is.
+create function public.ack_line(p_token uuid, p_game uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  me public.players;
+  g public.games;
+begin
+  me := public._me(p_token);
+  select * into g from public.games where id = p_game;
+  if g.id is null then raise exception 'Unknown game'; end if;
+  if now() >= g.kickoff then raise exception 'This game has kicked off'; end if;
+  update public.picks
+     set line_seen = case when spread is null then null else g.line end,
+         fav_seen = case when spread is null then null else g.fav_side end,
+         spread_cleared = false
+   where player_id = me.id and game_id = g.id;
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -340,7 +406,7 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', g.id, 'name', g.name, 'away', g.away, 'home', g.home, 'kickoff', g.kickoff,
-      'fav_side', g.fav_side, 'line', g.line, 'week_id', g.week_id) order by g.kickoff, g.id)
+      'fav_side', g.fav_side, 'line', g.line, 'line_locks_at', g.line_locks_at, 'week_id', g.week_id) order by g.kickoff, g.id)
     from public.games g
     where g.week_id is not null or g.kickoff between now() - interval '1 day' and now() + interval '21 days'
   ), '[]'::jsonb);
@@ -435,6 +501,14 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+create function public.host_clear_champion(p_token uuid, p_season int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._host(p_token);
+  delete from public.champions where season = p_season;
+  return jsonb_build_object('ok', true);
+end $$;
+
 -- ---------- permissions ----------
 
 revoke all on all tables in schema public from anon, authenticated;
@@ -442,9 +516,9 @@ revoke execute on all functions in schema public from public;
 
 grant execute on function
   public.login(text), public.logout(uuid), public.get_week(uuid, uuid), public.list_weeks(uuid),
-  public.set_pick(uuid, uuid, text, text), public.season_results(uuid, int), public.get_champions(uuid),
+  public.set_pick(uuid, uuid, text, text), public.ack_line(uuid, uuid), public.season_results(uuid, int), public.get_champions(uuid),
   public.host_feed(uuid), public.host_create_week(uuid, int, text),
   public.host_set_week_games(uuid, uuid, uuid[], text), public.host_publish_week(uuid, uuid, boolean),
   public.host_list_players(uuid), public.host_add_player(uuid, text), public.host_reset_code(uuid, uuid),
-  public.host_set_champion(uuid, int, uuid)
+  public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int)
 to anon, authenticated;

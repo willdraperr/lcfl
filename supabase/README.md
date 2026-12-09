@@ -26,3 +26,11 @@ Two GitHub Actions keep the games current. Add these repository secrets first (S
 To run either one now, open the Actions tab, pick it, and click Run workflow. The log lists what changed.
 
 The spread comes from one sportsbook at a time, in this order: DraftKings, FanDuel, BetMGM, Caesars, ESPN Bet, Bovada, then any other. Tests for the parsing: `node --test scripts/lib.test.mjs`.
+
+## Line locks
+
+A game's line stops moving at noon Eastern on its own day, except Saturday and Sunday games, which lock together at noon Friday. A game that kicks off before noon locks at kickoff. Picks stay open until kickoff.
+
+Each spread pick remembers the line it was made on. If the line moves, the pick stays and the card shows a note with a Got it button. If the favorite changes, the spread pick is cleared, the winner pick stays, and the card says so. Pickem picks never depend on the line.
+
+An existing database needs `migrations/002_line_lock_and_champions.sql` run once in the SQL editor. A new database only needs `schema.sql`.

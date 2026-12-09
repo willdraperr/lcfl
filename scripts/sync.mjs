@@ -54,22 +54,24 @@ async function odds() {
   console.log(`Odds API: ${events.length} events, credits used ${headers.get('x-requests-used')}, remaining ${headers.get('x-requests-remaining')}`);
   const canon = await loadCanon();
   const now = Date.now();
-  const existing = await sb('GET', `/games?select=id,external_id,kickoff,away,home,name,fav_side,line&external_id=not.is.null`);
+  const existing = await sb('GET', `/games?select=id,external_id,kickoff,line_locks_at,away,home,name,fav_side,line&external_id=not.is.null`);
   const byExt = new Map(existing.map(g => [g.external_id, g]));
   const inserts = []; let updated = 0, unchanged = 0, skipped = 0;
   for (const ev of events) {
     const kick = new Date(ev.commence_time).getTime();
-    if (kick <= now) { skipped++; continue; }                     // started: the line stays frozen
+    if (kick <= now) { skipped++; continue; }                     // started
     const away = canon(ev.away_team), home = canon(ev.home_team), ln = pickLine(ev);
     const cur = byExt.get(ev.id);
     if (!cur) {
       inserts.push({ external_id: ev.id, away, home, kickoff: ev.commence_time, fav_side: ln ? ln.fav_side : null, line: ln ? ln.line : null });
+    } else if (now >= Math.min(kick, Date.parse(cur.line_locks_at || cur.kickoff))) {
+      skipped++;                                                  // line locked at noon: it stays as it is
     } else if (ln && (cur.fav_side !== ln.fav_side || Number(cur.line) !== ln.line || new Date(cur.kickoff).getTime() !== kick)) {
       await patch(cur.id, { fav_side: ln.fav_side, line: ln.line, kickoff: ev.commence_time }); updated++;
     } else unchanged++;
   }
   if (inserts.length) { if (dry) console.log('INSERT', inserts); else await sb('POST', '/games', inserts); }
-  console.log(`Lines: ${inserts.length} new, ${updated} changed, ${unchanged} unchanged, ${skipped} already started`);
+  console.log(`Lines: ${inserts.length} new, ${updated} changed, ${unchanged} unchanged, ${skipped} started or locked`);
 
   // Bowl names come from ESPN. Failure here never blocks the lines.
   try {

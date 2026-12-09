@@ -13,10 +13,10 @@
   --bg:#FFFCF0; --bg2:#F2F0E5; --ui:#E6E4D9; --ui2:#DAD8CE; --ui3:#CECDC3;
   --faint:#B7B5AC; --muted:#6F6E69; --fg:#100F0F;
   --accent:#BC5215; --on-accent:#FFFCF0;
-  --red:#AF3029; --yellow:#AD8301; --green:#66800B; --cyan:#24837B; --blue:#205EA6; --purple:#5E409D; --magenta:#A02F6F;
+  --red:#AF3029; --orange:#BC5215; --yellow:#AD8301; --green:#66800B; --cyan:#24837B; --blue:#205EA6; --purple:#5E409D; --magenta:#A02F6F;
   --ink:#100F0F;
-  --hue-red:#AF3029; --hue-orange:#BC5215; --hue-yellow:#AD8301; --hue-green:#66800B;
-  --hue-cyan:#24837B; --hue-blue:#205EA6; --hue-purple:#5E409D; --hue-magenta:#A02F6F;
+  --hue-red:var(--red); --hue-orange:var(--orange); --hue-yellow:var(--yellow); --hue-green:var(--green);
+  --hue-cyan:var(--cyan); --hue-blue:var(--blue); --hue-purple:var(--purple); --hue-magenta:var(--magenta);
   --tile:#FFFCF0;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --serif:'Source Serif Pro','Source Serif 4',Georgia,'Times New Roman',serif;
@@ -28,7 +28,7 @@
     --bg:#100F0F; --bg2:#1C1B1A; --ui:#282726; --ui2:#343331; --ui3:#403E3C;
     --faint:#575653; --muted:#878580; --fg:#CECDC3;
     --accent:#DA702C; --on-accent:#100F0F;
-    --red:#D14D41; --yellow:#D0A215; --green:#879A39; --cyan:#3AA99F; --blue:#4385BE; --purple:#8B7EC8; --magenta:#CE5D97;
+    --red:#D14D41; --orange:#DA702C; --yellow:#D0A215; --green:#879A39; --cyan:#3AA99F; --blue:#4385BE; --purple:#8B7EC8; --magenta:#CE5D97;
     --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .75 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     color-scheme:dark;
   }
@@ -37,7 +37,7 @@
   --bg:#100F0F; --bg2:#1C1B1A; --ui:#282726; --ui2:#343331; --ui3:#403E3C;
   --faint:#575653; --muted:#878580; --fg:#CECDC3;
   --accent:#DA702C; --on-accent:#100F0F;
-  --red:#D14D41; --yellow:#D0A215; --green:#879A39; --cyan:#3AA99F; --blue:#4385BE; --purple:#8B7EC8; --magenta:#CE5D97;
+  --red:#D14D41; --orange:#DA702C; --yellow:#D0A215; --green:#879A39; --cyan:#3AA99F; --blue:#4385BE; --purple:#8B7EC8; --magenta:#CE5D97;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .75 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:dark;
 }
@@ -167,6 +167,17 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .opt[aria-disabled="true"]{cursor:default}
 .foot{margin-top:16px;font:600 13px var(--sans);color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .foot svg{flex:none}
+.foot .ll{margin-left:auto}
+.note{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding:7px 10px;border:1.5px solid var(--accent);border-radius:6px;background:color-mix(in srgb,var(--accent) 8%,transparent);font:600 13px var(--sans)}
+.note button{margin-left:auto;padding:3px 12px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:20px 12px;max-width:560px;padding-top:6px}
+.swp{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;font:600 13px var(--sans);color:var(--muted)}
+.swp i{width:46px;height:46px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:var(--oc)}
+.swp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.swp[aria-pressed="true"]{color:var(--fg)}
+.swp[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.crow{display:flex;flex-wrap:wrap;gap:8px}
+.crow select{font:600 14px var(--sans);background:var(--bg);color:var(--fg);border:1.5px solid var(--ui3);border-radius:6px;padding:6px 8px;min-width:0}
 .reveal{display:grid;margin-top:8px}
 .rv{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;align-items:center;padding:9px 0;border-top:1.5px dotted var(--ui3)}
 .rv .pl{font:900 16px var(--serif)}
@@ -400,11 +411,11 @@ async function rpc(fn,args){
 }
 const api=(fn,args)=>rpc(fn,{p_token:state.token,...(args||{})});
 const SIDE={away:'a',home:'b'},SIDEDB={a:'away',b:'home'};
-const adaptPick=p=>p&&(p.winner||p.spread)?{w:SIDE[p.winner]||null,s:p.spread||null}:null;
+const adaptPick=p=>p&&(p.winner||p.spread||p.cleared)?{w:SIDE[p.winner]||null,s:p.spread||null,ls:p.line_seen==null?null:+p.line_seen,cl:!!p.cleared}:null;
 function adaptGame(x){
   const noline=x.fav_side==null||x.line==null;
   const score=x.away_score!=null&&x.home_score!=null?[x.away_score,x.home_score]:null;
-  return {id:x.id,name:x.name,bowl:x.name,a:x.away,b:x.home,home:'b',fav:noline?'b':SIDE[x.fav_side],line:noline?0:+x.line,noline,ko:x.kickoff,db:x.status,
+  return {id:x.id,name:x.name,bowl:x.name,a:x.away,b:x.home,home:'b',fav:noline?'b':SIDE[x.fav_side],line:noline?0:+x.line,noline,ko:x.kickoff,lockAt:x.line_lock||x.line_locks_at||null,db:x.status,
     picked:+x.picked||0,week_id:x.week_id,score,
     live:{score,q:x.period,poss:x.possession?SIDE[x.possession]:null,dd:x.down_distance,spot:x.field_spot},
     mine:adaptPick(x.mine),
@@ -414,14 +425,25 @@ let FEED=[],FRIENDS=[],CHAMPS=[],BOARD=[];
 const LIMIT=12;
 const state={
   user:null,token:null,tab:'picks',rank:'pickem',open:null,week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
-  show:'all',picks:{},loading:false,results:[],weekList:[],cache:{},
-  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',mode:'new',codes:{}}
+  show:'all',accent:'orange',picks:{},loading:false,results:[],weekList:[],cache:{},
+  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',mode:'new',codes:{},champSeason:null,champPlayer:''}
 };
 const VALID={show:['all','open','live','final']};
 try{const v=JSON.parse(localStorage.getItem('lcfl-view')||'{}');Object.keys(VALID).forEach(k=>{if(VALID[k].includes(v[k]))state[k]=v[k]})}catch(e){}
 const now=()=>Date.now();
 const ko=g=>new Date(g.ko).getTime();
 const status=g=>now()<ko(g)?'open':(g.db==='final'&&g.score?'final':'live');
+const isLineLocked=g=>g.lockAt?now()>=Math.min(Date.parse(g.lockAt),ko(g)):status(g)!=='open';
+const fmtLock=g=>new Date(g.lockAt).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+function lineNote(g,p){
+  if(!p||g.noline)return null;
+  if(p.cl&&!p.s)return {text:'Favorite changed. Your spread pick was cleared.',short:'Spread cleared'};
+  if((p.s==='fav'||p.s==='dog')&&p.ls!=null&&p.ls!==g.line){
+    const sign=p.s==='fav'?MINUS:'+';
+    return {text:`Line moved ${sign}${p.ls.toFixed(1)} to ${sign}${g.line.toFixed(1)}`,short:'Line moved'};
+  }
+  return null;
+}
 const curScore=g=>{const s=status(g);return s==='final'?g.score:s==='live'&&g.live?g.live.score:null};
 const qtrTxt=(q,short)=>/^[1-4](st|nd|rd|th)$/.test(q)?q+(short?' qtr':' quarter'):q;
 const other=s=>s==='a'?'b':'a';
@@ -480,11 +502,11 @@ function openCard(g){
   const spread=`<button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="fav" aria-pressed="${mine.s==='fav'}" ${mine.w===d?'aria-disabled="true"':''}>${esc(g[f])} ${MINUS}${g.line.toFixed(1)}</button>
      <button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="dog" aria-pressed="${mine.s==='dog'}" ${mine.w===d?'aria-disabled="true"':''}>${esc(g[d])} +${g.line.toFixed(1)}</button>
      <button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="ml" aria-pressed="${mine.s==='ml'}" ${mine.w===f?'aria-disabled="true"':''}>${esc(g[d])} ML</button>`;
-  const n=g.picked;
+  const n=g.picked,note=lineNote(g,mine);
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>
     <div class="body"><div class="step"><div class="teams">${tile('a')}${tile('b')}</div></div>
-    <div class="step"><div class="opts">${g.noline?'<span class="ln">Line not posted</span>':spread}</div></div></div>
-    <div class="foot"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${n} of ${FRIENDS.length||4} picked</div></article>`;
+    <div class="step"><div class="opts">${g.noline?'<span class="ln">Line not posted</span>':spread}</div>${note?`<div class="note" role="status"><span>${esc(note.text)}</span><button class="ghost" type="button" data-a="keep" data-g="${g.id}">Got it</button></div>`:''}</div></div>
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${n} of ${FRIENDS.length||4} picked${g.lockAt&&!g.noline?`<span class="ll">${isLineLocked(g)?'Line locked':'Line locks '+esc(fmtLock(g))}</span>`:''}</div></article>`;
 }
 
 /* ---------- locked games: compact grid (teams stacked, friends as columns) ---------- */
@@ -527,7 +549,7 @@ function mineView(){
       pk=`${p.w?esc(abbr(g[p.w])):'\u2014'}<i>${p.s?(p.s==='ml'?'ML':esc(spreadShort(g,p))):'no spread'}</i>`;
     }
     const mm=r?mark(r.pk,fin)+mark(r.sp,fin):(st==='live'?'<span class="livedot" style="margin:0"></span>':'');
-    return `<button class="mr${cls}" type="button" data-a="goto" data-g="${g.id}"><span class="pk">${pk}</span><span class="mm">${mm}</span><span class="bw">${esc(gameLabel(g))}</span></button>`;
+    return `<button class="mr${cls}" type="button" data-a="goto" data-g="${g.id}"><span class="pk">${pk}</span><span class="mm">${mm}</span><span class="bw">${esc(gameLabel(g))}${st==='open'&&lineNote(g,p)?' \u00b7 '+esc(lineNote(g,p).short):''}</span></button>`;
   }).join('');
   return `<aside class="mine${state.mineOpen?' open':''}" aria-label="My picks">
     <button class="mh" type="button" data-a="mine" aria-expanded="${state.mineOpen}"><span class="mt"><b>My picks</b><span>${done} of ${gs.length}</span></span><span class="chev" aria-hidden="true"></span></button>
@@ -660,10 +682,30 @@ function weeksView(){
 
 /* ---------- mini games and the top 25 sandbox: starting points ---------- */
 const MINI=['Predict the AP Poll','Predict the Postseason Bracket'];
+/* Flexoki accents: the 600 shade on paper, the 400 shade on black. */
+const ACCENTS=[['red','Red'],['orange','Orange'],['yellow','Yellow'],['green','Green'],['cyan','Cyan'],['blue','Blue'],['purple','Purple'],['magenta','Magenta']];
+const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const onColor=h=>{const l=lum(h),paper=lum('#FFFCF0'),ink=lum('#100F0F');return (paper+.05)/(l+.05)>=(l+.05)/(ink+.05)?'#FFFCF0':'#100F0F'};
+function applyAccent(){
+  const r=document.documentElement,id=state.accent||'orange';
+  const hex=getComputedStyle(r).getPropertyValue('--'+id).trim();
+  if(!hex)return;
+  r.style.setProperty('--accent',hex);r.style.setProperty('--on-accent',onColor(hex));
+}
+function accentView(){
+  const cs=getComputedStyle(document.documentElement);
+  const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const sw=ACCENTS.map(([id,name])=>{
+    const hex=cs.getPropertyValue('--'+id).trim(),on=(state.accent||'orange')===id;
+    return `<button class="swp" type="button" data-a="accent" data-c="${id}" aria-pressed="${on}" style="--c:var(--${id});--oc:${onColor(hex)}"><i>${on?CHK:''}</i>${name}</button>`;
+  }).join('');
+  return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">\u2190 Mini games</button></div><div class="head"><h1>Accent color</h1></div><div class="swatches" role="group" aria-label="Accent color">${sw}</div>`;
+}
 function gamesView(){
   if(state.mini==='top25')return top25View();
+  if(state.mini==='accent')return accentView();
   const soon=MINI.map(t=>`<div class="mgr"><span class="mgt">${esc(t)}</span><span class="chip final">Soon</span></div>`).join('');
-  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>`;
+  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button>${soon}<button class="mgr" type="button" data-a="mini" data-m="accent"><span class="mgt">Accent color</span><span class="arr" aria-hidden="true"></span></button></div>`;
 }
 function top25View(){
   return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">\u2190 Mini games</button></div><div class="head"><h1>Top 25</h1></div><div class="board">${Array.from({length:25},(_,i)=>`<div class="slot"><span class="rk num">${i+1}</span><span class="blank"></span></div>`).join('')}</div>`;
@@ -675,7 +717,7 @@ async function loadHost(){
   const h=state.host;
   try{
     const [feed,players,weeks]=await Promise.all([api('host_feed'),api('host_list_players'),api('list_weeks')]);
-    h.feed=feed.map(adaptGame);h.players=players;state.weekList=weeks;
+    h.feed=feed.map(adaptGame);h.players=players;state.weekList=weeks;if(!h.champPlayer&&players.length)h.champPlayer=players[0].id;
     const cur=state.weekInfo;
     h.mode=cur&&FEED.some(g=>status(g)!=='final')?'edit':'new';
     resetSel();h.loaded=true;
@@ -687,6 +729,18 @@ function resetSel(){
   h.sel=new Set(h.mode==='edit'&&cur?h.feed.filter(g=>g.week_id===cur.id).map(g=>g.id):[]);
   h.label=h.mode==='edit'&&cur?cur.label:'';
 }
+function champSeasons(){
+  const cy=new Date().getMonth()<6?new Date().getFullYear()-1:new Date().getFullYear();
+  const set=new Set([cy,...state.weekList.map(w=>w.season),...CHAMPS.map(c=>c.year)]);
+  const list=[...set].sort((a,b)=>b-a);
+  if(!state.host.champSeason||!set.has(state.host.champSeason))state.host.champSeason=list[0];
+  return list;
+}
+function champRows(){
+  if(!CHAMPS.length)return '';
+  return [...CHAMPS].reverse().map(c=>`<div class="cr"><span><b>${c.year}\u2013${String(c.year+1).slice(2)}</b> ${esc(c.name)}</span><span></span><span><button class="ghost" type="button" data-a="champdel" data-s="${c.year}">Remove</button></span></div>`).join('');
+}
+async function reloadChamps(){CHAMPS=(await api('get_champions')).map(c=>({year:c.season,name:c.name}))}
 function hostView(){
   const h=state.host,cur=state.weekInfo;
   if(!h.loaded)return `<div class="head"><h1>Host</h1></div><p class="empty">Loading</p>`;
@@ -698,7 +752,7 @@ function hostView(){
     const dis=(!on&&n>=LIMIT)||taken;
     return `<label class="fr"><input type="checkbox" data-a="feed" data-g="${g.id}" ${on?'checked':''} ${dis?'aria-disabled="true"':''}>
       <span class="g">${esc(g.a)} at ${esc(g.b)}<small>${esc([g.name,fmtWhen(g),taken?'In another week':''].filter(Boolean).join(' \u00b7 '))}</small></span>
-      <span class="l">${g.noline?'No line':`${esc(g[g.fav])} ${MINUS}${g.line.toFixed(1)}`}<small>${open?'updating':'frozen'}</small></span></label>`;
+      <span class="l">${g.noline?'No line':`${esc(g[g.fav])} ${MINUS}${g.line.toFixed(1)}`}<small>${isLineLocked(g)?'locked':'updating'}</small></span></label>`;
   }).join('');
   const people=h.players.map(p=>`<div class="cr"><span><b>${esc(p.name)}</b>${p.host?'<span class="badge-host">HOST</span>':''}</span><code>${h.codes[p.id]?esc(h.codes[p.id]):'\u2014'}</code>
     <span>${h.codes[p.id]?'<button class="ghost" type="button" data-a="copy" data-i="'+p.id+'">Copy</button> ':''}<button class="ghost" type="button" data-a="reset" data-i="${p.id}">New code</button></span></div>`).join('');
@@ -707,6 +761,11 @@ function hostView(){
       ${modes}
       <div class="field"><label for="weekName">Week name</label><input id="weekName" value="${esc(h.label)}" placeholder="Bowls"></div>
       <div class="feed" role="group" aria-label="Games from the odds feed">${rows||'<p class="empty">No games in the feed yet</p>'}</div>
+    </div></section>
+    <section class="panel codes"><header><h2>Champions</h2></header><div class="in">${champRows()}
+      <div class="cr"><span class="crow"><select id="champSeason" aria-label="Season">${champSeasons().map(k=>`<option value="${k}" ${k===h.champSeason?'selected':''}>${k}\u2013${String(k+1).slice(2)}</option>`).join('')}</select>
+        <select id="champPlayer" aria-label="Champion">${h.players.map(x=>`<option value="${x.id}" ${x.id===h.champPlayer?'selected':''}>${esc(x.name)}</option>`).join('')}</select></span><span></span>
+        <span><button class="ghost" type="button" data-a="champset">Set champion</button></span></div>
     </div></section>
     <section class="panel codes"><header><h2>Friend codes</h2></header><div class="in">${people}
       <div class="cr"><span><input id="newFriend" aria-label="New friend name" placeholder="Name"></span><span></span><span><button class="ghost" type="button" data-a="addfriend">Add a friend</button></span></div>
@@ -739,6 +798,7 @@ function setTheme(t){
   state.theme=t;document.documentElement.setAttribute('data-theme',t);
   $('#themeBtn').setAttribute('aria-checked',String(t==='dark'));
   try{localStorage.setItem('lcfl-theme',t)}catch(e){}
+  applyAccent();if(state.user&&state.mini==='accent')render();
 }
 function signOut(msg){
   if(state.token)rpc('logout',{p_token:state.token}).catch(()=>{});
@@ -793,6 +853,8 @@ async function restore(){
 }
 let saveQ=Promise.resolve();
 function savePick(g,next){
+  const prev0=state.picks[g.id]||null;
+  next={...next,ls:next.s?(prev0&&prev0.s===next.s&&prev0.ls!=null?prev0.ls:g.line):null,cl:next.s?false:!!(prev0&&prev0.cl)};
   const prev=state.picks[g.id]||null,had=!!prev&&!!(prev.w||prev.s),has=!!(next.w||next.s);
   if(next.w||next.s)state.picks[g.id]=next;else delete state.picks[g.id];
   g.picked=Math.max(0,g.picked+(has?1:0)-(had?1:0));render();
@@ -835,6 +897,8 @@ document.addEventListener('click',e=>{
     if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     return;
   }
+  if(a==='keep'){api('ack_line',{p_game:d.g}).then(refreshWeek).catch(handleErr);return}
+  if(a==='accent'){state.accent=d.c;try{localStorage.setItem('lcfl-accent',d.c)}catch(x){}applyAccent();render();return}
   if(a==='rank'){state.rank=d.m;render();return}
   if(a==='row'){state.open=state.open===d.n?null:d.n;render();return}
   if(a==='feed'){
@@ -866,6 +930,15 @@ document.addEventListener('click',e=>{
     (async()=>{try{const r=await api('host_reset_code',{p_player:d.i});state.host.codes[d.i]=r.code;render();toast('New code for '+r.name)}catch(e){handleErr(e)}})();
     return;
   }
+  if(a==='champset'){
+    const h=state.host,season=+($('#champSeason').value),player=$('#champPlayer').value;if(!player)return;
+    (async()=>{try{await api('host_set_champion',{p_season:season,p_player:player});await reloadChamps();render();toast('Champion set')}catch(e){handleErr(e)}})();
+    return;
+  }
+  if(a==='champdel'){
+    (async()=>{try{await api('host_clear_champion',{p_season:+d.s});await reloadChamps();render();toast('Champion removed')}catch(e){handleErr(e)}})();
+    return;
+  }
   if(a==='addfriend'){
     const name=($('#newFriend').value||'').trim();if(!name)return;
     (async()=>{try{
@@ -877,7 +950,7 @@ document.addEventListener('click',e=>{
     return;
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='yearSel'){state.pastYear=+e.target.value;state.pastWeek=null;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='champSeason')state.host.champSeason=+e.target.value;if(e.target.id==='champPlayer')state.host.champPlayer=e.target.value;if(e.target.id==='yearSel'){state.pastYear=+e.target.value;state.pastWeek=null;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='weekName')state.host.label=e.target.value});
 document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()!=='m'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
@@ -888,6 +961,7 @@ $('#signinForm').addEventListener('submit',e=>{e.preventDefault();signIn($('#cod
 let saved=null;try{saved=localStorage.getItem('lcfl-theme')}catch(e){}
 if(saved!=='light'&&saved!=='dark')saved=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 (function(){const src=document.querySelector('.brand svg.logo');if(!src)return;const lg=src.cloneNode(true);const d=lg.querySelector('defs');if(d)d.remove();lg.setAttribute('class','hero');lg.setAttribute('aria-label','Lawrence College Football League');$('#signin').prepend(lg)})();
+try{const a=localStorage.getItem('lcfl-accent');if(ACCENTS.some(x=>x[0]===a))state.accent=a}catch(e){}
 setTheme(saved);restore();
 setInterval(()=>{if(state.token&&!document.hidden&&['picks','leaderboard'].includes(state.tab))refreshWeek()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.token&&['picks','leaderboard'].includes(state.tab))refreshWeek()});

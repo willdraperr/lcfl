@@ -38,12 +38,12 @@ ok('bad token rejected',/Not signed in/.test(await fails('get_week','00000000-00
 
 // week + games
 const wk=await rpc('host_create_week',host.token,2026,'Bowls · Week 1');
-const mk=async(i,hours,fav,line,extra='')=>(await q(`insert into public.games(external_id,away,home,kickoff,fav_side,line${extra?',status,away_score,home_score':''}) values ($1,$2,$3,now()+($4||' hours')::interval,$5,$6${extra}) returning id`,['e'+i,'Away'+i,'Home'+i,String(hours),fav,line]))[0].id;
-const gOpen=await mk(1,48,'home',7.5);
-const gOpen2=await mk(2,50,'away',3.5);
-const gLive=await mk(3,-1,'home',3.5);
-const gFinal=await mk(4,-30,'home',7.0,",'final',17,24");   // home wins by 7 = push on 7.0
-const gFinal2=await mk(5,-30,'away',6.5,",'final',31,20");  // away favored, wins by 11 covers
+const mkg=async(i,hours,fav,line,extra='')=>(await q(`insert into public.games(external_id,away,home,kickoff,fav_side,line${extra?',status,away_score,home_score':''}) values ($1,$2,$3,now()+($4||' hours')::interval,$5,$6${extra}) returning id`,['e'+i,'Away'+i,'Home'+i,String(hours),fav,line]))[0].id;
+const gOpen=await mkg(1,48,'home',7.5);
+const gOpen2=await mkg(2,50,'away',3.5);
+const gLive=await mkg(3,-1,'home',3.5);
+const gFinal=await mkg(4,-30,'home',7.0,",'final',17,24");   // home wins by 7 = push on 7.0
+const gFinal2=await mkg(5,-30,'away',6.5,",'final',31,20");  // away favored, wins by 11 covers
 await rpc('host_set_week_games',host.token,wk.id,[gOpen,gOpen2,gLive,gFinal,gFinal2]);
 ok('unpublished week not visible',(await rpc('get_week',sri.token)).week===null);
 await rpc('host_publish_week',host.token,wk.id,true);
@@ -87,8 +87,8 @@ ok('no pick is null',row(gFinal,'R. Gavenda').pick===null&&row(gFinal,'R. Gavend
 ok('final games only',res.every(r=>[gFinal,gFinal2].includes(r.game_id)));
 
 // 12 game cap and line freeze
-const extra=[];for(let i=0;i<8;i++)extra.push(await mk(100+i,100+i,'home',3.5));
-const err13=await fails('host_set_week_games',host.token,wk.id,[gOpen,gOpen2,gLive,gFinal,gFinal2,...extra,await mk(200,300,'home',2.5)]);
+const extra=[];for(let i=0;i<8;i++)extra.push(await mkg(100+i,100+i,'home',3.5));
+const err13=await fails('host_set_week_games',host.token,wk.id,[gOpen,gOpen2,gLive,gFinal,gFinal2,...extra,await mkg(200,300,'home',2.5)]);
 ok('13 games rejected',/at most 12/.test(err13||''),err13);
 await rpc('host_set_week_games',host.token,wk.id,[gOpen,gOpen2,gLive,gFinal,gFinal2,...extra.slice(0,7)]);
 ok('12 games accepted',(await q('select count(*)::int c from public.games where week_id=$1',[wk.id]))[0].c===12);
@@ -112,6 +112,67 @@ await rpc('host_set_champion',host.token,2025,(await q("select id from public.pl
 ok('champions readable',(await rpc('get_champions',sri.token))[0].name==='S. Srivastava');
 await rpc('logout',sri.token);
 ok('logout kills token',/Not signed in/.test(await fails('get_week',sri.token)||''));
+// ---- line lock times
+const lk=async ts=>new Date((await q('select public.line_lock_at($1::timestamptz) as t',[ts]))[0].t).toISOString();
+ok('saturday locks friday noon',await lk('2026-12-19T19:30:00-05:00')==='2026-12-18T17:00:00.000Z');
+ok('sunday locks friday noon',await lk('2026-12-20T12:00:00-05:00')==='2026-12-18T17:00:00.000Z');
+ok('thursday locks thursday noon',await lk('2026-12-17T20:00:00-05:00')==='2026-12-17T17:00:00.000Z');
+ok('friday locks friday noon',await lk('2026-12-18T20:00:00-05:00')==='2026-12-18T17:00:00.000Z');
+ok('wednesday locks wednesday noon',await lk('2026-12-16T19:30:00-05:00')==='2026-12-16T17:00:00.000Z');
+ok('summer saturday uses daylight time',await lk('2026-09-05T12:00:00-04:00')==='2026-09-04T16:00:00.000Z');
+const wl=(await q("insert into public.weeks(season,label,sort,published) values (2027,'Lock test',1,true) returning id"))[0].id;
+const mkl=async(kick,fav,line)=>(await q("insert into public.games(week_id,away,home,kickoff,fav_side,line) values ($1,'Away','Home',$2,$3,$4) returning id",[wl,kick,fav,line]))[0].id;
+const early=await mkl('2026-12-18T10:00:00-05:00','home',3.5);
+ok('game kicking off before noon locks at kickoff',new Date((await q('select line_locks_at from public.games where id=$1',[early]))[0].line_locks_at).toISOString()==='2026-12-18T15:00:00.000Z');
+const lg=await mkl(new Date(Date.now()+7*86400e3).toISOString(),'home',7.5);
+const gl=async()=>(await q('select line,fav_side from public.games where id=$1',[lg]))[0];
+await q("update public.games set line=8.5 where id=$1",[lg]);
+ok('line can move before the lock',Number((await gl()).line)===8.5);
+await q("update public.games set line_locks_at=now()-interval '1 hour' where id=$1",[lg]);
+await q("update public.games set line=9.5, fav_side='away' where id=$1",[lg]);
+ok('line and favorite frozen after the lock, before kickoff',Number((await gl()).line)===8.5&&(await gl()).fav_side==='home');
+await q("update public.games set line_locks_at=now()+interval '1 day' where id=$1",[lg]);
+await q("update public.games set line=7.5 where id=$1",[lg]);
+
+// ---- picks remember the line they were made on
+const ztCode=(await q("select public._create_player('Z. Tester',false) as c"))[0].c;
+const zt=await rpc('login',ztCode);
+const ztId=zt.player.id;
+const prow=async()=>(await q('select winner,spread,line_seen,fav_seen,spread_cleared from public.picks where player_id=$1 and game_id=$2',[ztId,lg]))[0];
+await rpc('set_pick',zt.token,lg,'home','fav');
+let pr=await prow();ok('pick stores the line it saw',Number(pr.line_seen)===7.5&&pr.fav_seen==='home'&&pr.spread_cleared===false,JSON.stringify(pr));
+await q("update public.games set line=8.5 where id=$1",[lg]);
+pr=await prow();ok('moved line leaves the spread pick alone',pr.spread==='fav'&&Number(pr.line_seen)===7.5);
+await rpc('set_pick',zt.token,lg,null,'fav');
+pr=await prow();ok('changing only the winner keeps the saved line',Number(pr.line_seen)===7.5&&pr.winner===null);
+await rpc('set_pick',zt.token,lg,'home','fav');
+let wkg=(await rpc('get_week',zt.token,wl)).games.find(g=>g.id===lg);
+ok('get_week reports the saved line and the lock',Number(wkg.mine.line_seen)===7.5&&Number(wkg.line)===8.5&&!!wkg.line_lock&&wkg.line_locked===false,JSON.stringify(wkg.mine));
+await rpc('ack_line',zt.token,lg);
+pr=await prow();ok('acknowledging takes the current line',Number(pr.line_seen)===8.5);
+await q("update public.games set fav_side='away', line=3.5 where id=$1",[lg]);
+pr=await prow();ok('favorite flip clears the spread and keeps the winner',pr.spread===null&&pr.winner==='home'&&pr.spread_cleared===true&&pr.line_seen===null,JSON.stringify(pr));
+wkg=(await rpc('get_week',zt.token,wl)).games.find(g=>g.id===lg);
+ok('get_week flags the cleared spread',wkg.mine.cleared===true);
+await rpc('set_pick',zt.token,lg,'home','ml');
+pr=await prow();ok('picking again clears the flag and saves the new line',pr.spread_cleared===false&&Number(pr.line_seen)===3.5&&pr.fav_seen==='away');
+await rpc('ack_line',zt.token,lg);
+await q("update public.picks set spread=null, spread_cleared=true where player_id=$1 and game_id=$2",[ztId,lg]);
+await rpc('ack_line',zt.token,lg);
+pr=await prow();ok('acknowledging a cleared spread removes the flag',pr.spread_cleared===false);
+const past=await mkl(new Date(Date.now()-3600e3).toISOString(),'home',3.5);
+ok('cannot acknowledge after kickoff',/kicked off/.test(await fails('ack_line',zt.token,past)||''));
+ok('bad token cannot acknowledge',/Not signed in/.test(await fails('ack_line','00000000-0000-0000-0000-000000000000',lg)||''));
+const hf=(await rpc('host_feed',host.token)).find(g=>g.id===lg);
+ok('host feed shows when the line locks',!!hf.line_locks_at);
+
+// ---- champions
+await rpc('host_set_champion',host.token,2025,ztId);
+ok('champion saved',(await rpc('get_champions',zt.token)).some(c=>c.season===2025&&c.name==='Z. Tester'));
+ok('friend cannot clear champion',/Host only/.test(await fails('host_clear_champion',zt.token,2025)||''));
+await rpc('host_clear_champion',host.token,2025);
+ok('champion removed',(await rpc('get_champions',zt.token)).length===0);
+
 // brute force limit
 for(let i=0;i<31;i++)await rpc('login','AAA-BBBBBB');
 ok('rate limit after repeated failures',/Too many/.test((await rpc('login',codes['W. Draper'])).error||''));
