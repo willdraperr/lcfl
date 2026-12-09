@@ -27,7 +27,7 @@ create table public.sessions (
   token uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
   created_at timestamptz not null default now(),
-  expires_at timestamptz not null default now() + interval '120 days'
+  expires_at timestamptz not null default now() + interval '21 days'
 );
 
 create table public.login_attempts (
@@ -425,7 +425,7 @@ begin
       'id', g.id, 'name', g.name, 'away', g.away, 'home', g.home, 'kickoff', g.kickoff,
       'fav_side', g.fav_side, 'line', g.line, 'line_locks_at', g.line_locks_at, 'week_id', g.week_id) order by g.kickoff, g.id)
     from public.games g
-    where g.week_id is not null or g.kickoff between now() - interval '1 day' and now() + interval '21 days'
+    where g.week_id is not null or g.kickoff between now() - interval '1 day' and now() + interval '120 days'
   ), '[]'::jsonb);
 end $$;
 
