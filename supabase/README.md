@@ -100,3 +100,7 @@ Add `--replace` to the same command to delete that player's picks for the week f
 Run `010_backfill_line_seen.sql` once, after 009. Spread picks made before migration 002 had no saved line to compare with,
 so a move under them showed no note. The migration saves the current line for those picks on games that haven't started.
 The lines job now names each change (for example "BYU -1.5 to BYU -2.5") in its log and in the System panel.
+
+## Top 25 team data
+
+`011_team_cards.sql` adds the table behind the Top 25 mini game. The "Update team data" workflow fills it daily from collegefootballdata.com (SP+ ratings and game results). It needs a free API key from that site, saved as the GitHub secret `CFBD_API_KEY`.

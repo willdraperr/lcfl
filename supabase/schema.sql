@@ -108,6 +108,15 @@ create table public.sync_status (
   credits_used int
 );
 alter table public.sync_status enable row level security;
+
+-- Team cards for the Top 25 builder (SP+ ratings and results), refreshed by the cards job
+create table public.team_cards (
+  team text primary key,
+  sp_rank int,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.team_cards enable row level security;
 alter table public.weeks enable row level security;
 alter table public.games enable row level security;
 alter table public.picks enable row level security;
@@ -613,6 +622,14 @@ begin
 end $$;
 
 
+create function public.get_team_cards(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((select jsonb_agg(data order by sp_rank nulls last, team) from public.team_cards), '[]'::jsonb);
+end $$;
+
+
 -- ---------- permissions ----------
 
 revoke all on all tables in schema public from anon, authenticated;
@@ -643,7 +660,7 @@ grant execute on function
   public.host_set_week_games(uuid, uuid, uuid[], text), public.host_publish_week(uuid, uuid, boolean),
   public.host_list_players(uuid), public.host_reset_code(uuid, uuid), public.host_status(uuid),
   public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int),
-  public.live_weeks(uuid), public.host_set_week_options(uuid, uuid, text), public.host_delete_week(uuid, uuid), public.get_rankings(uuid)
+  public.live_weeks(uuid), public.host_set_week_options(uuid, uuid, text), public.host_delete_week(uuid, uuid), public.get_rankings(uuid), public.get_team_cards(uuid)
 to anon, authenticated;
 
 -- Make the API pick up the new functions right away

@@ -1,8 +1,9 @@
-// Usage: node scripts/sync.mjs odds | scores | rankings [--dry]
+// Usage: node scripts/sync.mjs odds | scores | rankings | cards [--dry]
 // odds:   pulls spreads from The Odds API (costs 1 credit per run) and keeps lines current until kickoff.
 // scores: pulls live scores from ESPN's public scoreboard (free) while games are on.
 // rankings: pulls the College Football Playoff ranking, or the AP poll until it is out (free).
-import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings } from './lib.mjs';
+// cards: pulls SP+ ratings and results from collegefootballdata.com (free key) for the Top 25 builder's team cards.
+import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings, buildCards } from './lib.mjs';
 
 const mode = process.argv[2], dry = process.argv.includes('--dry');
 const { SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
@@ -131,6 +132,33 @@ async function rankings() {
   return summary;
 }
 
+async function cards() {
+  const key = process.env.CFBD_API_KEY;
+  if (!key) throw new Error('CFBD_API_KEY must be set');
+  const now = new Date();
+  const season = Number(process.env.SEASON) || (now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1);
+  const get = async path => {
+    const r = await fetch('https://api.collegefootballdata.com' + path, { headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' } });
+    if (!r.ok) throw new Error(`CFBD ${r.status} ${path}${r.status === 401 ? ' (check the CFBD_API_KEY secret)' : ''}`);
+    return r.json();
+  };
+  const [teams, ratings, games] = await Promise.all([get(`/teams/fbs?year=${season}`), get(`/ratings/sp?year=${season}`), get(`/games?year=${season}&seasonType=regular`)]);
+  const list = buildCards({ teams, ratings, games });
+  if (list.length < 100) { const m = `Only ${list.length} teams with SP+ ratings for ${season}, leaving the cards as they are`; console.log(m); return m; }
+  const summary = `Team cards: ${list.length} teams, ${season} season, ${games.length} games read`;
+  console.log(summary);
+  if (dry) { console.log(JSON.stringify(list[0]).slice(0, 400)); return summary; }
+  const stamp = new Date().toISOString();
+  const r = await fetch(SUPABASE_URL + '/rest/v1/team_cards?on_conflict=team', {
+    method: 'POST',
+    headers: { apikey: SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(list.map(c => ({ team: c.team, sp_rank: c.sp.rank, data: c, updated_at: stamp }))),
+  });
+  if (!r.ok) throw new Error(`POST /team_cards ${r.status} ${(await r.text()).slice(0, 300)}`);
+  await sb('DELETE', `/team_cards?updated_at=lt.${stamp}`);
+  return summary;
+}
+
 // Each run leaves one row in sync_status so the Host tab can show when a job last ran and whether it worked.
 async function record(job, ok, detail) {
   if (dry) return;
@@ -155,4 +183,5 @@ if (mode === 'odds') {
   await run('rankings', rankings).catch(e => console.log('Rankings skipped:', e.message));
 } else if (mode === 'scores') await run('scores', scores);
 else if (mode === 'rankings') await run('rankings', rankings);
-else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings [--dry]');
+else if (mode === 'cards') await run('cards', cards);
+else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings|cards [--dry]');

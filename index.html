@@ -335,6 +335,120 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .brand svg.logo{width:96px;height:35px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* top 25 builder: cards, pool grid, ranking list, drag ghost, hover details */
+.t25 .head{margin-bottom:14px}
+.t25sub{font:700 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.t25bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 16px}
+.t25bar .grow{flex:1 1 auto}
+.t25cnt{font:900 18px var(--serif);font-variant-numeric:tabular-nums lining-nums}
+.t25cnt.bad{color:var(--red)}
+.t25h{font:900 20px/1.2 var(--serif);margin:30px 0 12px}
+.mpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mpick b{font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.mpick button{padding:2px 9px;font:600 12px var(--sans);color:var(--muted);border:1.5px solid var(--ui3);border-radius:6px;background:transparent}
+.mpick button:hover:not([aria-pressed="true"]){border-color:var(--muted)}
+.mpick button[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.btn:disabled{opacity:.45;filter:none}
+.tgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.tc{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:8px 9px;border:1.5px solid var(--ui3);border-radius:6px;background:var(--bg2);color:var(--fg);font:inherit;-webkit-user-select:none;user-select:none}
+button.tc{cursor:pointer}
+button.tc:hover{border-color:var(--muted)}
+.tc[data-drag]{cursor:grab}
+.tc .th{display:flex;align-items:center;gap:8px;min-width:0}
+.tc .tn{font:700 14px/1.15 var(--sans);min-width:0;flex:1 1 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc .tm{display:flex;flex-wrap:wrap;gap:2px 10px;font:600 12px/1.3 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.tc .mv i{font-style:normal;font-size:11px;letter-spacing:.04em;color:var(--muted);margin-right:4px}
+.grip{flex:none;width:10px;height:16px;color:var(--faint);touch-action:none;cursor:grab}
+.tc .x,.tc .inf,.tc .mvb{flex:none;width:22px;height:22px;display:grid;place-items:center;padding:0;border:1.5px solid var(--ui3);border-radius:6px;background:transparent;color:var(--muted);font:700 13px/1 var(--sans)}
+.tc .x:hover,.tc .mvb:hover:not(:disabled){border-color:var(--muted);color:var(--fg)}
+.tc .mvb:disabled{opacity:.3}
+.tc .inf{font-style:italic;font-family:var(--serif)}
+@media (hover:hover){.tc .inf{display:none}}
+.tc.picked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg2))}
+.tc.keep{background:transparent;border-style:dashed;cursor:default}
+.tc .tag{font:700 10px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bt{flex:none;width:38px;height:31px;display:grid;place-items:center;background:var(--red);color:var(--bg);font:900 17px var(--serif);border-radius:4px}
+.tc.lifted{opacity:.35;border-style:dashed;pointer-events:none}
+.dragclone{position:fixed;left:0;top:0;z-index:40;margin:0;pointer-events:none;box-shadow:5px 5px 0 var(--ui3);background:var(--bg);opacity:.96}
+.dropmark{position:absolute;z-index:5;background:var(--accent);pointer-events:none;border-radius:2px}
+.cand .tc{background:transparent}
+.cand .tc .plus{flex:none;width:22px;height:22px;display:grid;place-items:center;border:1.5px solid var(--ui3);border-radius:6px;color:var(--muted);font:700 15px/1 var(--sans)}
+.t25cols{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:30px;align-items:start}
+.t25aside{position:sticky;top:calc(var(--hh,96px) + 14px)}
+.t25aside h2{font:900 20px/1.2 var(--serif);margin:0 0 8px}
+.ag{margin-bottom:10px}
+.ag .agh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.ag.now .agh{color:var(--accent)}
+.ag .agh button{padding:1px 8px;font:600 11px var(--sans);letter-spacing:0;text-transform:none;border:1.5px solid var(--ui3);border-radius:6px;background:transparent;color:var(--fg)}
+.ag .agh button:hover{border-color:var(--muted)}
+.ag .agh .ask{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:600}
+.as{display:grid;grid-template-columns:24px 38px minmax(0,1fr);gap:8px;align-items:center;min-height:36px;padding:2px 0;border-top:1.5px solid var(--ui3);font:700 13px var(--sans)}
+.as .n{font:900 14px var(--serif);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums lining-nums}
+.as.empty-slot{opacity:.5}
+.as.empty-slot .dash{height:0;border-top:1.5px dashed var(--ui3)}
+.as .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rlist{position:relative;display:flex;flex-direction:column;gap:8px}
+.rlist .tc{flex-direction:row;align-items:center;gap:10px;padding:8px 10px}
+.rlist .tc .cbody{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.rlist .tc .tn{-webkit-line-clamp:1;font-size:15px}
+.rlist .tc.lk{border-left:5px solid var(--accent)}
+.rlist .tc.cut{margin-bottom:14px}
+.rlist .tc .mvs{display:flex;flex-direction:column;gap:3px;flex:none}
+.rn{flex:none;width:34px;text-align:right;font:900 22px var(--serif);font-variant-numeric:tabular-nums lining-nums}
+.rn.hold{font:700 10px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bsw{display:inline-flex;align-items:center;gap:10px;padding:3px 12px 3px 4px;border:1.5px solid var(--ui3);border-radius:999px;background:transparent;font:700 13px var(--sans);color:var(--muted)}
+.bsw i{position:relative;width:34px;height:20px;border-radius:999px;background:var(--ui3)}
+.bsw i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .15s}
+.bsw[aria-checked="true"]{color:var(--fg);border-color:var(--accent)}
+.bsw[aria-checked="true"] i{background:var(--accent)}
+.bsw[aria-checked="true"] i::after{transform:translateX(14px)}
+@media (prefers-reduced-motion:reduce){.bsw i::after{transition:none}}
+.frow{display:grid;grid-template-columns:34px 38px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:42px;border-top:1.5px solid var(--ui3);font:700 15px var(--sans)}
+.frow .n{font:900 18px var(--serif);text-align:right;font-variant-numeric:tabular-nums lining-nums}
+.frow .sub{font:600 12px var(--sans);color:var(--muted);white-space:nowrap}
+.fwrap{max-width:640px}
+.cmprow{display:grid;grid-template-columns:34px 38px minmax(0,1fr) 86px 52px;gap:10px;align-items:center;min-height:42px;border-top:1.5px solid var(--ui3);font:700 15px var(--sans)}
+.cmprow.hd{min-height:30px;font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-top:0}
+.cmprow.hd .n,.cmprow.hd .c,.cmprow.hd .d{font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.cmprow .n,.cmprow .c{font:900 16px var(--serif);text-align:right;font-variant-numeric:tabular-nums lining-nums}
+.cmprow .c{color:var(--muted)}
+.cmprow .d{font:800 13px var(--sans);text-align:right;white-space:nowrap}
+.d.up{color:var(--green)} .d.dn{color:var(--red)} .d.eq{color:var(--muted)} .d.nr{color:var(--muted);font-weight:700}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;margin:22px 0 6px}
+.sum div{display:flex;flex-direction:column}
+.sum b{font:900 28px/1.1 var(--serif);font-variant-numeric:tabular-nums lining-nums}
+.sum span{font:700 11px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.tip{position:fixed;z-index:30;width:324px;max-width:calc(100vw - 16px);padding:10px 12px 8px;background:var(--bg);border:1.5px solid var(--ui3);border-radius:6px;box-shadow:4px 4px 0 var(--ui2);pointer-events:none;font:600 12px/1.3 var(--sans)}
+.tip .tt{display:flex;align-items:center;gap:8px;font:900 16px/1.1 var(--serif);margin-bottom:4px}
+.tip .tt span{flex:1 1 auto}
+.tip .tt em{font:700 12px var(--sans);font-style:normal;color:var(--muted)}
+.tip .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.tip .kv i{font-style:normal;color:var(--muted)}
+.tip .kv b{font-variant-numeric:tabular-nums lining-nums}
+.tip h4{margin:8px 0 4px;font:700 10px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--red)}
+.tip .tres{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0}
+.tip .stars{--s:3;font-size:11px;letter-spacing:1px;line-height:1;background:linear-gradient(90deg,var(--yellow) calc(var(--s)/5*100%),var(--ui3) 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tip .on{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tip .on small{font:600 11px var(--sans);color:var(--muted);margin-left:5px}
+.tip .wl{font:800 11px var(--sans);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.tip .wl.w{color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)}
+.tip .wl.l{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+@media (max-width:899px){
+  .t25cols{grid-template-columns:minmax(0,1fr);gap:24px}
+  .t25aside{position:static}
+}
+@media (max-width:520px){
+  .tgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .cmprow{grid-template-columns:24px 32px minmax(0,1fr) 66px 44px;gap:6px}
+  .cmprow.hd{letter-spacing:.04em}
+  .tc{padding:8px 7px}
+  .tc .th{gap:6px}
+  .tc .helmet.sm{width:32px;height:26px}
+  .tc .helmet.sm .badge{font-size:9px;letter-spacing:0}
+  .tc .tn{font-size:13px;overflow-wrap:anywhere}
+  .tc .x,.tc .inf,.tc .mvb{width:20px;height:20px}
+}
 </style>
 </head>
 <body>
@@ -390,6 +504,7 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="top25-logic.js"></script>
 <script>
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -744,12 +859,250 @@ function gamesView(){
   const soon=MINI.map(t=>`<div class="mgr"><span class="mgt">${esc(t)}</span><span class="chip final">Soon</span></div>`).join('');
   return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>${accentMenu()}`;
 }
+/* ---------- top 25 builder ----------
+   Rules and scoring live in top25-logic.js. This part draws the steps and handles dragging. */
+const S25={loaded:false,loading:false,err:'',cards:[],byKey:{},order:[],run:null,metrics:T25.DEFAULT_METRICS.slice(),blind:false,cmp:false,confirm:null,confirmReset:false};
+const MET=Object.fromEntries(T25.METRICS.map(m=>[m.id,m]));
+const kOf=name=>helmetFile(name);
+const nameOf=k=>S25.byKey[k]?S25.byKey[k].team:k;
+function t25Save(){try{localStorage.setItem('lcfl-t25',JSON.stringify({run:S25.run,metrics:S25.metrics,blind:S25.blind}))}catch(e){}}
+const t25Fresh=()=>T25.newRun(S25.order,Math.floor(Math.random()*4294967296));
+function t25Valid(r){
+  if(!r||typeof r!=='object'||!['pool','rank','final'].includes(r.phase))return false;
+  const lists=[r.pool,r.hold,r.added,r.rp,r.locked,r.snaps];
+  if(!lists.every(Array.isArray)||!r.locked.every(Array.isArray))return false;
+  return [...r.pool,...r.hold,...r.added,...r.rp,...r.locked.flat()].every(k=>S25.byKey[k]);
+}
+async function t25Load(){
+  if(S25.loaded||S25.loading)return;
+  S25.loading=true;S25.err='';render();
+  try{
+    const [cards,rk]=await Promise.all([api('get_team_cards'),api('get_rankings').catch(()=>null)]);
+    if(rk)state.ranks=rk;
+    S25.cards=cards;S25.byKey={};S25.order=[];
+    for(const c of cards){const k=kOf(c.team);if(!S25.byKey[k]){S25.byKey[k]=c;S25.order.push(k)}}
+    let saved=null;try{saved=JSON.parse(localStorage.getItem('lcfl-t25')||'null')}catch(e){}
+    if(saved){
+      if(Array.isArray(saved.metrics))S25.metrics=saved.metrics.filter(id=>MET[id]);
+      S25.blind=!!saved.blind;
+    }
+    S25.run=saved&&t25Valid(saved.run)?saved.run:t25Fresh();
+    S25.loaded=true;
+  }catch(e){S25.err=e.message;S25.loading=false;handleErr(e);render();return}
+  S25.loading=false;render();
+}
+const pins=c=>S25.metrics.map(id=>{const m=MET[id],v=m&&m.get(c);return v?`<span class="mv"><i>${m.short}</i>${v}</span>`:''}).join('');
+const GRIP='<svg class="grip" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>';
+const ident=(k,lab)=>lab?`<span class="bt" aria-hidden="true">?</span><span class="tn">${lab}</span>`:`${helmet(nameOf(k),true)}<span class="tn">${esc(nameOf(k))}</span>`;
+const infBtn='<button class="inf" type="button" data-a="t25tip" aria-label="Details">i</button>';
+function poolCard(k){
+  return `<div class="tc" data-drag data-k="${k}"><div class="th">${GRIP}${ident(k)}<button class="x" type="button" data-a="t25rm" data-k="${k}" aria-label="Remove ${esc(nameOf(k))}">×</button></div><div class="tm">${pins(S25.byKey[k])}</div></div>`;
+}
+function addCard(k){
+  return `<button class="tc" type="button" data-a="t25add" data-k="${k}"><div class="th">${ident(k)}<span class="plus" aria-hidden="true">+</span></div><div class="tm">${pins(S25.byKey[k])}</div></button>`;
+}
+function pickCard(k,sel){
+  return `<button class="tc${sel?' picked':''}" type="button" data-a="t25pick" data-k="${k}" aria-pressed="${sel}"><div class="th">${ident(k)}</div><div class="tm">${pins(S25.byKey[k])}</div></button>`;
+}
+function keepCard(k){
+  return `<div class="tc keep" data-k="${k}"><div class="th">${ident(k)}</div><div class="tm">${pins(S25.byKey[k])}<span class="tag">Carry-over</span></div></div>`;
+}
+function rankCard(k,i,n,lab,last){
+  const lk=i<n;
+  return `<div class="tc${lk?' lk':''}${i===n-1?' cut':''}" data-drag data-k="${k}"${lab?` data-b="${lab}"`:''}><span class="rn${lk?'':' hold'}">${lk?T25.ROUNDS[S25.run.round].from+i:'Hold'}</span>${GRIP}<div class="cbody"><div class="th">${ident(k,lab)}</div><div class="tm">${pins(S25.byKey[k])}</div></div><span class="mvs"><button class="mvb" type="button" data-a="t25up" data-i="${i}" aria-label="Move up"${i===0?' disabled':''}>▲</button><button class="mvb" type="button" data-a="t25down" data-i="${i}" aria-label="Move down"${i===last?' disabled':''}>▼</button></span>${infBtn}</div>`;
+}
+function groupHead(r,i){
+  const cfg=T25.ROUNDS[i],done=i<r.locked.length;
+  let ctl='';
+  if(done)ctl=S25.confirm===i
+    ?`<span class="ask">Clears ${T25.laterRounds(r,i)} later round${T25.laterRounds(r,i)>1?'s':''}<button type="button" data-a="t25reopenok" data-i="${i}">Reopen</button><button type="button" data-a="t25reopenno">Cancel</button></span>`
+    :`<button type="button" data-a="t25reopen" data-i="${i}">Reopen</button>`;
+  return `<div class="agh"><span>Ranks ${cfg.from}–${cfg.to}</span>${ctl}</div>`;
+}
+function asideHtml(r){
+  const groups=T25.ROUNDS.map((cfg,i)=>{
+    const done=i<r.locked.length,now=!done&&i===r.round&&r.phase==='rank';
+    let rows='';
+    for(let n=cfg.from;n<=cfg.to;n++){
+      const k=done?r.locked[i][n-cfg.from]:null;
+      rows+=k?`<div class="as"><span class="n">${n}</span>${helmet(nameOf(k),true)}<span class="nm">${esc(nameOf(k))}</span></div>`
+        :`<div class="as empty-slot"><span class="n">${n}</span><span class="dash" style="grid-column:2 / -1"></span></div>`;
+    }
+    return `<div class="ag${now?' now':''}">${groupHead(r,i)}${rows}</div>`;
+  }).join('');
+  return `<aside class="t25aside"><h2>Your Top 25</h2>${groups}</aside>`;
+}
+function committee(){
+  const map={},names={};let poll=null;
+  for(const [name,v] of Object.entries(state.ranks||{})){map[kOf(name)]=v.rank;names[kOf(name)]=name;poll=v.poll}
+  return {map,names,poll,has:Object.keys(map).length>0};
+}
+function t25Head(r,sub){
+  const ctl=S25.confirmReset
+    ?`<span class="t25sub">Start over?</span><button class="ghost" type="button" data-a="t25resetok">Yes</button><button class="ghost" type="button" data-a="t25resetno">No</button>`
+    :`<button class="ghost" type="button" data-a="t25reset">Start over</button>`;
+  return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">← Mini games</button></div><div class="head"><div><h1>Top 25</h1><div class="t25sub">${sub}</div></div><div class="mpick">${ctl}</div></div>`;
+}
+function poolView(r){
+  const n=r.pool.length,cands=S25.order.filter(k=>!r.pool.includes(k)).slice(0,T25.POOL);
+  const bar=`<div class="mpick" role="group" aria-label="Show on cards"><b>Show on cards</b>${T25.METRICS.map(m=>`<button type="button" data-a="t25metric" data-id="${m.id}" aria-pressed="${S25.metrics.includes(m.id)}">${m.label}</button>`).join('')}</div>`;
+  return `<div class="t25">${t25Head(r,'Pool')}<div class="t25bar">${bar}</div><div class="t25bar"><span class="t25cnt${n!==T25.POOL?' bad':''}">${n} / ${T25.POOL}</span><button class="btn" type="button" data-a="t25start"${n===T25.POOL?'':' disabled'}>Start ranking</button></div><div class="tgrid" data-sort="pool">${r.pool.map(poolCard).join('')}</div><h2 class="t25h">Next ${cands.length} by SP+</h2><div class="tgrid cand">${cands.map(addCard).join('')}</div></div>`;
+}
+function listView(r){
+  const cfg=T25.ROUNDS[r.round],pickN=T25.SIX-r.hold.length,locked=new Set(T25.lockedKeys(r)),avail=r.pool.filter(k=>!locked.has(k)&&!r.hold.includes(k));
+  const back=r.round===0&&!r.locked.length?`<button class="ghost" type="button" data-a="t25topool">Back to pool</button>`:'';
+  const hold=r.hold.length?`<h2 class="t25h" style="margin-top:0">Carried over</h2><div class="tgrid">${r.hold.map(keepCard).join('')}</div>`:'';
+  return `<div class="t25">${t25Head(r,`Round ${r.round+1} of ${T25.ROUNDS.length} · ranks ${cfg.from}–${cfg.to}`)}<div class="t25cols"><div>${hold}<h2 class="t25h"${r.hold.length?'':' style="margin-top:0"'}>Pick ${pickN}</h2><div class="t25bar"><span class="t25cnt">${r.added.length} / ${pickN}</span><span class="grow"></span>${back}<button class="btn" type="button" data-a="t25go"${T25.need(r)===0?'':' disabled'}>Rank these six</button></div><div class="tgrid">${avail.map(k=>pickCard(k,r.added.includes(k))).join('')}</div></div>${asideHtml(r)}</div></div>`;
+}
+function rankView(r){
+  const cfg=T25.ROUNDS[r.round],labels=S25.blind?T25.blindLabels(r):null;
+  const sw=`<button class="bsw" type="button" role="switch" aria-checked="${S25.blind}" data-a="t25blind"><i aria-hidden="true"></i>Blind</button>`;
+  const cards=r.rp.map((k,i)=>rankCard(k,i,cfg.lock,labels&&labels[k],r.rp.length-1)).join('');
+  return `<div class="t25">${t25Head(r,`Round ${r.round+1} of ${T25.ROUNDS.length} · ranks ${cfg.from}–${cfg.to}`)}<div class="t25cols"><div><div class="t25bar">${sw}<span class="grow"></span><button class="ghost" type="button" data-a="t25tolist">Back</button><button class="btn" type="button" data-a="t25lock">Lock ranks ${cfg.from}–${cfg.to}</button></div><div class="rlist" data-sort="rp">${cards}</div></div>${asideHtml(r)}</div></div>`;
+}
+const arrow=x=>x.diff==null?'<span class="d nr" title="Not in the committee’s top 25">NR</span>'
+  :x.diff===0?'<span class="d eq" title="Same spot as the committee">=</span>'
+  :`<span class="d ${x.diff>0?'up':'dn'}" title="${x.diff>0?'You have them higher than the committee':'You have them lower than the committee'}">${x.diff>0?'▲':'▼'} ${Math.abs(x.diff)}</span>`;
+function finalView(r){
+  const mine=T25.finalList(r),cm=committee(),label=cm.poll==='ap'?'AP poll':'Committee';
+  const cmp=S25.cmp&&cm.has?T25.compare(mine,cm.map):null;
+  const bar=`<div class="t25bar"><button class="btn" type="button" data-a="t25cmp"${cm.has?'':' disabled'}>${cmp?'Hide comparison':'Compare with '+(cm.poll==='ap'?'AP poll':'committee')}</button><button class="ghost" type="button" data-a="t25copy">Copy ranking</button></div>`;
+  let body='';
+  if(cmp){
+    body=`<div class="cmprow hd"><span class="n">You</span><span></span><span>Team</span><span class="c">${label}</span><span class="d">Diff</span></div>`+cmp.rows.map(x=>`<div class="cmprow"><span class="n">${x.mine}</span>${helmet(nameOf(x.key),true)}<span>${esc(nameOf(x.key))}</span><span class="c">${x.cmt==null?'':x.cmt}</span>${arrow(x)}</div>`).join('')
+      +`<div class="sum"><div><b>${cmp.exact}</b><span>Exact matches</span></div><div><b>${cmp.avgMiss==null?'–':cmp.avgMiss.toFixed(1)}</b><span>Average miss</span></div><div><b>${cmp.top12}/12</b><span>Top 12 overlap</span></div><div><b>${cmp.common}/25</b><span>In common</span></div></div>`;
+    if(cmp.left.length)body+=`<h2 class="t25h">${label} top 25, not in yours</h2>`+cmp.left.map(x=>`<div class="frow"><span class="n">${x.rank}</span>${helmet(cm.names[x.key]||x.key,true)}<span>${esc(cm.names[x.key]||x.key)}</span><span></span></div>`).join('');
+  }else{
+    body=T25.ROUNDS.map((cfg,i)=>`<div class="ag">${groupHead(r,i)}${r.locked[i].map((k,j)=>{const c=S25.byKey[k];return `<div class="frow"><span class="n">${cfg.from+j}</span>${helmet(c.team,true)}<span>${esc(c.team)}</span><span class="sub">${esc([c.conf,T25.metricValue('rec',c)].filter(Boolean).join(' · '))}</span></div>`}).join('')}</div>`).join('');
+  }
+  return `<div class="t25">${t25Head(r,'Final')}<div class="fwrap">${bar}${body}</div></div>`;
+}
 function top25View(){
-  return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">\u2190 Mini games</button></div><div class="head"><h1>Top 25</h1></div><div class="board">${Array.from({length:25},(_,i)=>`<div class="slot"><span class="rk num">${i+1}</span><span class="blank"></span></div>`).join('')}</div>`;
+  const back=`<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">← Mini games</button></div><div class="head"><h1>Top 25</h1></div>`;
+  if(!S25.loaded)return `<div class="t25">${back}<p class="empty">${S25.err?esc(S25.err):'Loading'}</p></div>`;
+  if(S25.order.length<=T25.POOL)return `<div class="t25">${back}<p class="empty">Team data has not loaded yet.</p></div>`;
+  const r=S25.run;
+  return r.phase==='pool'?poolView(r):r.phase==='final'?finalView(r):r.step==='list'?listView(r):rankView(r);
+}
+function copyText(t){
+  const fallback=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Copied':'Could not copy')};
+  try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),fallback)}catch(e){fallback()}
+}
+function t25Act(a,d){
+  let r=S25.run;const scroll=['t25start','t25go','t25lock','t25tolist','t25topool','t25reopenok','t25reopen','t25resetok'];
+  switch(a){
+    case 't25tip':return;
+    case 't25metric':{const on=S25.metrics.includes(d.id);S25.metrics=T25.METRICS.map(m=>m.id).filter(id=>id===d.id?!on:S25.metrics.includes(id));break}
+    case 't25rm':r=T25.removeFromPool(r,d.k);break;
+    case 't25add':r=T25.addToPool(r,d.k);break;
+    case 't25start':r=T25.startRanking(r);break;
+    case 't25topool':r=T25.backToPool(r);break;
+    case 't25pick':r=T25.toggleAdded(r,d.k);break;
+    case 't25go':r=T25.goRank(r);break;
+    case 't25tolist':r=T25.backToList(r);break;
+    case 't25lock':r=T25.lock(r);break;
+    case 't25up':r=T25.moveRp(r,+d.i,+d.i-1);break;
+    case 't25down':r=T25.moveRp(r,+d.i,+d.i+1);break;
+    case 't25reopen':if(T25.laterRounds(r,+d.i)>0){S25.confirm=+d.i;break}r=T25.reopen(r,+d.i);S25.cmp=false;break;
+    case 't25reopenok':r=T25.reopen(r,+d.i);S25.confirm=null;S25.cmp=false;break;
+    case 't25reopenno':S25.confirm=null;break;
+    case 't25blind':S25.blind=!S25.blind;break;
+    case 't25cmp':S25.cmp=!S25.cmp;break;
+    case 't25copy':{const cm=committee(),mine=T25.finalList(r);copyText(T25.toText(mine,nameOf,S25.cmp&&cm.has?T25.compare(mine,cm.map):null));return}
+    case 't25reset':S25.confirmReset=true;break;
+    case 't25resetno':S25.confirmReset=false;break;
+    case 't25resetok':r=t25Fresh();S25.confirmReset=false;S25.confirm=null;S25.cmp=false;break;
+  }
+  S25.run=r;t25Save();render();
+  if(scroll.includes(a)&&!(a==='t25reopen'&&S25.confirm!=null))window.scrollTo(0,0);
 }
 
+/* hover details: one floating box, so no card ever moves */
+function tipHtml(k,lab){
+  const c=S25.byKey[k],pinned=new Set(S25.metrics),blind=!!lab;
+  const rest=T25.METRICS.filter(m=>!pinned.has(m.id)).map(m=>{const v=m.get(c);return v?`<div class="kv"><i>${m.label}</i><b>${v}</b></div>`:''}).join('');
+  const games=c.games.slice().sort(T25.byToughest).map(g=>{
+    const t=T25.tier(g.oppRank),loc=g.loc==='H'?'Home':g.loc==='A'?'Away':'Neutral',m=g.pf-g.pa;
+    return `<div class="tres"><span class="stars" style="--s:${t.stars}" role="img" aria-label="${t.stars} stars">★★★★★</span><span class="on">${blind?t.label:esc(g.opp)}<small>${blind?loc:t.label+' · '+loc}</small></span><span class="wl ${g.w?'w':'l'}">${g.w?'W +':'L −'}${Math.abs(m)}</span></div>`;
+  }).join('');
+  const head=blind?`<span class="bt" aria-hidden="true">?</span><span>${lab}</span>`:`${helmet(c.team,true)}<span>${esc(c.team)}</span>`;
+  return `<div class="tt">${head}<em>${blind?'':esc(c.conf||'')}</em></div>${rest}${games?`<h4>Results, toughest opponent first</h4>${games}`:''}`;
+}
+function hideTip(){const t=document.getElementById('tip');if(t)t.hidden=true}
+function showTip(el){
+  const t=document.getElementById('tip');if(!t||!el||!S25.byKey[el.dataset.k])return;
+  t.innerHTML=tipHtml(el.dataset.k,el.dataset.b||'');t.hidden=false;
+  const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8;
+  const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  let x=r.right+10,y=r.top;
+  if(x+w>vw-m)x=r.left-w-10;
+  if(x<m){x=cl(r.left,m,vw-w-m);y=r.bottom+8;if(y+h>vh-m)y=r.top-h-8}
+  t.style.left=x+'px';t.style.top=cl(y,m,Math.max(m,vh-h-m))+'px';
+}
+document.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse'||(DRAG&&DRAG.on))return;
+  const el=e.target.closest&&e.target.closest('.tc[data-k]');
+  if(el)showTip(el);else hideTip();
+});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('.tc[data-k]');if(el)showTip(el)});
+document.addEventListener('focusout',()=>hideTip());
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.inf');
+  if(b){const el=b.closest('.tc'),t=document.getElementById('tip');if(!t.hidden&&t.dataset.k===el.dataset.k){hideTip();t.dataset.k=''}else{showTip(el);t.dataset.k=el.dataset.k}return}
+  hideTip();
+},true);
+window.addEventListener('scroll',hideTip,{passive:true});
+
+/* dragging: the card you pick up stays in place as a faded copy, a line shows where it will land */
+let DRAG=null;
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0||DRAG)return;
+  const el=e.target.closest&&e.target.closest('.tc[data-drag]');if(!el)return;
+  const grip=!!e.target.closest('.grip');
+  if(e.target.closest('button')&&!grip)return;
+  if(e.pointerType==='touch'&&!grip)return;
+  const list=el.closest('[data-sort]');if(!list)return;
+  const r=el.getBoundingClientRect();
+  DRAG={el,list,kind:list.dataset.sort,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,on:false,ins:null};
+});
+function startDrag(D){
+  const c=D.el.cloneNode(true);c.removeAttribute('data-drag');c.removeAttribute('data-k');c.classList.add('dragclone');c.style.width=D.w+'px';
+  document.body.appendChild(c);D.clone=c;
+  D.marker=document.createElement('div');D.marker.className='dropmark';D.list.appendChild(D.marker);
+  D.el.classList.add('lifted');D.on=true;hideTip();
+}
+function dragTarget(D,e){
+  const items=[...D.list.querySelectorAll(':scope > .tc[data-drag]')];
+  let best=null,bd=Infinity;
+  items.forEach((it,idx)=>{const r=it.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(e.clientX-cx,e.clientY-cy);if(d<bd){bd=d;best={idx,r,cx,cy}}});
+  if(!best){D.ins=null;return}
+  const vertical=D.kind==='rp',before=vertical?e.clientY<best.cy:e.clientX<best.cx,lr=D.list.getBoundingClientRect(),m=D.marker.style;
+  D.ins=best.idx+(before?0:1);
+  if(vertical){m.left=(best.r.left-lr.left)+'px';m.width=best.r.width+'px';m.height='3px';m.top=((before?best.r.top-5:best.r.bottom+3)-lr.top)+'px'}
+  else{m.top=(best.r.top-lr.top)+'px';m.height=best.r.height+'px';m.width='3px';m.left=((before?best.r.left-6:best.r.right+4)-lr.left)+'px'}
+}
+document.addEventListener('pointermove',e=>{
+  const D=DRAG;if(!D)return;
+  if(!D.on){if(Math.hypot(e.clientX-D.x0,e.clientY-D.y0)<6)return;startDrag(D)}
+  D.clone.style.transform=`translate(${e.clientX-D.dx}px,${e.clientY-D.dy}px)`;
+  dragTarget(D,e);
+});
+function endDrag(commit){
+  const D=DRAG;if(!D)return;DRAG=null;
+  if(!D.on)return;
+  D.clone.remove();D.marker.remove();D.el.classList.remove('lifted');
+  if(!commit||D.ins==null)return;
+  const items=[...D.list.querySelectorAll(':scope > .tc[data-drag]')],from=items.indexOf(D.el),to=D.ins>from?D.ins-1:D.ins;
+  if(to===from)return;
+  S25.run=D.kind==='pool'?T25.movePool(S25.run,from,to):T25.moveRp(S25.run,from,to);
+  t25Save();render();
+}
+document.addEventListener('pointerup',()=>endDrag(true));
+document.addEventListener('pointercancel',()=>endDrag(false));
+(function(){const t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','tooltip');t.hidden=true;document.body.appendChild(t)})();
+
 /* ---------- host status: when each job last ran, and the free-tier limits ---------- */
-const JOBS=[['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['rankings','Rankings',3*3600e3*4,'every 3 hours']];
+const JOBS=[['cards','Team data',36*3600e3,'once a day'],['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['rankings','Rankings',3*3600e3*4,'every 3 hours']];
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago'}
 function systemPanel(){
   const st=state.host.status;
@@ -891,7 +1244,8 @@ function render(){
     const lc=liveCount();
     $('#nav').innerHTML=tabs.map(t=>`<button class="pen" type="button" data-a="tab" data-t="${t[0]}" ${state.tab===t[0]?'aria-current="page"':''}>${t[1]}${t[0]==='picks'&&lc?'<span class="livedot" role="img" aria-label="Games in progress"></span>':''}</button>`).join('');
     const V={picks:picksView,weeks:weeksView,leaderboard:boardView,games:gamesView,host:hostView};
-    app.innerHTML=state.tab==='picks'||state.tab==='weeks'?V[state.tab]():`<div class="narrow">${V[state.tab]()}</div>`;
+    app.innerHTML=state.tab==='picks'||state.tab==='weeks'||(state.tab==='games'&&state.mini==='top25')?V[state.tab]():`<div class="narrow">${V[state.tab]()}</div>`;
+    hideTip();
   }
   sizeHeader();
 }
@@ -910,6 +1264,7 @@ function signOut(msg){
   if(state.token)rpc('logout',{p_token:state.token}).catch(()=>{});
   try{localStorage.removeItem('lcfl-token')}catch(e){}
   Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null,liveWeeks:[],weekId:null,ranks:{}});
+  S25.loaded=false;S25.cards=[];S25.run=null;
   state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},mode:'reg',wk:0};
   FEED=[];FRIENDS=[];BOARD=[];CHAMPS=[];
   $('#codeInput').value='';$('#codeErr').textContent=msg||'';render();
@@ -981,6 +1336,7 @@ document.addEventListener('click',e=>{
   if(state.accentOpen&&!e.target.closest('.acc')){state.accentOpen=false;render()}
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,d=b.dataset;
+  if(a.startsWith('t25')){t25Act(a,d);return}
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
   if(a==='signout'){signOut();return}
   if(a==='tab'){state.tab=d.t;state.mini=null;state.accentOpen=false;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();return}
@@ -1001,7 +1357,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='view'){state[d.k]=d.v;try{localStorage.setItem('lcfl-view',JSON.stringify({show:state.show}))}catch(x){}render();return}
   if(a==='pastweek'){state.pastWeek=d.w;render();return}
-  if(a==='mini'){state.mini=d.m||null;state.accentOpen=false;render();window.scrollTo(0,0);return}
+  if(a==='mini'){state.mini=d.m||null;state.accentOpen=false;render();window.scrollTo(0,0);if(d.m==='top25')t25Load();return}
   if(a==='mine'){state.mineOpen=!state.mineOpen;render();return}
   if(a==='goto'){
     state.mineOpen=false;
@@ -1080,6 +1436,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id==='champSeason')state.host.champSeason=+e.target.value;if(e.target.id==='champPlayer')state.host.champPlayer=e.target.value;if(e.target.id==='yearSel'){state.pastYear=+e.target.value;state.pastWeek=null;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='weekName')state.host.label=e.target.value});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&DRAG&&DRAG.on){endDrag(false);return}
   if(e.key==='Escape'&&state.accentOpen){state.accentOpen=false;render();return}
   if(e.key.toLowerCase()!=='m'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;

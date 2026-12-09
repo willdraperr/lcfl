@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, periodLabel } from './lib.mjs';
+import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, periodLabel, buildCards } from './lib.mjs';
 
 const canon = makeCanon([
   { location: 'Alabama', short: 'Alabama' }, { location: 'Miami', short: 'Miami' }, { location: 'Miami (OH)', short: 'Miami (OH)' },
@@ -115,4 +115,55 @@ test('rankings read ESPN\'s real playoff entry name', () => {
   const canon = makeCanon([{ location: 'Georgia', short: 'Georgia' }]);
   const feed = { rankings: [{ name: 'Playoff Committee Rankings', shortName: 'CFP Rankings', type: 'cfp', ranks: [{ current: 1, previous: 1, team: { id: '61', location: 'Georgia', name: 'Bulldogs' } }] }] };
   assert.deepEqual(parseRankings(feed, canon), [{ team: 'Georgia', rank: 1, poll: 'cfp' }]);
+});
+
+// ---- team cards from SP+ ----
+const sp = (team, rating, off, def, st, extra = {}) => ({ team, rating, offense: { rating: off }, defense: { rating: def }, specialTeams: { rating: st }, ...extra });
+const cardTeams = ['Ohio State', 'Texas', 'Boise State', 'Rice'].map(school => ({ school, conference: 'X' }));
+const cardRatings = [sp('Ohio State', 30, 40, 8, 1), sp('Texas', 25, 35, 12, 3), sp('Boise State', 10, 30, 20, 2, { ranking: 3 }), sp('Rice', -5, 22, 30, -1), sp('Wyoming Tech', 99, 1, 1, 1)];
+const cg = (id, home, hp, away, ap, o = {}) => ({ id, homeTeam: home, homePoints: hp, awayTeam: away, awayPoints: ap, completed: true, neutralSite: false, conferenceGame: false, ...o });
+const cardGames = [
+  cg(1, 'Ohio State', 35, 'Texas', 31, { conferenceGame: true }),
+  cg(2, 'Rice', 10, 'Ohio State', 45),
+  cg(3, 'Ohio State', 62, 'Akron FCS', 0),
+  cg(4, 'Texas', 20, 'Boise State', 24, { neutralSite: true }),
+  cg(4, 'Texas', 20, 'Boise State', 24, { neutralSite: true }),
+  cg(5, 'Rice', null, 'Texas', null, { completed: false }),
+];
+const cards = buildCards({ teams: cardTeams, ratings: cardRatings, games: cardGames });
+const by = n => cards.find(c => c.team === n);
+
+test('cards cover only rated FBS teams, best SP+ first', () => {
+  assert.deepEqual(cards.map(c => c.team), ['Ohio State', 'Texas', 'Boise State', 'Rice']);
+  assert.equal(cards.some(c => c.team === 'Wyoming Tech'), false);
+  assert.equal(by('Boise State').sp.rank, 3);
+});
+test('records, conference records and margins come from completed games, each game counted once', () => {
+  assert.deepEqual(by('Ohio State').rec, [3, 0]);
+  assert.deepEqual(by('Ohio State').confRec, [1, 0]);
+  assert.deepEqual(by('Texas').rec, [0, 2]);
+  assert.deepEqual(by('Rice').rec, [0, 1]);
+  assert.equal(by('Ohio State').margin, 33.7);
+});
+test('a lower defensive rating ranks better and offense ranks by the higher rating', () => {
+  assert.equal(by('Ohio State').def.rank, 1);
+  assert.equal(by('Rice').def.rank, 4);
+  assert.equal(by('Ohio State').off.rank, 1);
+  assert.equal(by('Rice').off.rank, 4);
+});
+test('opponents outside the FBS list are FCS and results keep home, away and neutral', () => {
+  const g = by('Ohio State').games;
+  assert.equal(g.find(x => x.opp === 'Akron FCS').oppRank, null);
+  assert.equal(g.find(x => x.opp === 'Rice').loc, 'A');
+  assert.equal(by('Texas').games.find(x => x.opp === 'Boise State').loc, 'N');
+  assert.equal(g.find(x => x.opp === 'Texas').w, true);
+});
+test('record against the SP+ top 25 and top 50 uses the opponent rank', () => {
+  assert.deepEqual(by('Ohio State').t25, [2, 0]);
+  assert.deepEqual(by('Texas').t25, [0, 2]);
+});
+test('schedule strength ranks the toughest schedule first and ignores FCS opponents', () => {
+  assert.equal(by('Rice').sos.rank, 1);
+  assert.equal(by('Ohio State').sos.rating, 10);
+  assert.ok(by('Boise State').sos.rank > 0);
 });

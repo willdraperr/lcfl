@@ -317,6 +317,20 @@ ok('host list reaches games 100 days out',(await rpc('host_feed',host.token)).so
   ok('a live week can be deleted',(await rpc('host_delete_week',host.token,live.w)).ok===true);
 }
 
+// team cards for the Top 25 builder
+{
+  const me=(await rpc('login',codes['W. Draper'])).token;
+  ok('no cards yet gives an empty list',JSON.stringify(await rpc('get_team_cards',me))==='[]');
+  await q("insert into public.team_cards(team,sp_rank,data) values ('Texas',2,$1),('Ohio State',1,$2),('Rice',null,$3)",[JSON.stringify({team:'Texas'}),JSON.stringify({team:'Ohio State'}),JSON.stringify({team:'Rice'})]);
+  const list=await rpc('get_team_cards',me);
+  ok('cards come back best SP+ first, unranked last',list.map(c=>c.team).join()==='Ohio State,Texas,Rice');
+  ok('cards need a signed-in friend',/Not signed in/.test(await fails('get_team_cards','00000000-0000-0000-0000-000000000000')||''));
+  await db.exec('set role anon');
+  let d=null;try{await q('select * from public.team_cards')}catch(e){d=e.message}
+  ok('the cards table is not readable directly',/permission denied/.test(d||''),d);
+  await db.exec('reset role');
+}
+
 // brute force limit
 for(let i=0;i<31;i++)await rpc('login','AAA-BBBBBB');
 ok('rate limit after repeated failures',/Too many/.test((await rpc('login',codes['W. Draper'])).error||''));

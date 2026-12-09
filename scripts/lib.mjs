@@ -128,3 +128,72 @@ export function parseRankings(json, canon) {
   }
   return out;
 }
+
+// Team cards for the Top 25 builder, from the SP+ ratings (collegefootballdata.com).
+// teams: /teams/fbs  ratings: /ratings/sp  games: /games (regular season).
+// Returns one card per rated FBS team, best SP+ first. Opponents outside the FBS list count as FCS.
+export function buildCards({ teams, ratings, games }) {
+  const fbs = new Map(teams.map(t => [t.school, t.conference || null]));
+  const rated = ratings.filter(r => fbs.has(r.team) && r.rating != null);
+  const rankMap = (get, high) => {
+    const list = rated.filter(r => get(r) != null).sort((a, b) => high ? get(b) - get(a) : get(a) - get(b));
+    return new Map(list.map((r, i) => [r.team, i + 1]));
+  };
+  const own = {
+    sp: rankMap(r => r.rating, true),
+    off: rankMap(r => r.offense && r.offense.rating, true),
+    def: rankMap(r => r.defense && r.defense.rating, false),   // a lower defensive rating is better
+    st: rankMap(r => r.specialTeams && r.specialTeams.rating, true),
+  };
+  const byName = new Map(rated.map(r => [r.team, r]));
+  const rk = (r, key, api) => (api != null ? api : own[key].get(r.team)) ?? null;
+  const spRank = new Map(rated.map(r => [r.team, rk(r, 'sp', r.ranking)]));
+
+  const played = new Map();
+  const seen = new Set();
+  for (const g of games) {
+    if (seen.has(g.id)) continue;
+    seen.add(g.id);
+    if (g.completed === false || g.homePoints == null || g.awayPoints == null) continue;
+    const sides = [
+      [g.homeTeam, g.awayTeam, g.homePoints, g.awayPoints, g.neutralSite ? 'N' : 'H'],
+      [g.awayTeam, g.homeTeam, g.awayPoints, g.homePoints, g.neutralSite ? 'N' : 'A'],
+    ];
+    for (const [me, opp, pf, pa, loc] of sides) {
+      if (!byName.has(me)) continue;
+      if (!played.has(me)) played.set(me, []);
+      played.get(me).push({ opp, oppRank: spRank.get(opp) ?? null, oppRating: byName.has(opp) ? byName.get(opp).rating : null, loc, w: pf > pa, pf, pa, conf: !!g.conferenceGame });
+    }
+  }
+
+  // Schedule strength: the average SP+ rating of the FBS opponents played, toughest first.
+  const sosVal = new Map();
+  for (const r of rated) {
+    const o = (played.get(r.team) || []).filter(x => x.oppRating != null);
+    if (o.length) sosVal.set(r.team, o.reduce((s, x) => s + x.oppRating, 0) / o.length);
+  }
+  const sosRank = new Map([...sosVal.entries()].sort((a, b) => b[1] - a[1]).map(([t], i) => [t, i + 1]));
+
+  const one = n => (n == null ? null : Math.round(n * 10) / 10);
+  const wl = list => [list.filter(x => x.w).length, list.filter(x => !x.w).length];
+  const cards = rated.map(r => {
+    const gs = played.get(r.team) || [];
+    return {
+      team: r.team,
+      conf: fbs.get(r.team),
+      rec: wl(gs),
+      confRec: wl(gs.filter(x => x.conf)),
+      sp: { rating: one(r.rating), rank: spRank.get(r.team) },
+      off: { rating: one(r.offense && r.offense.rating), rank: rk(r, 'off', r.offense && r.offense.ranking) },
+      def: { rating: one(r.defense && r.defense.rating), rank: rk(r, 'def', r.defense && r.defense.ranking) },
+      st: { rating: one(r.specialTeams && r.specialTeams.rating), rank: own.st.get(r.team) ?? null },
+      sos: { rating: one(sosVal.get(r.team)), rank: sosRank.get(r.team) ?? null },
+      w2: one(r.secondOrderWins),
+      margin: gs.length ? one(gs.reduce((s, x) => s + x.pf - x.pa, 0) / gs.length) : null,
+      t25: wl(gs.filter(x => x.oppRank != null && x.oppRank <= 25)),
+      t50: wl(gs.filter(x => x.oppRank != null && x.oppRank <= 50)),
+      games: gs.map(x => ({ opp: x.opp, oppRank: x.oppRank, loc: x.loc, w: x.w, pf: x.pf, pa: x.pa })),
+    };
+  });
+  return cards.sort((a, b) => a.sp.rank - b.sp.rank);
+}
