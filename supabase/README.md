@@ -92,3 +92,5 @@ started can't be added to a week.
 
 `node scripts/import-sheet.mjs sheet.csv --fill "V. Kaushik|Week 2|8|4" --patch > filler.sql` writes SQL that adds only
 those picks to the existing Week 2. It refuses to run if the player already has picks that week.
+Add `--replace` to the same command to delete that player's picks for the week first and put the new filler in their place
+(for example to change the counts). It is safe to run more than once.

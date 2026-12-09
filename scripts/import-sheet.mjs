@@ -165,11 +165,12 @@ export function toSql({ weeks }) {
 
 // SQL that adds only the filler picks to weeks that are already imported. It refuses to run if the player already
 // has picks in that week, and matches games by week label and team names.
-export function toPatchSql(weeks, fills) {
+export function toPatchSql(weeks, fills, replace = false) {
   const L = ['-- Filler picks for weeks that are already imported. Run once in the Supabase SQL editor.', 'begin;'];
   for (const [label, name] of fills) {
     const wk = weeks.find(w => w.label === label);
-    L.push(`do $$ begin if exists (select 1 from public.picks k join public.games g on g.id = k.game_id join public.weeks w on w.id = g.week_id join public.players p on p.id = k.player_id where w.season = ${SEASON} and w.label = ${sq(label)} and p.name = ${sq(name)}) then raise exception '${name} already has picks in ${label}'; end if; end $$;`);
+    if (replace) L.push(`delete from public.picks where player_id = (select id from public.players where name = ${sq(name)}) and game_id in (select g.id from public.games g join public.weeks w on w.id = g.week_id where w.season = ${SEASON} and w.label = ${sq(label)});`);
+    else L.push(`do $$ begin if exists (select 1 from public.picks k join public.games g on g.id = k.game_id join public.weeks w on w.id = g.week_id join public.players p on p.id = k.player_id where w.season = ${SEASON} and w.label = ${sq(label)} and p.name = ${sq(name)}) then raise exception '${name} already has picks in ${label}'; end if; end $$;`);
     for (const g of wk.games) {
       const p = g.picks[name];
       L.push(`insert into public.picks (player_id, game_id, winner, spread) select (select id from public.players where name = ${sq(name)}), g.id, ${sq(p.winner)}, ${p.spread ? sq(p.spread) : 'null'} from public.games g join public.weeks w on w.id = g.week_id where w.season = ${SEASON} and w.label = ${sq(label)} and g.away = ${sq(g.away)} and g.home = ${sq(g.home)};`);
@@ -206,5 +207,5 @@ if (process.argv[1] && process.argv[1].endsWith('import-sheet.mjs') && process.a
   }
   log(`${parsed.weeks.length} weeks, ${parsed.weeks.reduce((n, w) => n + w.games.length, 0)} games, ${bad} week totals that differ from the sheet`);
   parsed.warnings.forEach(x => log('WARNING ' + x));
-  process.stdout.write(process.argv.includes('--patch') ? toPatchSql(parsed.weeks, fills) : toSql(parsed));
+  process.stdout.write(process.argv.includes('--patch') ? toPatchSql(parsed.weeks, fills, process.argv.includes('--replace')) : toSql(parsed));
 }
