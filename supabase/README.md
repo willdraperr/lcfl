@@ -67,3 +67,15 @@ The migration also removes `host_add_player`, adds a `sync_status` table that ea
 which feeds the System panel on the Host tab (last run of each job, Odds API credits, database size).
 
 Note that the code is stored in the database next to the hash, so anyone with access to your Supabase project can read it.
+
+## Weeks leave Picks on Wednesday at noon (migration 008)
+
+Run `008_archive_wednesday.sql` once, after 007. A week stays on the Picks tab, as its own week button, until Wednesday at
+noon Eastern after its last game, and then it appears only under Weeks. A week with any game that is not final stays on
+Picks no matter what. The Picks tab opens on the week that still has open games.
+
+## Filler picks for a missing week
+
+If a player's picks are missing from the sheet for a week, `node scripts/import-sheet.mjs sheet.csv --fill "V. Kaushik|Week 2|8|4"`
+adds made-up picks for that player and week with that many Pickem and Spread wins (here 8 and 4). The picks are chosen by a
+seeded shuffle, so the same command always gives the same picks.

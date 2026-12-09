@@ -84,6 +84,44 @@ export function parseSheet(rows) {
   return { weeks: weeks.filter(w => w.games.length), warnings };
 }
 
+// Filler picks for a week where a player's picks are missing from the sheet. They are made up so that the player's
+// record for the week is exactly `pk` Pickem and `sp` Spread correct. A spread can only be right when the winner is
+// right, a push is never a spread win, and an underdog winner only takes ML, so each game gets one of three roles:
+// both right, winner right and spread wrong, or both wrong. Which games get which role is a seeded shuffle, so it is
+// the same every run.
+function rng(seed) {
+  let a = [...seed].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export function fillPicks(week, name, pk, sp) {
+  const gs = week.games;
+  if (gs.some(g => g.picks[name])) throw new Error(`${name} already has picks in ${week.label}`);
+  if (sp > pk || pk > gs.length) throw new Error('Filler needs spread <= pickem <= number of games');
+  const r = rng(name + '|' + week.label);
+  const order = gs.map((g, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(x => gs[x[1]]);
+  const both = order.filter(g => g.cover !== 'push').slice(0, sp);
+  if (both.length < sp) throw new Error('Not enough games without a push to give that many spread wins');
+  const rest = order.filter(g => !both.includes(g));
+  // winner right, spread wrong: a push is ideal, then a game where the wrong spread is a real pick (not an ML-only game)
+  const rank = g => g.cover === 'push' ? 0 : g.cover === 'ml' ? 2 : 1;
+  const half = rest.filter(() => true).sort((a, b) => rank(a) - rank(b)).slice(0, pk - sp);
+  const wrong = rest.filter(g => !half.includes(g));
+  const other = side => side === 'home' ? 'away' : 'home';
+  for (const g of both) {
+    const w = g.win;
+    g.picks[name] = { winner: w, spread: g.cover === 'ml' ? 'ml' : g.cover };   // cover is 'fav' or 'dog' here
+  }
+  for (const g of half) {
+    const w = g.win, favWon = w === g.fav;
+    g.picks[name] = { winner: w, spread: favWon ? (g.cover === 'fav' ? 'dog' : 'fav') : null };
+  }
+  for (const g of wrong) {
+    const w = other(g.win), favPicked = w === g.fav;
+    g.picks[name] = { winner: w, spread: favPicked ? (g.cover === 'fav' ? 'dog' : 'fav') : 'ml' };
+  }
+  return { both: both.length, half: half.length, wrong: wrong.length };
+}
+
 // Records the way the site counts them, which is also the sheet's way: no pick is a miss, a push is a miss for
 // every spread pick, ML wins only when the underdog wins outright, +x wins only when the underdog covers and loses.
 export function tally(week) {
@@ -129,12 +167,23 @@ if (process.argv[1] && process.argv[1].endsWith('import-sheet.mjs') && process.a
   const parsed = parseSheet(parseCsv(fs.readFileSync(process.argv[2], 'utf8')));
   let bad = 0;
   const log = m => process.stderr.write(m + '\n');
+  // --fill "V. Kaushik|Week 2|8|4" adds made-up picks for a player with no picks that week (Pickem|Spread wins)
+  const filled = new Set();
+  process.argv.forEach((a, i) => {
+    if (a !== '--fill') return;
+    const [name, label, pk, sp] = String(process.argv[i + 1]).split('|');
+    const wk = parsed.weeks.find(w => w.label === label);
+    if (!wk || !PLAYERS.some(x => x[0] === name)) throw new Error(`--fill: unknown player or week in "${process.argv[i + 1]}"`);
+    fillPicks(wk, name, +pk, +sp); filled.add(label + '|' + name);
+    log(`FILLER ${label} ${name}: made-up picks, ${pk} Pickem and ${sp} Spread correct`);
+  });
   for (const w of parsed.weeks) {
     const mine = tally(w);
     for (const [name] of PLAYERS) {
       const key = name.split(' ').pop(), s = w.stats[key];
       if (!s) continue;
       const m = mine[name];
+      if (filled.has(w.label + '|' + name)) { log(`  (sheet shows ${s.pk[0]} Pickem and ${s.sp[0]} Spread for that week)`); continue; }
       if (s.pk[0] !== m.pk || s.sp[0] !== m.sp) { bad++; log(`MISMATCH ${w.label} ${name}: sheet pickem ${s.pk[0]}/${s.pk[1]} spread ${s.sp[0]}/${s.sp[1]}, imported pickem ${m.pk}/${m.pkn} spread ${m.sp}/${m.spn}`); }
     }
   }

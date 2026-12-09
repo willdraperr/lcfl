@@ -246,7 +246,9 @@ ok('its picks are gone',(await q('select 1 from public.picks where game_id=$1',[
 ok('its game is back in the feed',(await q('select week_id from public.games where id=$1',[pg1]))[0].week_id===null);
 ok('other live week untouched',(await rpc('live_weeks',zt.token)).some(x=>x.label==='Playoffs'));
 await q("update public.games set status='final' where id=$1",[pg2]);
-ok('a week with every game final is no longer live',!(await rpc('live_weeks',zt.token)).some(x=>x.label==='Playoffs'));
+ok('a finished week stays until its archive time',(await rpc('live_weeks',zt.token)).some(x=>x.label==='Playoffs'));
+await q("update public.games set kickoff=now()-interval '10 days' where week_id=(select id from public.weeks where label='Playoffs')");
+ok('a finished week is no longer live after its archive time',!(await rpc('live_weeks',zt.token)).some(x=>x.label==='Playoffs'));
 await q("insert into public.rankings(team,rank,poll) values ('Ohio State',1,'cfp'),('Navy',22,'ap')");
 const rk=await rpc('get_rankings',zt.token);
 ok('rankings returned by team',rk['Ohio State'].rank===1&&rk['Ohio State'].poll==='cfp'&&rk['Navy'].poll==='ap');
@@ -262,6 +264,29 @@ ok('get_week reports when scores are placeholders',(await rpc('get_week',zt.toke
 ok('finished weeks stay out of the host list',!(await rpc('host_feed',host.token)).some(g=>g.id===og));
 const farAway=(await q("insert into public.games(external_id,away,home,kickoff,fav_side,line) values ('far1','Far A','Far B',now()+interval '100 days','home',3.5) returning id"))[0].id;
 ok('host list reaches games 100 days out',(await rpc('host_feed',host.token)).some(g=>g.id===farAway));
+
+// weeks leave the Picks tab on Wednesday at noon Eastern after their last game
+{
+  const mk=async(label,sort,ko,status='final')=>{
+    const w=(await q("insert into public.weeks(season,label,sort,published) values (2028,$1,$2,true) returning id",[label,sort]))[0].id;
+    await q("insert into public.games(week_id,away,home,kickoff,fav_side,line,status,away_score,home_score) values ($1,'A','B',$2::timestamptz,'home',3.5,$3,10,20)",[w,ko,status]);
+    return w;
+  };
+  const at=async w=>new Date((await q('select public.week_archive_at($1) as t',[w]))[0].t).toISOString();
+  ok('Saturday game archives the next Wednesday noon',await at(await mk('Sat winter',1,'2026-12-06T00:00:00Z'))==='2026-12-09T17:00:00.000Z');   // Sat 7pm EST
+  ok('Wednesday morning game archives that day at noon',await at(await mk('Wed am',2,'2026-12-09T14:00:00Z'))==='2026-12-09T17:00:00.000Z');  // Wed 9am EST
+  ok('Wednesday evening game archives the next week',await at(await mk('Wed pm',3,'2026-12-10T01:00:00Z'))==='2026-12-16T17:00:00.000Z');    // Wed 8pm EST
+  ok('summer time is handled',await at(await mk('Sat summer',4,'2026-09-05T23:00:00Z'))==='2026-09-09T16:00:00.000Z');                      // Sat 7pm EDT
+  const recent=await mk('Recent final',5,new Date(Date.now()-60e3).toISOString());
+  const old=await mk('Old final',6,new Date(Date.now()-10*864e5).toISOString());
+  const pending=await mk('Not final',7,new Date(Date.now()-10*864e5).toISOString(),'live');
+  const lw=await rpc('live_weeks',host.token);const ids=new Set(lw.map(x=>x.id));
+  const archiveLater=(await q('select public.week_archive_at($1) > now() as f',[recent]))[0].f;
+  ok('a finished week stays until its archive time',ids.has(recent)===archiveLater);
+  ok('a finished week drops off after its archive time',!ids.has(old));
+  ok('a week with an unfinished game always stays',ids.has(pending));
+  ok('live_weeks reports open games',lw.find(x=>x.id===pending).open===1&&lw.find(x=>x.id===old)===undefined);
+}
 
 // brute force limit
 for(let i=0;i<31;i++)await rpc('login','AAA-BBBBBB');
