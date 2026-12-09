@@ -242,12 +242,11 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);justify-self:center;margin-top:-4px;transition:transform .15s}
 .rowbtn[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-top:4px}
 .more{border-top:1.5px dotted var(--ui3);padding:10px 0 18px}
-.mr{display:grid;grid-template-columns:40px minmax(0,1fr) 116px 116px 22px;gap:10px;align-items:baseline;padding:5px 8px}
-.mr .ml{grid-column:2;color:var(--muted);font-size:15px}
-.mr .ml[title]{cursor:help}
-.mv{font-variant-numeric:tabular-nums lining-nums}
-.mv b{font:900 15px var(--serif)}
-.mv small{font:600 12px var(--sans);color:var(--muted);margin-left:6px}
+.lr{display:grid;grid-template-columns:40px minmax(0,1fr) 116px 116px 22px;gap:10px;align-items:baseline;padding:5px 8px}
+.lr .ll{grid-column:2;color:var(--muted);font-size:15px}
+.lv{font-variant-numeric:tabular-nums lining-nums}
+.lv b{font:900 15px var(--serif)}
+.lv small{font:600 12px var(--sans);color:var(--muted);margin-left:6px}
 
 /* host */
 .panel{margin-bottom:40px}
@@ -326,8 +325,8 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .sys .sr{grid-template-columns:minmax(0,1fr) auto}.sys .sd{grid-column:1/-1}
   h1{font-size:32px}
   .teams{grid-template-columns:1fr}
-  .mr{grid-template-columns:30px minmax(0,1fr) 92px 92px 14px;gap:6px;padding-inline:4px}
-  .mv small{display:block;margin-left:0}
+  .lr{grid-template-columns:30px minmax(0,1fr) 92px 92px 14px;gap:6px;padding-inline:4px}
+  .lv small{display:block;margin-left:0}
   .bh,.rowbtn{grid-template-columns:30px minmax(0,1fr) 92px 92px 14px;gap:6px;padding-inline:4px}
   .board{background:linear-gradient(90deg,transparent 36px,color-mix(in srgb,var(--red) 45%,transparent) 36px 38px,transparent 38px)}
   .pn{font-size:19px}
@@ -652,7 +651,7 @@ const rec=s=>`${s.c}–${s.n-s.c}`;
 function detail(p){
   const a=p.pickem,b=p.spread;
   const best=s=>s.n?`<b>${s.best.c}\u2013${s.best.n-s.best.c}</b><small>${esc(s.labels[s.best.wk-1])}</small>`:'<b>\u2014</b>';
-  const row=(label,x,y)=>`<div class="mr"><span class="ml">${label}</span><span class="mv">${x}</span><span class="mv">${y}</span></div>`;
+  const row=(label,x,y)=>`<div class="lr"><span class="ll">${label}</span><span class="lv">${x}</span><span class="lv">${y}</span></div>`;
   return `<div class="more">
     ${row('Average correct per week',`<b>${a.avg.toFixed(1)}</b>`,`<b>${b.avg.toFixed(1)}</b>`)}
     ${row('Best week',best(a),best(b))}
