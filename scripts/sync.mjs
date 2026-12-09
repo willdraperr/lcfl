@@ -4,8 +4,14 @@
 import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate } from './lib.mjs';
 
 const mode = process.argv[2], dry = process.argv.includes('--dry');
-const { SUPABASE_URL, SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_KEY must be set');
+const { SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
+if (!process.env.SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_KEY must be set');
+// Accept the project URL, or the dashboard link by mistake, and keep only https://<ref>.supabase.co
+const SUPABASE_URL = (() => {
+  const u = new URL(process.env.SUPABASE_URL.trim());
+  const ref = /\/project\/([a-z0-9]+)/.exec(u.pathname);
+  return u.hostname.endsWith('supabase.com') && ref ? `https://${ref[1]}.supabase.co` : u.origin;
+})();
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football';
 
 async function sb(method, path, body) {
@@ -14,8 +20,10 @@ async function sb(method, path, body) {
     headers: { apikey: SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`${method} ${path} ${r.status} ${await r.text()}`);
-  return method === 'GET' ? r.json() : null;
+  if (!r.ok) throw new Error(`${method} ${path} ${r.status} ${(await r.text()).slice(0, 300)}`);
+  if (method !== 'GET') return null;
+  const text = await r.text();
+  try { return JSON.parse(text); } catch { throw new Error(`Supabase did not return JSON from ${SUPABASE_URL}. Check the SUPABASE_URL secret.`); }
 }
 async function getJson(url) {
   const r = await fetch(url);
