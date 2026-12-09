@@ -248,11 +248,6 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .mv{font-variant-numeric:tabular-nums lining-nums}
 .mv b{font:900 15px var(--serif)}
 .mv small{font:600 12px var(--sans);color:var(--muted);margin-left:6px}
-.wkhead{margin-top:8px;padding-top:12px;border-top:1.5px dotted var(--ui3)}
-.wkhead .ml{font:600 13px var(--sans);color:var(--faint)}
-.wkrow .ml,.wkrow .mv{font-size:14px}
-.wkrow .mv{font:600 14px var(--sans)}
-.wkrow .mv.best{color:var(--accent);font-weight:800}
 
 /* host */
 .panel{margin-bottom:40px}
@@ -654,21 +649,13 @@ function trophy(name){
 }
 const gbTxt=x=>x===0?'0':MINUS+x;
 const rec=s=>`${s.c}–${s.n-s.c}`;
-const streakTxt=s=>s.n?`${s.cur} ${s.curW?'correct':'missed'}`:'\u2014';
 function detail(p){
   const a=p.pickem,b=p.spread;
   const best=s=>s.n?`<b>${s.best.c}\u2013${s.best.n-s.best.c}</b><small>${esc(s.labels[s.best.wk-1])}</small>`:'<b>\u2014</b>';
-  const row=(label,x,y,tip)=>`<div class="mr"><span class="ml"${tip?` title="${esc(tip)}"`:''}>${label}</span><span class="mv">${x}</span><span class="mv">${y}</span></div>`;
-  const labels=[...new Set([...a.labels,...b.labels])];
-  const wk=(s,l)=>{const i=s.labels.indexOf(l);return i<0?'\u2014':`${s.weeks[i][0]}\u2013${s.weeks[i][1]-s.weeks[i][0]}`};
-  const bestOf=(s,l)=>s.n&&s.labels[s.best.wk-1]===l;
+  const row=(label,x,y)=>`<div class="mr"><span class="ml">${label}</span><span class="mv">${x}</span><span class="mv">${y}</span></div>`;
   return `<div class="more">
     ${row('Average correct per week',`<b>${a.avg.toFixed(1)}</b>`,`<b>${b.avg.toFixed(1)}</b>`)}
     ${row('Best week',best(a),best(b))}
-    ${row('Longest streak',`<b>${a.long}</b><small>correct</small>`,`<b>${b.long}</b><small>correct</small>`,'The most picks in a row you got right, counting games in the order they were played. A push does not break a streak.')}
-    ${row('Current streak',`<b>${a.n?a.cur:'\u2014'}</b><small>${a.n?(a.curW?'correct':'missed'):''}</small>`,`<b>${b.n?b.cur:'\u2014'}</b><small>${b.n?(b.curW?'correct':'missed'):''}</small>`,'The run you are on right now: picks in a row, up to the latest finished game, that were all correct or all missed.')}
-    <div class="mr wkhead"><span class="ml">Week by week</span><span class="mv"></span><span class="mv"></span></div>
-    ${labels.map(l=>`<div class="mr wkrow"><span class="ml">${esc(l)}</span><span class="mv${bestOf(a,l)?' best':''}">${wk(a,l)}</span><span class="mv${bestOf(b,l)?' best':''}">${wk(b,l)}</span></div>`).join('')}
   </div>`;
 }
 function boardView(){
@@ -858,7 +845,8 @@ function hostView(){
   const scope=`<div class="seg" role="group" aria-label="Games shown"><button type="button" data-a="hmode" data-m="reg" aria-pressed="${h.mode==='reg'}">Regular season</button><button type="button" data-a="hmode" data-m="post" aria-pressed="${h.mode==='post'}">Postseason</button></div>`;
   const step=h.mode==='reg'?`<div class="wkstep"><button class="ghost" type="button" data-a="hwin" data-d="-1" aria-label="Previous week">\u2190</button><span class="num" id="winLabel">${winLabel(h.wk)}</span><button class="ghost" type="button" data-a="hwin" data-d="1" aria-label="Next week">\u2192</button></div>`:'';
   const modes=`<div class="seg" role="group" aria-label="Lines lock"><button type="button" data-a="hlock" data-m="noon" aria-pressed="${h.lock==='noon'}">Friday noon</button><button type="button" data-a="hlock" data-m="kickoff" aria-pressed="${h.lock==='kickoff'}">Kickoff</button></div>`;
-  const rows=feed.map(g=>{
+  const upcoming=g=>new Date(g.ko).getTime()>Date.now();
+  const rows=feed.filter(g=>upcoming(g)||(target&&g.week_id===target)).map(g=>{
     const on=h.sel.has(g.id),taken=g.week_id&&g.week_id!==target,open=status(g)==='open';
     const dis=(!on&&n>=LIMIT)||taken;
     return `<label class="fr"><input type="checkbox" data-a="feed" data-g="${g.id}" ${on?'checked':''} ${dis?'aria-disabled="true"':''}>

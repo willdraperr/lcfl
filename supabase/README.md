@@ -79,3 +79,16 @@ Picks no matter what. The Picks tab opens on the week that still has open games.
 If a player's picks are missing from the sheet for a week, `node scripts/import-sheet.mjs sheet.csv --fill "V. Kaushik|Week 2|8|4"`
 adds made-up picks for that player and week with that many Pickem and Spread wins (here 8 and 4). The picks are chosen by a
 seeded shuffle, so the same command always gives the same picks.
+
+## Only live weeks can be changed (migration 009)
+
+Run `009_live_weeks_only.sql` once, after 008. The Host game list now offers only upcoming games, plus the games of weeks
+that are still live. Only a live week can be edited, published, unpublished or deleted; an archived week is permanent and
+the database refuses changes to it. A week is live while it has an unfinished game (a game that never finished stops
+counting after 7 days), until Wednesday noon ET after its last game, or while it has no games yet. A game that has already
+started can't be added to a week.
+
+## Adding filler picks to weeks that are already imported
+
+`node scripts/import-sheet.mjs sheet.csv --fill "V. Kaushik|Week 2|8|4" --patch > filler.sql` writes SQL that adds only
+those picks to the existing Week 2. It refuses to run if the player already has picks that week.

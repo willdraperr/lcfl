@@ -44,7 +44,9 @@ const gOpen2=await mkg(2,50,'away',3.5);
 const gLive=await mkg(3,-1,'home',3.5);
 const gFinal=await mkg(4,-30,'home',7.0,",'final',17,24");   // home wins by 7 = push on 7.0
 const gFinal2=await mkg(5,-30,'away',6.5,",'final',31,20");  // away favored, wins by 11 covers
-await rpc('host_set_week_games',host.token,wk.id,[gOpen,gOpen2,gLive,gFinal,gFinal2]);
+await rpc('host_set_week_games',host.token,wk.id,[gOpen,gOpen2]);
+// these three had already started or finished, which the host can no longer add, so they are placed by hand
+await q('update public.games set week_id=$1 where id in ($2,$3,$4)',[wk.id,gLive,gFinal,gFinal2]);
 ok('unpublished week not visible',(await rpc('get_week',sri.token)).week===null);
 await rpc('host_publish_week',host.token,wk.id,true);
 let w=await rpc('get_week',sri.token);ok('published week visible with 5 games',w.week.label==='Bowls · Week 1'&&w.games.length===5);
@@ -259,7 +261,7 @@ ok('anon cannot read the rankings table',/permission denied/.test(dn||''));await
 // ---- imported past games and the Host game list
 const wold=await rpc('host_create_week',host.token,2026,'Old week');
 const og=(await q("insert into public.games(away,home,kickoff,fav_side,line,status,away_score,home_score,scores_known,week_id) values ('Old A','Old B',now()-interval '60 days','home',3.5,'final',7,10,false,$1) returning id",[wold.id]))[0].id;
-await rpc('host_publish_week',host.token,wold.id,true);
+await q('update public.weeks set published=true where id=$1',[wold.id]);   // already archived, so the host cannot publish it
 ok('get_week reports when scores are placeholders',(await rpc('get_week',zt.token,wold.id)).games[0].scores_known===false);
 ok('finished weeks stay out of the host list',!(await rpc('host_feed',host.token)).some(g=>g.id===og));
 const farAway=(await q("insert into public.games(external_id,away,home,kickoff,fav_side,line) values ('far1','Far A','Far B',now()+interval '100 days','home',3.5) returning id"))[0].id;
@@ -279,13 +281,40 @@ ok('host list reaches games 100 days out',(await rpc('host_feed',host.token)).so
   ok('summer time is handled',await at(await mk('Sat summer',4,'2026-09-05T23:00:00Z'))==='2026-09-09T16:00:00.000Z');                      // Sat 7pm EDT
   const recent=await mk('Recent final',5,new Date(Date.now()-60e3).toISOString());
   const old=await mk('Old final',6,new Date(Date.now()-10*864e5).toISOString());
-  const pending=await mk('Not final',7,new Date(Date.now()-10*864e5).toISOString(),'live');
+  const pending=await mk('Not final',7,new Date(Date.now()-3*864e5).toISOString(),'live');
+  const stuck=await mk('Stuck game',8,new Date(Date.now()-10*864e5).toISOString(),'live');
   const lw=await rpc('live_weeks',host.token);const ids=new Set(lw.map(x=>x.id));
   const archiveLater=(await q('select public.week_archive_at($1) > now() as f',[recent]))[0].f;
   ok('a finished week stays until its archive time',ids.has(recent)===archiveLater);
   ok('a finished week drops off after its archive time',!ids.has(old));
-  ok('a week with an unfinished game always stays',ids.has(pending));
+  ok('a week with a recent unfinished game stays',ids.has(pending));
+  ok('a game that never finished does not keep a week forever',!ids.has(stuck));
   ok('live_weeks reports open games',lw.find(x=>x.id===pending).open===1&&lw.find(x=>x.id===old)===undefined);
+}
+
+// only live weeks can be changed, and the Host list offers upcoming games only
+{
+  const mk=async(label,sort,ko,status,published=true)=>{
+    const w=(await q("insert into public.weeks(season,label,sort,published) values (2029,$1,$2,$3) returning id",[label,sort,published]))[0].id;
+    const g=(await q("insert into public.games(week_id,away,home,kickoff,fav_side,line,status,away_score,home_score) values ($1,$2,'Home',$3::timestamptz,'home',3.5,$4,10,20) returning id",[w,label+' away',ko,status]))[0].id;
+    return {w,g};
+  };
+  const old=await mk('Archived week',1,new Date(Date.now()-10*864e5).toISOString(),'final');
+  const live=await mk('Live week',2,new Date(Date.now()+2*864e5).toISOString(),'scheduled');
+  const pastFree=(await q("insert into public.games(away,home,kickoff,fav_side,line) values ('Past free','Home',now()-interval '3 hours','home',3.5) returning id"))[0].id;
+  const nextFree=(await q("insert into public.games(away,home,kickoff,fav_side,line) values ('Next free','Home',now()+interval '3 days','home',3.5) returning id"))[0].id;
+  const feed=await rpc('host_feed',host.token);const fid=new Set(feed.map(g=>g.id));
+  ok('feed leaves out the games of an archived week',!fid.has(old.g));
+  ok('feed leaves out a game that already started and is in no week',!fid.has(pastFree));
+  ok('feed offers an upcoming game that is in no week',fid.has(nextFree));
+  ok('feed keeps the games of a live week',fid.has(live.g));
+  ok('archived week cannot be deleted',/archived/.test(await fails('host_delete_week',host.token,old.w)||'')&&(await q('select 1 from public.weeks where id=$1',[old.w])).length===1);
+  ok('archived week cannot be edited',/archived/.test(await fails('host_set_week_games',host.token,old.w,[old.g],'x')||''));
+  ok('archived week cannot be unpublished',/archived/.test(await fails('host_publish_week',host.token,old.w,false)||'')&&(await q('select published from public.weeks where id=$1',[old.w]))[0].published===true);
+  ok('archived week cannot change its lock rule',/archived/.test(await fails('host_set_week_options',host.token,old.w,'kickoff')||''));
+  ok('a game that already started cannot be added to a week',/Only upcoming/.test(await fails('host_set_week_games',host.token,live.w,[live.g,pastFree])||''));
+  ok('an upcoming game can be added to a live week',(await rpc('host_set_week_games',host.token,live.w,[live.g,nextFree])).games===2);
+  ok('a live week can be deleted',(await rpc('host_delete_week',host.token,live.w)).ok===true);
 }
 
 // brute force limit
