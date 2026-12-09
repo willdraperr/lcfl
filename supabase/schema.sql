@@ -64,6 +64,7 @@ create table public.games (
   possession text check (possession in ('home','away')),
   down_distance text,             -- '2nd & 6'
   field_spot text,                -- 'ALA 41'
+  scores_known boolean not null default true,  -- false for imported past games that only have a winner and a cover
   updated_at timestamptz not null default now()
 );
 create index games_week on public.games (week_id);
@@ -273,7 +274,7 @@ begin
         'status', case when g.status = 'final' then 'final' when now() >= g.kickoff then 'live' else 'open' end,
         'away_score', g.away_score, 'home_score', g.home_score,
         'period', g.period, 'possession', g.possession,
-        'down_distance', g.down_distance, 'field_spot', g.field_spot,
+        'down_distance', g.down_distance, 'field_spot', g.field_spot, 'scores_known', g.scores_known,
         'mine', (select jsonb_build_object('winner', k.winner, 'spread', k.spread, 'line_seen', k.line_seen,
                                            'fav_seen', k.fav_seen, 'cleared', k.spread_cleared)
                  from public.picks k where k.game_id = g.id and k.player_id = me.id),
@@ -425,7 +426,8 @@ begin
       'id', g.id, 'name', g.name, 'away', g.away, 'home', g.home, 'kickoff', g.kickoff,
       'fav_side', g.fav_side, 'line', g.line, 'line_locks_at', g.line_locks_at, 'week_id', g.week_id) order by g.kickoff, g.id)
     from public.games g
-    where g.week_id is not null or g.kickoff between now() - interval '1 day' and now() + interval '120 days'
+    where g.kickoff between now() - interval '1 day' and now() + interval '120 days'
+       or (g.week_id is not null and exists (select 1 from public.games o where o.week_id = g.week_id and o.status <> 'final'))
   ), '[]'::jsonb);
 end $$;
 

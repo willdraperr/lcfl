@@ -43,3 +43,12 @@ install gets all of this from `schema.sql`.
 
 The rankings job (`node scripts/sync.mjs rankings`, workflow "Update rankings") runs every 6 hours. It stores the
 College Football Playoff ranking when ESPN has one and the AP poll until then.
+
+## Game list window and imported results (migrations 004 and 005)
+
+Run `004_feed_window.sql` and then `005_imported_results.sql` once each. 004 lets the Host game list reach 120 days
+ahead. 005 adds a flag for imported past games and keeps finished weeks out of the Host game list.
+
+To bring past weeks in from the spreadsheet, download the season tab as CSV and run
+`node scripts/import-sheet.mjs sheet.csv > import_past_weeks.sql`. The script prints any week where its
+totals differ from the sheet. Then run the SQL file once in the SQL editor.

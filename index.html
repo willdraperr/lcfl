@@ -382,7 +382,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['\u2019&.]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 /* Names the odds and score feeds use that differ from the helmet file names. */
-const HELMET_ALIAS={'usc':'southern-california','smu':'southern-methodist','lsu':'louisiana-state','miami':'miami-fl','miami-ohio':'miami-oh','miami-oh':'miami-oh','uconn':'connecticut','umass':'massachusetts','ul-monroe':'louisiana-monroe','louisiana-lafayette':'louisiana','ul-lafayette':'louisiana','nc-state':'north-carolina-state','fiu':'florida-international','florida-intl':'florida-international','usf':'south-florida','app-state':'appalachian-state','southern-miss':'southern-mississippi','sam-houston':'sam-houston-state','middle-tennessee-state':'middle-tennessee','wku':'western-kentucky','pitt':'pittsburgh','cal':'california','sjsu':'san-jose-state','san-jose-state':'san-jose-state','boston-college':'boston-college','texas-a-m':'texas-am','umass-minutemen':'massachusetts','ole-miss':'ole-miss','mississippi':'ole-miss','hawaii':'hawaii','hawai-i':'hawaii','unlv':'unlv','utsa':'utsa','ucf':'ucf'};
+const HELMET_ALIAS={'ndsu':'north-dakota','north-dakota-state':'north-dakota','usc':'southern-california','smu':'southern-methodist','lsu':'louisiana-state','miami':'miami-fl','miami-ohio':'miami-oh','miami-oh':'miami-oh','uconn':'connecticut','umass':'massachusetts','ul-monroe':'louisiana-monroe','louisiana-lafayette':'louisiana','ul-lafayette':'louisiana','nc-state':'north-carolina-state','fiu':'florida-international','florida-intl':'florida-international','usf':'south-florida','app-state':'appalachian-state','southern-miss':'southern-mississippi','sam-houston':'sam-houston-state','middle-tennessee-state':'middle-tennessee','wku':'western-kentucky','pitt':'pittsburgh','cal':'california','sjsu':'san-jose-state','san-jose-state':'san-jose-state','boston-college':'boston-college','texas-a-m':'texas-am','umass-minutemen':'massachusetts','ole-miss':'ole-miss','mississippi':'ole-miss','hawaii':'hawaii','hawai-i':'hawaii','unlv':'unlv','utsa':'utsa','ucf':'ucf'};
 const helmetFile=t=>{const k=slug(t);return HELMET_ALIAS[k]||k};
 const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -429,7 +429,7 @@ function adaptGame(x){
   const noline=x.fav_side==null||x.line==null;
   const score=x.away_score!=null&&x.home_score!=null?[x.away_score,x.home_score]:null;
   return {id:x.id,name:x.name,bowl:x.name,a:x.away,b:x.home,home:'b',fav:noline?'b':SIDE[x.fav_side],line:noline?0:+x.line,noline,ko:x.kickoff,lockAt:x.line_lock||x.line_locks_at||null,db:x.status,
-    picked:+x.picked||0,week_id:x.week_id,score,
+    picked:+x.picked||0,week_id:x.week_id,score,noscore:x.scores_known===false,
     live:{score,q:x.period,poss:x.possession?SIDE[x.possession]:null,dd:x.down_distance,spot:x.field_spot},
     mine:adaptPick(x.mine),
     others:x.picks?Object.fromEntries(x.picks.map(k=>[k.player,adaptPick(k)||{w:null,s:null}])):null};
@@ -544,7 +544,7 @@ function gridCard(g){
   const f=g.fav;
   const rows=['a','b'].map(s=>{
     const i=s==='a'?0:1,mine=score?score[i]:null,opp=score?score[1-i]:null;
-    return `<div class="tmr${score&&mine<opp?' lose':''}">${helmet(g[s],true)}<span class="n">${esc(g[s])}${rk(g[s])}</span>${lv&&lv.poss===s?BALL:''}<span class="sc">${score?score[i]:''}</span></div>`;
+    return `<div class="tmr${score&&mine<opp?' lose':''}">${helmet(g[s],true)}<span class="n">${esc(g[s])}${rk(g[s])}</span>${lv&&lv.poss===s?BALL:''}<span class="sc">${score&&!g.noscore?score[i]:''}</span></div>`;
   }).join('');
   const heads=FRIENDS.map(n=>`<div class="h${n===state.user.name?' me':''}" title="${esc(n)}">${esc(lastName(n))}</div>`).join('');
   const cells=FRIENDS.map(n=>{const me=n===state.user.name;const pk=(g.others&&g.others[n])||(me?state.picks[g.id]:null);return pickCell(g,pk,score,fin,me)}).join('');
@@ -689,7 +689,7 @@ function weeksView(){
       cp+=`<td class="${g1}${r?(r.pk==='w'?'ok':'no'):''}">${pk&&pk.w?esc(abbr(g[pk.w])):'\u2014'}</td>`;
       cs+=`<td class="${g1}${r?(r.sp==='w'?'ok':r.sp==='p'?'pu':'no'):''}">${pk&&pk.s?esc(spreadShort(g,pk)):'\u2014'}</td>`;
     });
-    const fm=fin?(g.score[0]>g.score[1]?`${esc(abbr(g.a))} ${g.score[0]}\u2013${g.score[1]}`:`${esc(abbr(g.b))} ${g.score[1]}\u2013${g.score[0]}`):'\u2014';
+    const fm=fin?(g.noscore?esc(abbr(g.score[0]>g.score[1]?g.a:g.b)):g.score[0]>g.score[1]?`${esc(abbr(g.a))} ${g.score[0]}\u2013${g.score[1]}`:`${esc(abbr(g.b))} ${g.score[1]}\u2013${g.score[0]}`):'\u2014';
     return `<tr><td>${esc(abbr(g.a))} at ${esc(abbr(g.b))}</td><td>${g.noline?'\u2014':`${esc(abbr(g[g.fav]))} ${MINUS}${g.line.toFixed(1)}`}</td><td>${fm}</td>${cp}${cs}</tr>`;
   }).join('');
   const fp=FRIENDS.map((n,i)=>`<td class="${i===0?'g1':''}">${tp[i]}\u2013${gs.length-tp[i]}</td>`).join('');
@@ -747,7 +747,7 @@ function resetSel(){
 }
 const lockText=m=>m==='kickoff'?'Lines lock at kickoff':'Lines lock Friday noon';
 function weeksPanel(){
-  const h=state.host,list=[...state.weekList].sort((a,b)=>b.season-a.season||b.sort-a.sort);
+  const h=state.host,list=[...state.weekList].filter(w=>h.feed.some(g=>g.week_id===w.id)).sort((a,b)=>b.season-a.season||b.sort-a.sort);
   if(!list.length)return '';
   const rows=list.map(w=>{
     const gs=h.feed.filter(g=>g.week_id===w.id),done=gs.length&&gs.every(g=>status(g)==='final');

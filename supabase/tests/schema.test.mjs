@@ -212,6 +212,16 @@ ok('rankings returned by team',rk['Ohio State'].rank===1&&rk['Ohio State'].poll=
 await db.exec('set role anon');let dn=null;try{await q('select * from public.rankings')}catch(e){dn=e.message}
 ok('anon cannot read the rankings table',/permission denied/.test(dn||''));await db.exec('reset role');
 
+
+// ---- imported past games and the Host game list
+const wold=await rpc('host_create_week',host.token,2026,'Old week');
+const og=(await q("insert into public.games(away,home,kickoff,fav_side,line,status,away_score,home_score,scores_known,week_id) values ('Old A','Old B',now()-interval '60 days','home',3.5,'final',7,10,false,$1) returning id",[wold.id]))[0].id;
+await rpc('host_publish_week',host.token,wold.id,true);
+ok('get_week reports when scores are placeholders',(await rpc('get_week',zt.token,wold.id)).games[0].scores_known===false);
+ok('finished weeks stay out of the host list',!(await rpc('host_feed',host.token)).some(g=>g.id===og));
+const farAway=(await q("insert into public.games(external_id,away,home,kickoff,fav_side,line) values ('far1','Far A','Far B',now()+interval '100 days','home',3.5) returning id"))[0].id;
+ok('host list reaches games 100 days out',(await rpc('host_feed',host.token)).some(g=>g.id===farAway));
+
 // brute force limit
 for(let i=0;i<31;i++)await rpc('login','AAA-BBBBBB');
 ok('rate limit after repeated failures',/Too many/.test((await rpc('login',codes['W. Draper'])).error||''));
