@@ -86,6 +86,40 @@ ok('ml on favorite winner loses the spread',row(gFinal2,'S. Srivastava').pick===
 ok('no pick is null',row(gFinal,'R. Gavenda').pick===null&&row(gFinal,'R. Gavenda').spread===null);
 ok('final games only',res.every(r=>[gFinal,gFinal2].includes(r.game_id)));
 
+// spread grading, the way the spreadsheet scores it
+{
+  const wkG=(await q("insert into public.weeks(season,label,sort,published) values (2026,'Grading',9,true) returning id"))[0].id;
+  const gk=async(i,fav,line,as,hs)=>{
+    const id=(await q("insert into public.games(external_id,away,home,kickoff,fav_side,line,status,away_score,home_score,week_id) values ($1,$2,$3,now()-interval '30 hours',$4,$5,'final',$6,$7,$8) returning id",['g'+i,'GA'+i,'GH'+i,fav,line,as,hs,wkG]))[0].id;
+    return id;
+  };
+  const put=(g,who,w,sp)=>q("insert into public.picks(player_id,game_id,winner,spread) select id,$1,$2,$3 from public.players where name=$4",[g,w,sp,who]);
+  const gDogOut=await gk(1,'home',3.5,24,21);   // away underdog wins outright by 3 (not the line)
+  const gDogPush=await gk(2,'home',3,24,21);    // underdog wins by exactly the line: push for everyone
+  const gFavPush=await gk(3,'home',3,17,20);    // favorite wins by exactly the line: push
+  const gClose=await gk(4,'home',6.5,20,24);    // favorite wins by 4, underdog covers and loses
+  await put(gDogOut,'S. Srivastava','away','ml');
+  await put(gDogOut,'W. Draper','home','dog');
+  await put(gDogOut,'V. Kaushik','home','fav');
+  await put(gDogPush,'S. Srivastava','away','ml');
+  await put(gDogPush,'W. Draper','away','ml');
+  await put(gFavPush,'S. Srivastava','home','fav');
+  await put(gClose,'S. Srivastava','home','dog');
+  await put(gClose,'W. Draper','home','fav');
+  const r2=await rpc('season_results',sri.token,2026);
+  const rw=(g,p)=>r2.find(r=>r.game_id===g&&r.player===p);
+  ok('underdog wins outright: ML wins the spread',rw(gDogOut,'S. Srivastava').spread==='w');
+  ok('underdog wins outright: +x pick loses',rw(gDogOut,'W. Draper').spread==='l'&&rw(gDogOut,'W. Draper').pick==='l');
+  ok('underdog wins outright: favorite pick loses',rw(gDogOut,'V. Kaushik').spread==='l');
+  ok('underdog wins by the line: push, ML included',rw(gDogPush,'S. Srivastava').spread==='p'&&rw(gDogPush,'W. Draper').spread==='p');
+  ok('underdog win by the line still counts for pickem',rw(gDogPush,'S. Srivastava').pick==='w');
+  ok('favorite wins by the line: push',rw(gFavPush,'S. Srivastava').spread==='p');
+  ok('underdog covers and loses: +x wins',rw(gClose,'S. Srivastava').spread==='w'&&rw(gClose,'W. Draper').spread==='l');
+  await q("delete from public.picks where game_id in ($1,$2,$3,$4)",[gDogOut,gDogPush,gFavPush,gClose]);
+  await q("delete from public.games where week_id=$1",[wkG]);
+  await q("delete from public.weeks where id=$1",[wkG]);
+}
+
 // 12 game cap and line freeze
 const extra=[];for(let i=0;i<8;i++)extra.push(await mkg(100+i,100+i,'home',3.5));
 const err13=await fails('host_set_week_games',host.token,wk.id,[gOpen,gOpen2,gLive,gFinal,gFinal2,...extra,await mkg(200,300,'home',2.5)]);

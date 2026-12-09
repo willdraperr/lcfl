@@ -8,7 +8,9 @@ import fs from 'fs';
 const SEASON = 2026;
 const FIRST_SATURDAY = '2026-09-05';           // Week 1; later weeks follow a week apart
 const PLAYERS = [['S. Srivastava', 13], ['W. Draper', 16], ['V. Kaushik', 19], ['R. Gavenda', 22]];   // [name, team column]
-const ALIAS = { 'UMASS': 'Massachusetts', 'NDSU': 'North Dakota State', 'Cal': 'California', 'Pitt': 'Pittsburgh', 'Miami (Ohio)': 'Miami (OH)', 'Hawaii': "Hawai'i" };
+const ALIAS = { 'UMASS': 'Massachusetts', 'NDSU': 'North Dakota State', 'Cal': 'California', 'Pitt': 'Pittsburgh', 'Miami (Ohio)': 'Miami (OH)', 'Hawaii': "Hawai'i",
+  'Cincinnatti': 'Cincinnati', 'Flordia': 'Florida', 'Appalacian State': 'Appalachian State' };
+const ALIAS_LC = Object.fromEntries(Object.entries(ALIAS).map(([k, v]) => [k.toLowerCase(), v]));
 
 export function parseCsv(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -25,16 +27,18 @@ export function parseCsv(text) {
 }
 
 const clean = s => String(s ?? '').trim();
-const team = s => { const t = clean(s); return ALIAS[t] || t; };
+const team = s => { const t = clean(s); return ALIAS_LC[t.toLowerCase()] || t; };
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const num = s => { const n = parseFloat(clean(s)); return Number.isFinite(n) ? n : null; };
 const sq = s => "'" + String(s).replace(/'/g, "''") + "'";
 
 // Placeholder margin that produces the recorded winner and cover for a line of `line` points.
 export function placeholderMargin(favWon, cover, line) {
-  if (cover === 'push') return Number.isInteger(line) ? line : null;
-  if (!favWon) return cover === 'dog' ? 3 : null;                    // an underdog win always covers
+  if (cover === 'push') return Number.isInteger(line) ? line : null;  // the winner wins by exactly the line
+  if (cover === 'ml') return favWon ? null : (line === 3 ? 4 : 3);     // underdog wins outright, not by the line
+  if (!favWon) return null;                                            // an underdog win is recorded as ML or P
   if (cover === 'fav') return Math.floor(line) + 1;
-  const m = Math.ceil(line) - 1;                                       // favorite won but did not cover
+  const m = Math.ceil(line) - 1;                                       // favorite won but only just: underdog covers
   return m >= 1 ? m : null;
 }
 
@@ -51,17 +55,18 @@ export function parseSheet(rows) {
     const aLine = clean(c[4]), hLine = clean(c[8]);
     const g = { row: r + 1, away, home, picks: {} };
     const stat = clean(c[25]);
-    if (stat) cur.stats[stat] = { pk: [num(c[26]), num(c[27])], sp: [num(c[30]), num(c[31])] };
+    if (stat && !cur.stats[stat]) cur.stats[stat] = { pk: [num(c[26]), num(c[27])], sp: [num(c[30]), num(c[31])] };
     const winner = team(c[10]), res = clean(c[11]);
     if (!winner) { warnings.push(`row ${g.row} ${away} at ${home}: no result yet, skipped`); continue; }
     if (aLine.startsWith('-')) { g.fav = 'away'; g.line = Math.abs(parseFloat(aLine)); }
     else if (hLine.startsWith('-')) { g.fav = 'home'; g.line = Math.abs(parseFloat(hLine)); }
     else { warnings.push(`row ${g.row} ${away} at ${home}: no favorite in the sheet, skipped`); continue; }
-    g.win = winner === away ? 'away' : winner === home ? 'home' : null;
+    g.win = same(winner, away) ? 'away' : same(winner, home) ? 'home' : null;
     if (!g.win) { warnings.push(`row ${g.row}: result team "${winner}" is not ${away} or ${home}, skipped`); continue; }
-    // The result cell holds the line that covered: - the favorite, + the underdog, ML when the underdog won outright.
-    g.cover = res.startsWith('-') ? 'fav' : (res.startsWith('+') || /^ml$/i.test(res)) ? 'dog' : 'push';
-    if (g.cover === 'push') warnings.push(`row ${g.row} ${away} at ${home}: result "${res}" read as a push`);
+    // The result cell holds the line that covered: - the favorite, + the underdog, ML when the underdog won outright,
+    // P for a push (the margin equals the line). The sheet names the straight-up winner next to the P.
+    g.cover = res.startsWith('-') ? 'fav' : res.startsWith('+') ? 'dog' : /^ml$/i.test(res) ? 'ml' : /^p$/i.test(res) ? 'push' : null;
+    if (!g.cover) { warnings.push(`row ${g.row} ${away} at ${home}: result "${res}" not understood, skipped`); continue; }
     const margin = placeholderMargin(g.win === g.fav, g.cover, g.line);
     if (margin == null) { warnings.push(`row ${g.row} ${away} at ${home}: winner ${winner} with result "${res}" is not possible for a ${g.line} line, skipped`); continue; }
     const loser = 10, win = loser + margin;
@@ -69,7 +74,7 @@ export function parseSheet(rows) {
     for (const [name, col] of PLAYERS) {
       const t = team(c[col]), ln = clean(c[col + 1]);
       if (!t) continue;
-      const w = t === away ? 'away' : t === home ? 'home' : null;
+      const w = same(t, away) ? 'away' : same(t, home) ? 'home' : null;
       if (!w) { warnings.push(`row ${g.row}: ${name} picked "${t}", not ${away} or ${home}`); continue; }
       const spread = /^ml$/i.test(ln) ? 'ml' : ln.startsWith('-') ? 'fav' : ln.startsWith('+') ? 'dog' : null;
       g.picks[name] = { winner: w, spread };
@@ -79,7 +84,8 @@ export function parseSheet(rows) {
   return { weeks: weeks.filter(w => w.games.length), warnings };
 }
 
-// Records the way the site counts them: no pick is a miss, pushes are left out of the spread record.
+// Records the way the site counts them, which is also the sheet's way: no pick is a miss, a push is a miss for
+// every spread pick, ML wins only when the underdog wins outright, +x wins only when the underdog covers and loses.
 export function tally(week) {
   const out = {};
   for (const [name] of PLAYERS) {
@@ -87,12 +93,8 @@ export function tally(week) {
     for (const g of week.games) {
       const p = g.picks[name];
       if (p && p.winner === g.win) pk++;
-      if (g.cover === 'push') continue;
       spn++;
-      if (p && p.spread) {
-        const hit = p.spread === 'ml' ? g.win !== g.fav : p.spread === g.cover;
-        if (hit) sp++;
-      }
+      if (p && p.spread && p.spread === (g.cover === 'ml' ? 'ml' : g.cover)) sp++;
     }
     out[name] = { pk, pkn: week.games.length, sp, spn };
   }

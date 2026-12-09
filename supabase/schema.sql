@@ -389,13 +389,15 @@ begin
       select w.sort as week_sort, w.label as week_label, g.id as game_id, g.kickoff, pl.name as player,
         case when k.winner is null then null
              when k.winner = (case when g.home_score > g.away_score then 'home' else 'away' end) then 'w' else 'l' end as pick,
+        -- Spread rules, as the spreadsheet scores them: a final margin equal to the line (either way) is a push
+        -- for every spread pick, ML included. Otherwise ML wins when the underdog wins outright, the favorite's
+        -- line wins when the favorite covers, and the underdog's +x line wins only when the underdog covers but
+        -- still loses the game.
         case when k.spread is null then null
-             when k.spread = 'ml' then
-               case when (case when g.home_score > g.away_score then 'home' else 'away' end)
-                         = (case g.fav_side when 'home' then 'away' else 'home' end) then 'w' else 'l' end
-             when m.margin = g.line then 'p'
-             when k.spread = (case when m.margin > g.line then 'fav' else 'dog' end) then 'w'
-             else 'l' end as spread
+             when abs(m.margin) = g.line then 'p'
+             when k.spread = 'ml' then (case when m.margin < 0 then 'w' else 'l' end)
+             when k.spread = 'fav' then (case when m.margin > g.line then 'w' else 'l' end)
+             else (case when m.margin > 0 and m.margin < g.line then 'w' else 'l' end) end as spread
       from public.games g
       join public.weeks w on w.id = g.week_id and w.published and w.season = p_season
       cross join public.players pl

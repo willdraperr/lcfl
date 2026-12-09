@@ -52,3 +52,9 @@ ahead. 005 adds a flag for imported past games and keeps finished weeks out of t
 To bring past weeks in from the spreadsheet, download the season tab as CSV and run
 `node scripts/import-sheet.mjs sheet.csv > import_past_weeks.sql`. The script prints any week where its
 totals differ from the sheet. Then run the SQL file once in the SQL editor.
+
+## Spread rules (migration 006)
+
+Run `006_spread_rules.sql` once. It grades spreads the way the spreadsheet does: a final margin equal to the line,
+in either direction, is a push for every spread pick (ML included), ML wins when the underdog wins outright, and an
+underdog +x pick wins only when the underdog covers but still loses the game.

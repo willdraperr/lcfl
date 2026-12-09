@@ -184,6 +184,9 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .swp[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg)}
 .crow{display:flex;flex-wrap:wrap;gap:8px}
 .panel .in>.seg{margin-bottom:18px}
+.segs{display:flex;flex-wrap:wrap;gap:12px 20px;margin-bottom:18px}
+.wkstep{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.wkstep .num{font:600 14px var(--sans);min-width:9.5em;text-align:center}
 .crow select{font:600 14px var(--sans);background:var(--bg);color:var(--fg);border:1.5px solid var(--ui3);border-radius:6px;padding:6px 8px;min-width:0}
 .reveal{display:grid;margin-top:8px}
 .rv{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;align-items:center;padding:9px 0;border-top:1.5px dotted var(--ui3)}
@@ -407,7 +410,7 @@ function headHtml(g){
 /* A helmet image at helmets/<team-slug>.png covers the badge when it exists. */
 function helmet(t,sm){
   const c=HUES[hash(t)%HUES.length];
-  return `<span class="helmet${sm?' sm':''}"><span class="badge" style="--h:var(${c})">${esc(abbr(t))}</span><img src="helmets/${helmetFile(t)}.png" alt="" loading="lazy" onload="this.previousElementSibling.remove()" onerror="this.remove()"></span>`;
+  return `<span class="helmet${sm?' sm':''}"><span class="badge" style="--h:var(${c})">${esc(abbr(t))}</span><img src="helmets/${helmetFile(t)}.png" alt="" loading="lazy" onload="this.previousElementSibling.remove()" onerror="if(this.dataset.b){this.remove()}else{this.dataset.b=1;this.src='helmets/blank.png'}"></span>`;
 }
 const BALL='<svg class="ball" viewBox="0 0 20 12" width="17" height="10" role="img" aria-label="Has the ball"><ellipse cx="10" cy="6" rx="9" ry="5" fill="var(--accent)" stroke="var(--fg)" stroke-width="1"/><path d="M6 6h8M8 4.3v3.4M10 4.3v3.4M12 4.3v3.4" stroke="var(--bg)" stroke-width=".9" fill="none"/></svg>';
 
@@ -439,7 +442,7 @@ const LIMIT=12;
 const state={
   user:null,token:null,tab:'picks',rank:'pickem',open:null,week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
   show:'all',accent:'orange',picks:{},loading:false,results:[],weekList:[],cache:{},liveWeeks:[],weekId:null,ranks:{},
-  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},champSeason:null,champPlayer:''}
+  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},champSeason:null,champPlayer:'',mode:'reg',wk:0}
 };
 const VALID={show:['all','open','live','final']};
 try{const v=JSON.parse(localStorage.getItem('lcfl-view')||'{}');Object.keys(VALID).forEach(k=>{if(VALID[k].includes(v[k]))state[k]=v[k]})}catch(e){}
@@ -484,11 +487,16 @@ function result(g,p,score){
   if(!score||!p)return null;
   const [sa,sb]=score;if(sa===sb)return null;
   const win=sa>sb?'a':'b',fm=g.fav==='a'?sa-sb:sb-sa;
-  const cover=fm>g.line?'fav':fm<g.line?'dog':'push';
   const pk=p.w?(p.w===win?'w':'l'):null;
+  /* Same rules as the sheet: a margin equal to the line, either way, is a push for every spread pick (ML too).
+     ML wins when the underdog wins outright; +x wins only when the underdog covers but still loses. */
   let sp=null;
-  if(p.s==='ml')sp=win===dogSide(g)?'w':'l';
-  else if(p.s)sp=cover==='push'?'p':(p.s===cover?'w':'l');
+  if(p.s){
+    if(Math.abs(fm)===g.line)sp='p';
+    else if(p.s==='ml')sp=fm<0?'w':'l';
+    else if(p.s==='fav')sp=fm>g.line?'w':'l';
+    else sp=fm>0&&fm<g.line?'w':'l';
+  }
   return pk||sp?{pk,sp}:null;
 }
 /* hand-drawn check and cross */
@@ -536,7 +544,7 @@ function coverTxt(g,score){
   if(!score)return '';
   const [sa,sb]=score,fm=g.fav==='a'?sa-sb:sb-sa;
   const f=g[g.fav],d=g[dogSide(g)];
-  const t=fm>g.line?`${esc(f)} ${MINUS}${g.line.toFixed(1)}`:fm<g.line?`${esc(d)} +${g.line.toFixed(1)}`:'Push';
+  const t=Math.abs(fm)===g.line?'Push':fm>g.line?`${esc(f)} ${MINUS}${g.line.toFixed(1)}`:`${esc(d)} +${g.line.toFixed(1)}`;
   return `<span>Covering <b>${t}</b></span>`;
 }
 function gridCard(g){
@@ -740,10 +748,27 @@ async function loadHost(){
   }catch(e){handleErr(e)}
   render();
 }
+/* Regular-season weeks run Tuesday to the next Tuesday, Eastern time. wk is that Tuesday as a UTC calendar date. */
+const ETF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23',weekday:'short'});
+function etp(ms){const o={};for(const p of ETF.formatToParts(new Date(ms)))o[p.type]=p.value;return{y:+o.year,m:+o.month-1,d:+o.day,h:+o.hour,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
+function etMid(y,m,d){const base=Date.UTC(y,m,d);for(const h of[4,5]){const t=base+h*36e5;if(etp(t).h===0)return t}return base+5*36e5}
+const tueOf=ms=>{const p=etp(ms);return Date.UTC(p.y,p.m,p.d-(p.wd+5)%7)};
+function winRange(wk){const a=new Date(wk),b=new Date(wk+7*864e5);return[etMid(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate()),etMid(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate())]}
+function winLabel(wk){const f=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});return `${f(wk)} \u2013 ${f(wk+6*864e5)}`}
+function initWin(){
+  const h=state.host,w=h.editId?state.weekList.find(x=>x.id===h.editId):null;
+  const mine=w?h.feed.filter(g=>g.week_id===w.id).map(ko).sort((a,b)=>a-b):[];
+  if(mine.length){h.wk=tueOf(mine[0]);h.mode=mine[mine.length-1]-mine[0]>6*864e5?'post':'reg';return}
+  const n=etp(Date.now());
+  h.mode=(n.m===11&&n.d>=7)||n.m===0?'post':'reg';
+  const toSat=(6-n.wd+7)%7||7;                       /* the first Saturday after today */
+  h.wk=Date.UTC(n.y,n.m,n.d+toSat-4);
+}
 function resetSel(){
   const h=state.host,w=h.editId?state.weekList.find(x=>x.id===h.editId):null;
   h.sel=new Set(w?h.feed.filter(g=>g.week_id===w.id).map(g=>g.id):[]);
   h.label=w?w.label:'';h.lock=w?(w.lines_lock||'noon'):'noon';h.confirmDel=null;
+  initWin();
 }
 const lockText=m=>m==='kickoff'?'Lines lock at kickoff':'Lines lock Friday noon';
 function weeksPanel(){
@@ -774,7 +799,10 @@ function hostView(){
   const h=state.host,cur=state.weekInfo;
   if(!h.loaded)return `<div class="head"><h1>Host</h1></div><p class="empty">Loading</p>`;
   const target=h.editId,n=h.sel.size,editing=target?state.weekList.find(x=>x.id===target):null;
-  const feed=[...h.feed].sort((a,b)=>ko(a)-ko(b));
+  const [w0,w1]=winRange(h.wk);
+  const feed=[...h.feed].filter(g=>h.mode==='post'||(ko(g)>=w0&&ko(g)<w1)||h.sel.has(g.id)||(target&&g.week_id===target)).sort((a,b)=>ko(a)-ko(b));
+  const scope=`<div class="seg" role="group" aria-label="Games shown"><button type="button" data-a="hmode" data-m="reg" aria-pressed="${h.mode==='reg'}">Regular season</button><button type="button" data-a="hmode" data-m="post" aria-pressed="${h.mode==='post'}">Postseason</button></div>`;
+  const step=h.mode==='reg'?`<div class="wkstep"><button class="ghost" type="button" data-a="hwin" data-d="-1" aria-label="Previous week">\u2190</button><span class="num" id="winLabel">${winLabel(h.wk)}</span><button class="ghost" type="button" data-a="hwin" data-d="1" aria-label="Next week">\u2192</button></div>`:'';
   const modes=`<div class="seg" role="group" aria-label="Lines lock"><button type="button" data-a="hlock" data-m="noon" aria-pressed="${h.lock==='noon'}">Friday noon</button><button type="button" data-a="hlock" data-m="kickoff" aria-pressed="${h.lock==='kickoff'}">Kickoff</button></div>`;
   const rows=feed.map(g=>{
     const on=h.sel.has(g.id),taken=g.week_id&&g.week_id!==target,open=status(g)==='open';
@@ -788,7 +816,7 @@ function hostView(){
   return `<div class="head"><h1>Host</h1></div>
     ${weeksPanel()}
     <section class="panel" id="setup"><header><h2>${editing?'Edit '+esc(editing.label):'New week'}</h2>${editing?'<button class="ghost" type="button" data-a="hnew">New week</button>':''}<span class="hcount">${n} of ${LIMIT}</span><button class="btn" type="button" data-a="publish" ${n?'':'aria-disabled="true"'}>${target?'Save':'Publish'} ${n} games</button></header><div class="in">
-      ${modes}
+      <div class="segs">${modes}${scope}</div>${step}
       <div class="field"><label for="weekName">Week name</label><input id="weekName" value="${esc(h.label)}" placeholder="Bowls"></div>
       <div class="feed" role="group" aria-label="Games from the odds feed">${rows||'<p class="empty">No games in the feed yet</p>'}</div>
     </div></section>
@@ -834,7 +862,7 @@ function signOut(msg){
   if(state.token)rpc('logout',{p_token:state.token}).catch(()=>{});
   try{localStorage.removeItem('lcfl-token')}catch(e){}
   Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null,liveWeeks:[],weekId:null,ranks:{}});
-  state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{}};
+  state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},mode:'reg',wk:0};
   FEED=[];FRIENDS=[];BOARD=[];CHAMPS=[];
   $('#codeInput').value='';$('#codeErr').textContent=msg||'';render();
 }
@@ -946,6 +974,8 @@ document.addEventListener('click',e=>{
     render();return;
   }
   if(a==='hlock'){state.host.lock=d.m;render();return}
+  if(a==='hmode'){state.host.mode=d.m;render();return}
+  if(a==='hwin'){state.host.wk+=Number(d.d)*7*864e5;render();return}
   if(a==='hedit'){state.host.editId=d.w;resetSel();render();const el=document.getElementById('setup');if(el)el.scrollIntoView({block:'start'});return}
   if(a==='hnew'){state.host.editId=null;resetSel();render();return}
   if(a==='hdel'){state.host.confirmDel=d.w;render();return}
