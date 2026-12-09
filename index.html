@@ -343,7 +343,6 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 </div></header>
 
 <main class="wrap">
-  <div class="demo"><label>Preview <select id="set"><option value="bowls">Bowls</option><option value="reg">Regular season</option></select></label><label>Demo clock <select id="clock"></select></label></div>
 
   <section id="signin" class="signin">
     <h1>Enter your code</h1>
@@ -352,7 +351,6 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
       <button class="btn" type="submit">Enter</button>
     </form>
     <p class="err" id="codeErr" role="alert"></p>
-    <div class="chips" id="codeChips" aria-label="Demo codes"></div>
   </section>
 
   <div id="app" hidden></div>
@@ -389,73 +387,45 @@ function helmet(t,sm){
 }
 const BALL='<svg class="ball" viewBox="0 0 20 12" width="17" height="10" role="img" aria-label="Has the ball"><ellipse cx="10" cy="6" rx="9" ry="5" fill="var(--accent)" stroke="var(--fg)" stroke-width="1"/><path d="M6 6h8M8 4.3v3.4M10 4.3v3.4M12 4.3v3.4" stroke="var(--bg)" stroke-width=".9" fill="none"/></svg>';
 
-/* ---------- sample data ---------- */
-const BOWLS=[
- {id:'vet',bowl:'Veterans Bowl',a:'Kennesaw State',b:'Tulsa',fav:'b',line:7.5,ko:'2026-12-15T17:30:00-05:00',on:false},
- {id:'ftc',bowl:'Frisco Football Classic',a:'Buffalo',b:'North Texas',fav:'b',line:10.5,ko:'2026-12-15T21:00:00-05:00',on:false},
- {id:'sj',bowl:'San Juan Bowl',a:'South Alabama',b:'Fresno State',fav:'b',line:6.5,ko:'2026-12-16T19:30:00-05:00',on:false},
- {id:'boca',bowl:'Boca Raton Bowl',a:'Florida Atlantic',b:'UConn',fav:'b',line:6.5,ko:'2026-12-18T11:00:00-05:00',on:false},
- {id:'gasp',bowl:'Gasparilla Bowl',a:'Cincinnati',b:'Alabama',fav:'b',line:15.5,ko:'2026-12-18T14:30:00-05:00',on:true,score:[17,41],live:{score:[7,17],q:'2nd',poss:'b',dd:'2nd & 6',spot:'ALA 41'}},
- {id:'myrtle',bowl:'Myrtle Beach Bowl',a:'Appalachian State',b:'Middle Tennessee',fav:'a',line:3.5,ko:'2026-12-21T11:00:00-05:00',on:true,score:[21,24],live:{score:[14,10],q:'3rd',poss:'a',dd:'1st & 10',spot:'MTSU 38'}},
- {id:'potato',bowl:'Potato Bowl',a:'Western Michigan',b:'Texas State',fav:'b',line:7.5,ko:'2026-12-21T14:30:00-05:00',on:false},
- {id:'pr',bowl:'Puerto Rico Bowl',a:'Delaware',b:'Miami (OH)',fav:'b',line:2.5,ko:'2026-12-22T13:30:00-05:00',on:false},
- {id:'cure',bowl:'Cure Bowl',a:'Toledo',b:'Georgia Southern',fav:'b',line:6.5,ko:'2026-12-22T17:00:00-05:00',on:true,score:[24,28],live:{score:[17,14],q:'3rd',poss:'b',dd:'1st & Goal',spot:'TOL 8'}},
- {id:'indep',bowl:'Independence Bowl',a:'Arizona State',b:'Washington',fav:'b',line:3.5,ko:'2026-12-22T20:30:00-05:00',on:true,score:[17,20]},
- {id:'frisco',bowl:'Frisco Bowl',a:'Liberty',b:'New Mexico',fav:'a',line:2.5,ko:'2026-12-23T21:00:00-05:00',on:true},
- {id:'holiday',bowl:'Holiday Bowl',a:'Duke',b:'Arizona',fav:'b',line:6.5,ko:'2026-12-28T17:00:00-05:00',on:true},
- {id:'alamo',bowl:'Alamo Bowl',a:'Houston',b:'Oregon',fav:'b',line:3.5,ko:'2026-12-29T21:00:00-05:00',on:true},
- {id:'gator',bowl:'Gator Bowl',a:'Louisville',b:'Auburn',fav:'b',line:1.5,ko:'2026-12-30T11:30:00-05:00',on:true},
- {id:'rq',bowl:'ReliaQuest Bowl',a:'Florida',b:'Nebraska',fav:'a',line:2.5,ko:'2026-12-31T12:00:00-05:00',on:true},
- {id:'sun',bowl:'Sun Bowl',a:'SMU',b:'UCLA',fav:'b',line:4.5,ko:'2026-12-31T14:00:00-05:00',on:true},
- {id:'vegas',bowl:'Las Vegas Bowl',a:'USC',b:'Ole Miss',fav:'a',line:2.5,ko:'2026-12-31T15:45:00-05:00',on:true},
- {id:'citrus',bowl:'Citrus Bowl',a:'Oklahoma',b:'Wisconsin',fav:'a',line:5.5,ko:'2027-01-02T12:00:00-05:00',on:true}
-];
-const DEMO_B=[
- {label:'Mon Dec 14, 9:00 AM · nothing kicked off',t:'2026-12-14T09:00:00-05:00'},
- {label:'Fri Dec 18, 3:10 PM · Gasparilla live',t:'2026-12-18T15:10:00-05:00'},
- {label:'Tue Dec 22, 6:30 PM · Cure Bowl live',t:'2026-12-22T18:30:00-05:00'},
- {label:'Wed Dec 23, 10:00 AM · four games final',t:'2026-12-23T10:00:00-05:00'}
-];
-/* Regular season sample: no bowl names, so a game has an optional name (rivalry or trophy), a home team, and its kickoff slot as the heading. */
-const REG=[
- {id:'r1',a:'Texas',b:'Texas A&M',home:'b',fav:'a',line:3.5,ko:'2026-11-27T19:30:00-05:00',on:true,score:[27,24]},
- {id:'r3',a:'Michigan',b:'Ohio State',home:'b',fav:'b',line:9.5,ko:'2026-11-28T12:00:00-05:00',on:true,score:[13,27],live:{score:[10,17],q:'4th',poss:'b',dd:'2nd & 8',spot:'MICH 33'}},
- {id:'r4',a:'Georgia Tech',b:'Georgia',home:'b',fav:'b',line:14.5,ko:'2026-11-28T12:00:00-05:00',on:true,score:[14,38],live:{score:[7,28],q:'3rd',poss:'a',dd:'3rd & 4',spot:'UGA 29'}},
- {id:'r2',a:'Auburn',b:'Alabama',home:'b',fav:'b',line:6.5,ko:'2026-11-28T15:30:00-05:00',on:true,score:[17,31]},
- {id:'r5',a:'Clemson',b:'South Carolina',home:'b',fav:'a',line:2.5,ko:'2026-11-28T15:30:00-05:00',on:true,score:[24,20]},
- {id:'r8',a:'Utah',b:'BYU',home:'b',fav:'b',line:3.5,ko:'2026-11-28T16:00:00-05:00',on:true,score:[20,23]},
- {id:'r6',a:'Florida State',b:'Florida',home:'b',fav:'a',line:1.5,ko:'2026-11-28T19:30:00-05:00',on:true,score:[21,17]},
- {id:'r7',a:'Notre Dame',b:'Stanford',home:'b',fav:'a',line:17.5,ko:'2026-11-28T20:00:00-05:00',on:true,score:[34,10]},
- {id:'r9',a:'Kansas State',b:'Kansas',home:'b',fav:'a',line:3.5,ko:'2026-11-28T15:30:00-05:00',on:true,score:[28,21]},
- {id:'r10',a:'Wake Forest',b:'Duke',home:'b',fav:'b',line:7.5,ko:'2026-11-28T19:30:00-05:00',on:true,score:[14,31]},
- {id:'r11',a:'Washington',b:'Oregon',home:'b',fav:'b',line:6.5,ko:'2026-11-28T20:30:00-05:00',on:true,score:[17,31]},
- {id:'r12',a:'Wisconsin',b:'Minnesota',home:'b',fav:'b',line:2.5,ko:'2026-11-27T15:30:00-05:00',on:true,score:[20,24]}
-];
-const DEMO_R=[
- {label:'Fri Nov 27, 9:00 AM · nothing kicked off',t:'2026-11-27T09:00:00-05:00'},
- {label:'Sat Nov 28, 3:00 PM · two games live',t:'2026-11-28T15:00:00-05:00'},
- {label:'Sun Nov 29, 9:00 AM · all final',t:'2026-11-29T09:00:00-05:00'}
-];
-const SETS={bowls:{week:'Bowls · Week 1',feed:BOWLS,clocks:DEMO_B},reg:{week:'Week 13',feed:REG,clocks:DEMO_R}};
-let FEED=BOWLS,DEMO=DEMO_B;
+/* ---------- data ---------- */
+const SB_URL='https://lxepqnspoqrendrqhnuv.supabase.co';
+const SB_KEY='sb_publishable_HTYFcVGlqKKAZBt_pFQpOA_aj9YFz3A';
+async function rpc(fn,args){
+  let r;
+  try{r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}
+  catch(e){throw new Error('No connection')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||'Request failed');
+  return j;
+}
+const api=(fn,args)=>rpc(fn,{p_token:state.token,...(args||{})});
+const SIDE={away:'a',home:'b'},SIDEDB={a:'away',b:'home'};
+const adaptPick=p=>p&&(p.winner||p.spread)?{w:SIDE[p.winner]||null,s:p.spread||null}:null;
+function adaptGame(x){
+  const noline=x.fav_side==null||x.line==null;
+  const score=x.away_score!=null&&x.home_score!=null?[x.away_score,x.home_score]:null;
+  return {id:x.id,name:x.name,bowl:x.name,a:x.away,b:x.home,home:'b',fav:noline?'b':SIDE[x.fav_side],line:noline?0:+x.line,noline,ko:x.kickoff,db:x.status,
+    picked:+x.picked||0,week_id:x.week_id,score,
+    live:{score,q:x.period,poss:x.possession?SIDE[x.possession]:null,dd:x.down_distance,spot:x.field_spot},
+    mine:adaptPick(x.mine),
+    others:x.picks?Object.fromEntries(x.picks.map(k=>[k.player,adaptPick(k)||{w:null,s:null}])):null};
+}
+let FEED=[],FRIENDS=[],CHAMPS=[],BOARD=[];
 const LIMIT=12;
-const FRIENDS=['S. Srivastava','W. Draper','V. Kaushik','R. Gavenda'];
 const state={
-  user:null,tab:'picks',clock:1,rank:'pickem',open:null,week:'Bowls · Week 1',theme:'light',mineOpen:false,pastWeek:13,pastYear:2026,mini:null,
-  show:'all',
-  codes:[{name:'S. Srivastava',code:'SRI-4821'},{name:'W. Draper',code:'DRA-1937',host:true},{name:'V. Kaushik',code:'KAU-5502'},{name:'R. Gavenda',code:'GAV-7710'}],
-  picks:{}
+  user:null,token:null,tab:'picks',rank:'pickem',open:null,week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
+  show:'all',picks:{},loading:false,results:[],weekList:[],cache:{},
+  host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',mode:'new',codes:{}}
 };
 const VALID={show:['all','open','live','final']};
 try{const v=JSON.parse(localStorage.getItem('lcfl-view')||'{}');Object.keys(VALID).forEach(k=>{if(VALID[k].includes(v[k]))state[k]=v[k]})}catch(e){}
-const now=()=>new Date(DEMO[state.clock].t).getTime();
+const now=()=>Date.now();
 const ko=g=>new Date(g.ko).getTime();
-const HOURS=3600e3;
-const status=g=>now()<ko(g)?'open':(g.score&&now()>=ko(g)+4*HOURS?'final':'live');
+const status=g=>now()<ko(g)?'open':(g.db==='final'&&g.score?'final':'live');
 const curScore=g=>{const s=status(g);return s==='final'?g.score:s==='live'&&g.live?g.live.score:null};
 const other=s=>s==='a'?'b':'a';
 const dogSide=g=>other(g.fav);
-const lineTxt=(g,side)=>side===g.fav?MINUS+g.line.toFixed(1):'+'+g.line.toFixed(1);
+const lineTxt=(g,side)=>g.noline?'':side===g.fav?MINUS+g.line.toFixed(1):'+'+g.line.toFixed(1);
 function spreadLabel(g,p){
   const f=g[g.fav],d=g[dogSide(g)];
   if(p.s==='fav')return `${f} ${MINUS}${g.line.toFixed(1)}`;
@@ -469,10 +439,6 @@ function spreadShort(g,p){
   if(p.s==='dog')return `${d} +${g.line.toFixed(1)}`;
   if(p.s==='ml')return `${d} ML`;
   return '';
-}
-function samplePick(name,g){
-  const h=hash(name+g.id),favPick=(h%100)<64,w=favPick?g.fav:dogSide(g);
-  return {w,s:favPick?(((h>>3)%100)<48?'fav':'dog'):'ml'};
 }
 function result(g,p,score){
   if(!score||!p)return null;
@@ -489,12 +455,8 @@ function result(g,p,score){
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.8c1.6 1.2 3 2.9 4.2 5.1 2.6-6.4 6.6-11 12.6-14.6"/></svg>';
 const CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.2c4.8 4.4 9.8 8.9 14.2 13.4M19 4.6C14.4 9.4 9.6 14.4 5.4 19"/></svg>';
 const mark=(k,fin=true)=>!k?'':k==='p'?`<span class="mk p${fin?'':' now'}" role="img" aria-label="Push">P</span>`:`<span class="mk ${k}${fin?'':' now'}" role="img" aria-label="${k==='w'?(fin?'Correct':'Right now'):(fin?'Missed':'Behind now')}">${k==='w'?CHECK:CROSS}</span>`;
-const activeGames=()=>FEED.filter(g=>g.on).sort((a,b)=>ko(a)-ko(b));
+const activeGames=()=>FEED.slice().sort((a,b)=>ko(a)-ko(b));
 const complete=p=>p&&p.w&&p.s;
-function seedPicks(){
-  state.picks={};
-  activeGames().slice(0,6).forEach(g=>{state.picks[g.id]=samplePick(state.user.name,g)});
-}
 function fmtWhen(g){
   return new Date(g.ko).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).replace(',',' ·').replace(/,/g,'')+' ET';
 }
@@ -505,7 +467,7 @@ function countdown(ms){
 function chipFor(g){
   const st=status(g);
   return st==='open'?`<span class="chip open">Open · locks in ${countdown(ko(g)-now())}</span>`
-    :st==='live'?`<span class="chip live">Live${g.live?' · '+g.live.q+' qtr':''}</span>`
+    :st==='live'?`<span class="chip live">Live${g.live&&g.live.q?' · '+g.live.q+' qtr':''}</span>`
     :`<span class="chip final">Final</span>`;
 }
 
@@ -517,11 +479,11 @@ function openCard(g){
   const spread=`<button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="fav" aria-pressed="${mine.s==='fav'}" ${mine.w===d?'aria-disabled="true"':''}>${esc(g[f])} ${MINUS}${g.line.toFixed(1)}</button>
      <button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="dog" aria-pressed="${mine.s==='dog'}" ${mine.w===d?'aria-disabled="true"':''}>${esc(g[d])} +${g.line.toFixed(1)}</button>
      <button class="opt" type="button" data-a="spr" data-g="${g.id}" data-v="ml" aria-pressed="${mine.s==='ml'}" ${mine.w===f?'aria-disabled="true"':''}>${esc(g[d])} ML</button>`;
-  const n=1+FRIENDS.filter(n=>n!==state.user.name&&(hash(n+g.id)%4)!==0).length;
+  const n=g.picked;
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>
     <div class="body"><div class="step"><div class="teams">${tile('a')}${tile('b')}</div></div>
-    <div class="step"><div class="opts">${spread}</div></div></div>
-    <div class="foot"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${n} of 4 picked</div></article>`;
+    <div class="step"><div class="opts">${g.noline?'<span class="ln">Line not posted</span>':spread}</div></div></div>
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>${n} of ${FRIENDS.length||4} picked</div></article>`;
 }
 
 /* ---------- locked games: compact grid (teams stacked, friends as columns) ---------- */
@@ -545,8 +507,8 @@ function gridCard(g){
     return `<div class="tmr${score&&mine<opp?' lose':''}">${helmet(g[s],true)}<span class="n">${esc(g[s])}</span>${lv&&lv.poss===s?BALL:''}<span class="sc">${score?score[i]:''}</span></div>`;
   }).join('');
   const heads=FRIENDS.map(n=>`<div class="h${n===state.user.name?' me':''}" title="${esc(n)}">${esc(lastName(n))}</div>`).join('');
-  const cells=FRIENDS.map(n=>{const me=n===state.user.name;return pickCell(g,me?state.picks[g.id]:samplePick(n,g),score,fin,me)}).join('');
-  const sit=lv?`<div class="sit"><span><b>${esc(lv.q)} quarter</b></span><span>${esc(lv.dd)}</span><span>${esc(lv.spot)}</span>${coverTxt(g,score)}</div>`:'';
+  const cells=FRIENDS.map(n=>{const me=n===state.user.name;const pk=(g.others&&g.others[n])||(me?state.picks[g.id]:null);return pickCell(g,pk,score,fin,me)}).join('');
+  const sit=lv?`<div class="sit">${[lv.q?`<span><b>${esc(lv.q)} quarter</b></span>`:'',lv.dd?`<span>${esc(lv.dd)}</span>`:'',lv.spot?`<span>${esc(lv.spot)}</span>`:'',coverTxt(g,score)].join('')}</div>`:'';
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>${sit}
     <div class="res"><div class="rg"><div class="h ln">Line ${esc(abbr(g[f]))} ${MINUS}${g.line.toFixed(1)}</div>${heads}
     <div class="tm">${rows}</div>${cells}</div></div></article>`;
@@ -583,27 +545,40 @@ function picksView(){
   const gs=visibleGames();
   const card=g=>status(g)==='open'?openCard(g):gridCard(g);
   return `<div class="split"><div class="main">
-    <div class="head"><h1>${esc(state.week)}</h1></div>
+    <div class="head"><h1>${esc(state.week||'Picks')}</h1></div>
     <div class="viewbar">
       <div class="vb"><span>Show</span><div class="seg" role="group" aria-label="Show">${segBtn('show','all','All')}${segBtn('show','open','Open')}${segBtn('show','live','Live'+(liveCount()?'<span class="livedot" role="img" aria-label="Game in progress"></span>':''))}${segBtn('show','final','Final')}</div></div>
     </div>
-    ${gs.length?`<div class="games">${gs.map(card).join('')}</div>`:`<p class="empty">No games</p>`}
+    ${gs.length?`<div class="games">${gs.map(card).join('')}</div>`:`<p class="empty">${state.loading?'Loading':'No games'}</p>`}
   </div>${mineView()}</div>`;
 }
 
 /* ---------- leaderboard ---------- */
-const WK=[10,12,8],ACC={pickem:[.7,.64,.62,.6],spread:[.56,.48,.52,.44]};
-function seqFor(i,mode){const r=mulberry(hash(FRIENDS[i]+mode)+7);return WK.map(n=>Array.from({length:n},()=>r()<ACC[mode][i]))}
-function statsFor(weeks){
+function statsFor(weeks,labels){
   const flat=weeks.flat(),c=flat.filter(Boolean).length;
+  if(!flat.length)return {c:0,n:0,pct:0,avg:0,best:{c:0,n:0,wk:0},long:0,cur:0,curW:true,weeks:[],labels:[]};
   let best={c:-1},long=0,run=0;
   weeks.forEach((w,i)=>{const wc=w.filter(Boolean).length;if(wc>best.c||(wc===best.c&&wc/w.length>best.c/best.n))best={c:wc,n:w.length,wk:i+1}});
   flat.forEach(x=>{run=x?run+1:0;long=Math.max(long,run)});
   const last=flat[flat.length-1];let cur=1;for(let i=flat.length-2;i>=0&&flat[i]===last;i--)cur++;
-  return {c,n:flat.length,pct:c/flat.length,avg:c/weeks.length,best,long,cur,curW:last,weeks:weeks.map(w=>[w.filter(Boolean).length,w.length])};
+  return {c,n:flat.length,pct:c/flat.length,avg:c/weeks.length,best,long,cur,curW:last,weeks:weeks.map(w=>[w.filter(Boolean).length,w.length]),labels};
 }
-const SAMPLE=FRIENDS.map((n,i)=>({name:n,pickem:statsFor(seqFor(i,'pickem')),spread:statsFor(seqFor(i,'spread'))}));
-const CHAMPS=[{year:2023,name:'S. Srivastava'},{year:2024,name:'W. Draper'},{year:2025,name:'S. Srivastava'}];
+function computeBoard(){
+  const rows=state.results||[];
+  const names=FRIENDS.length?FRIENDS:[...new Set(rows.map(r=>r.player))];
+  const wk=[...new Map(rows.map(r=>[r.week_sort,r.week_label]))].sort((x,y)=>x[0]-y[0]);
+  BOARD=names.map(n=>{
+    const mk=mode=>{
+      const weeks=[],labels=[];
+      wk.forEach(([sort,label])=>{
+        const arr=rows.filter(r=>r.player===n&&r.week_sort===sort).map(r=>mode==='pickem'?r.pick:r.spread).filter(v=>v!=='p').map(v=>v==='w');
+        if(arr.length){weeks.push(arr);labels.push(label)}
+      });
+      return statsFor(weeks,labels);
+    };
+    return {name:n,pickem:mk('pickem'),spread:mk('spread')};
+  });
+}
 /* Only the most recent champion gets a trophy. The number is that person's total titles, shown from 2 up. */
 function trophy(name){
   const last=CHAMPS[CHAMPS.length-1];
@@ -616,18 +591,18 @@ const rec=s=>`${s.c}–${s.n-s.c}`;
 function detail(s,title){
   return `<div><h3>${title}</h3><dl>
     <dt>Average correct per week</dt><dd>${s.avg.toFixed(1)}</dd>
-    <dt>Best week</dt><dd>${s.best.c}–${s.best.n-s.best.c} (Wk ${s.best.wk})</dd>
+    <dt>Best week</dt><dd>${s.n?`${s.best.c}–${s.best.n-s.best.c} (${esc(s.labels[s.best.wk-1])})`:'\u2014'}</dd>
     <dt>Longest streak</dt><dd>${s.long} correct</dd>
-    <dt>Current streak</dt><dd>${s.cur} ${s.curW?'correct':'missed'}</dd></dl>
-    <div class="wks">${s.weeks.map((w,i)=>`<span class="${i+1===s.best.wk?'best':''}">Wk ${i+1} ${w[0]}–${w[1]-w[0]}</span>`).join('')}</div></div>`;
+    <dt>Current streak</dt><dd>${s.n?`${s.cur} ${s.curW?'correct':'missed'}`:'\u2014'}</dd></dl>
+    <div class="wks">${s.weeks.map((w,i)=>`<span class="${i+1===s.best.wk?'best':''}">${esc(s.labels[i])} ${w[0]}–${w[1]-w[0]}</span>`).join('')}</div></div>`;
 }
 function boardView(){
   const m=state.rank,o=m==='pickem'?'spread':'pickem';
-  const rows=[...SAMPLE].sort((a,b)=>b[m].c-a[m].c||b[o].c-a[o].c);
-  const lead={pickem:Math.max(...SAMPLE.map(p=>p.pickem.c)),spread:Math.max(...SAMPLE.map(p=>p.spread.c))};
+  const rows=[...BOARD].sort((a,b)=>b[m].c-a[m].c||b[o].c-a[o].c);
+  const lead={pickem:Math.max(0,...BOARD.map(p=>p.pickem.c)),spread:Math.max(0,...BOARD.map(p=>p.spread.c))};
   const body=rows.map((p,i)=>{
     const open=state.open===p.name;
-    return `<div class="row${i===0?' lead':''}"><button class="rowbtn" type="button" data-a="row" data-n="${esc(p.name)}" aria-expanded="${open}">
+    return `<div class="row"><button class="rowbtn" type="button" data-a="row" data-n="${esc(p.name)}" aria-expanded="${open}">
       <span class="rk num">${i+1}</span><span class="pn"><span>${esc(p.name)}</span>${trophy(p.name)}</span>
       <span class="cell"><b>${rec(p.pickem)}</b><i>${(p.pickem.pct*100).toFixed(0)}% · ${gbTxt(lead.pickem-p.pickem.c)}</i></span>
       <span class="cell"><b>${rec(p.spread)}</b><i>${(p.spread.pct*100).toFixed(0)}% · ${gbTxt(lead.spread-p.spread.c)}</i></span>
@@ -640,46 +615,46 @@ function boardView(){
 }
 
 /* ---------- past weeks: condensed table like the sheet ---------- */
-const POOL=['Alabama','Georgia','Ohio State','Michigan','Texas','Oregon','Notre Dame','Penn State','Clemson','LSU','Oklahoma','Tennessee','Miami','Florida State','USC','Washington','Utah','Ole Miss','Auburn','Florida','Wisconsin','Iowa','Kansas State','Louisville','Duke','Nebraska','TCU','Arizona','Missouri','Texas A&M','Virginia Tech','Baylor','Kentucky','Arkansas','Colorado','Minnesota'];
-const PAST={};
-function pastGames(w,y){
-  const k=y+'-'+w;
-  if(PAST[k])return PAST[k];
-  const r=mulberry(w*7919+13+(y-2026)*104729),t=[...POOL];
-  for(let i=t.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[t[i],t[j]]=[t[j],t[i]]}
-  return PAST[k]=Array.from({length:12},(_,i)=>{
-    const a=t[2*i],b=t[2*i+1],fav=r()<.5?'a':'b';
-    const line=r()<.1?[3,7,10][Math.floor(r()*3)]:Math.floor(r()*14)+1.5;
-    let m=Math.round(line+(r()-.45)*26);if(m===0)m=1;
-    const base=10+Math.floor(r()*21),fp=m>0?base+m:base,dp=m>0?base:base-m;
-    return {id:`y${y}w${w}g${i}`,a,b,fav,line,score:fav==='a'?[fp,dp]:[dp,fp]};
-  });
+async function loadPast(id){
+  if(state.cache[id])return;
+  state.cache[id]='loading';
+  try{const w=await api('get_week',{p_week:id});state.cache[id]={games:(w.games||[]).map(adaptGame)}}
+  catch(e){delete state.cache[id];handleErr(e);return}
+  render();
 }
 function weeksView(){
-  const w=state.pastWeek,y=state.pastYear,gs=pastGames(w,y),me=FRIENDS.indexOf(state.user.name);
+  const all=state.weekList,seasons=[...new Set(all.map(w=>w.season))];
+  if(!seasons.length)return `<div class="head"><h1>Weeks</h1></div><p class="empty">${state.loading?'Loading':'No weeks yet'}</p>`;
+  if(!seasons.includes(state.pastYear))state.pastYear=seasons[0];
+  const inS=all.filter(w=>w.season===state.pastYear).sort((a,b)=>a.sort-b.sort);
+  if(!inS.some(w=>w.id===state.pastWeek))state.pastWeek=inS[inS.length-1].id;
+  const w=inS.find(x=>x.id===state.pastWeek),data=state.cache[w.id];
+  const me=FRIENDS.indexOf(state.user.name);
+  const years=seasons.map(k=>`<option value="${k}" ${k===state.pastYear?'selected':''}>${k}\u2013${String(k+1).slice(2)}</option>`).join('');
+  const chips=inS.map(k=>`<button type="button" data-a="pastweek" data-w="${k.id}" aria-pressed="${k.id===w.id}">${esc(k.label)}</button>`).join('');
+  const bar=`<div class="head"><h1>Weeks</h1></div><div class="wkbar"><select class="sel" id="yearSel" aria-label="Season">${years}</select><div class="seg" role="group" aria-label="Week">${chips}</div></div>`;
+  if(!data||data==='loading'){loadPast(w.id);return bar+'<p class="empty">Loading</p>'}
+  const gs=data.games;
   const names=FRIENDS.map((n,i)=>`<th class="${i===0?'g1':''}${i===me?' me':''}" title="${esc(n)}">${esc(lastName(n))}</th>`).join('');
   const tp=FRIENDS.map(()=>0),ts=FRIENDS.map(()=>0),tu=FRIENDS.map(()=>0);
   const rows=gs.map(g=>{
-    const [sa,sb]=g.score,win=sa>sb?'a':'b';
+    const fin=g.db==='final'&&g.score;
     let cp='',cs='';
     FRIENDS.forEach((n,i)=>{
-      const pk=samplePick(n,g),r=result(g,pk,g.score),g1=i===0?'g1 ':'';
-      if(r.pk==='w')tp[i]++;
-      if(r.sp==='w')ts[i]++;
-      if(r.sp==='p')tu[i]++;
-      cp+=`<td class="${g1}${r.pk==='w'?'ok':'no'}">${esc(abbr(g[pk.w]))}</td>`;
-      cs+=`<td class="${g1}${r.sp==='w'?'ok':r.sp==='p'?'pu':'no'}">${esc(spreadShort(g,pk))}</td>`;
+      const pk=g.others&&g.others[n]||null,r=fin&&pk?result(g,pk,g.score):null,g1=i===0?'g1 ':'';
+      if(r&&r.pk==='w')tp[i]++;
+      if(r&&r.sp==='w')ts[i]++;
+      if(r&&r.sp==='p')tu[i]++;
+      cp+=`<td class="${g1}${r?(r.pk==='w'?'ok':'no'):''}">${pk&&pk.w?esc(abbr(g[pk.w])):'\u2014'}</td>`;
+      cs+=`<td class="${g1}${r?(r.sp==='w'?'ok':r.sp==='p'?'pu':'no'):''}">${pk&&pk.s?esc(spreadShort(g,pk)):'\u2014'}</td>`;
     });
-    return `<tr><td>${esc(abbr(g.a))} vs ${esc(abbr(g.b))}</td><td>${esc(abbr(g[g.fav]))} ${MINUS}${g.line.toFixed(1)}</td><td>${esc(abbr(g[win]))} ${Math.max(sa,sb)}–${Math.min(sa,sb)}</td>${cp}${cs}</tr>`;
+    const fm=fin?(g.score[0]>g.score[1]?`${esc(abbr(g.a))} ${g.score[0]}\u2013${g.score[1]}`:`${esc(abbr(g.b))} ${g.score[1]}\u2013${g.score[0]}`):'\u2014';
+    return `<tr><td>${esc(abbr(g.a))} at ${esc(abbr(g.b))}</td><td>${g.noline?'\u2014':`${esc(abbr(g[g.fav]))} ${MINUS}${g.line.toFixed(1)}`}</td><td>${fm}</td>${cp}${cs}</tr>`;
   }).join('');
-  const fp=FRIENDS.map((n,i)=>`<td class="${i===0?'g1':''}">${tp[i]}–${gs.length-tp[i]}</td>`).join('');
-  const fs=FRIENDS.map((n,i)=>`<td class="${i===0?'g1':''}">${ts[i]}–${gs.length-ts[i]-tu[i]}${tu[i]?'–'+tu[i]:''}</td>`).join('');
-  const chips=Array.from({length:13},(_,i)=>i+1).map(k=>`<button type="button" data-a="pastweek" data-w="${k}" aria-pressed="${k===w}">Wk ${k}</button>`).join('');
-  const years=[2026,2025,2024,2023].map(k=>`<option value="${k}" ${k===y?'selected':''}>${k}\u2013${String(k+1).slice(2)}</option>`).join('');
-  return `<div class="head"><h1>Weeks</h1></div>
-    <div class="wkbar"><select class="sel" id="yearSel" aria-label="Season">${years}</select><div class="seg" role="group" aria-label="Week">${chips}</div></div>
-    <div class="tbl"><table class="wt"><thead><tr><th rowspan="2">Game</th><th rowspan="2">Line</th><th rowspan="2">Final</th><th colspan="4" class="grp g1">Pickem</th><th colspan="4" class="grp g1">Spread</th></tr><tr>${names}${names}</tr></thead>
-    <tbody>${rows}</tbody><tfoot><tr><th colspan="3">Week ${w}</th>${fp}${fs}</tr></tfoot></table></div>`;
+  const fp=FRIENDS.map((n,i)=>`<td class="${i===0?'g1':''}">${tp[i]}\u2013${gs.length-tp[i]}</td>`).join('');
+  const fs=FRIENDS.map((n,i)=>`<td class="${i===0?'g1':''}">${ts[i]}\u2013${gs.length-ts[i]-tu[i]}${tu[i]?'\u2013'+tu[i]:''}</td>`).join('');
+  return bar+`<div class="tbl"><table class="wt"><thead><tr><th rowspan="2">Game</th><th rowspan="2">Line</th><th rowspan="2">Final</th><th colspan="${FRIENDS.length}" class="grp g1">Pickem</th><th colspan="${FRIENDS.length}" class="grp g1">Spread</th></tr><tr>${names}${names}</tr></thead>
+    <tbody>${rows}</tbody><tfoot><tr><th colspan="3">${esc(w.label)}</th>${fp}${fs}</tr></tfoot></table></div>`;
 }
 
 /* ---------- mini games and the top 25 sandbox: starting points ---------- */
@@ -694,21 +669,46 @@ function top25View(){
 }
 
 /* ---------- host (Draper only) ---------- */
+const seasonOf=g=>{const d=new Date(g.ko);return d.getUTCMonth()<6?d.getUTCFullYear()-1:d.getUTCFullYear()};
+async function loadHost(){
+  const h=state.host;
+  try{
+    const [feed,players,weeks]=await Promise.all([api('host_feed'),api('host_list_players'),api('list_weeks')]);
+    h.feed=feed.map(adaptGame);h.players=players;state.weekList=weeks;
+    const cur=state.weekInfo;
+    h.mode=cur&&FEED.some(g=>status(g)!=='final')?'edit':'new';
+    resetSel();h.loaded=true;
+  }catch(e){handleErr(e)}
+  render();
+}
+function resetSel(){
+  const h=state.host,cur=state.weekInfo;
+  h.sel=new Set(h.mode==='edit'&&cur?h.feed.filter(g=>g.week_id===cur.id).map(g=>g.id):[]);
+  h.label=h.mode==='edit'&&cur?cur.label:'';
+}
 function hostView(){
-  const feed=[...FEED].sort((a,b)=>ko(a)-ko(b));
-  const n=FEED.filter(g=>g.on).length;
+  const h=state.host,cur=state.weekInfo;
+  if(!h.loaded)return `<div class="head"><h1>Host</h1></div><p class="empty">Loading</p>`;
+  const target=h.mode==='edit'&&cur?cur.id:null,n=h.sel.size;
+  const feed=[...h.feed].sort((a,b)=>ko(a)-ko(b));
+  const modes=cur?`<div class="seg" role="group" aria-label="Week"><button type="button" data-a="hmode" data-m="edit" aria-pressed="${h.mode==='edit'}">Edit ${esc(cur.label)}</button><button type="button" data-a="hmode" data-m="new" aria-pressed="${h.mode==='new'}">New week</button></div>`:'';
+  const rows=feed.map(g=>{
+    const on=h.sel.has(g.id),taken=g.week_id&&g.week_id!==target,open=status(g)==='open';
+    const dis=(!on&&n>=LIMIT)||taken;
+    return `<label class="fr"><input type="checkbox" data-a="feed" data-g="${g.id}" ${on?'checked':''} ${dis?'aria-disabled="true"':''}>
+      <span class="g">${esc(g.a)} at ${esc(g.b)}<small>${esc([g.name,fmtWhen(g),taken?'In another week':''].filter(Boolean).join(' \u00b7 '))}</small></span>
+      <span class="l">${g.noline?'No line':`${esc(g[g.fav])} ${MINUS}${g.line.toFixed(1)}`}<small>${open?'updating':'frozen'}</small></span></label>`;
+  }).join('');
+  const people=h.players.map(p=>`<div class="cr"><span><b>${esc(p.name)}</b>${p.host?'<span class="badge-host">HOST</span>':''}</span><code>${h.codes[p.id]?esc(h.codes[p.id]):'\u2014'}</code>
+    <span>${h.codes[p.id]?'<button class="ghost" type="button" data-a="copy" data-i="'+p.id+'">Copy</button> ':''}<button class="ghost" type="button" data-a="reset" data-i="${p.id}">New code</button></span></div>`).join('');
   return `<div class="head"><h1>Host</h1></div>
-    <section class="panel"><header><h2>Week setup</h2><span class="hcount">${n} of ${LIMIT}</span><button class="btn" type="button" data-a="publish">Publish ${n} games</button></header><div class="in">
-      <div class="field"><label for="weekName">Week name</label><input id="weekName" value="${esc(state.week)}"></div>
-      <div class="feed" role="group" aria-label="Games from the odds feed">${feed.map(g=>{
-        const st=status(g),f=g[g.fav];
-        return `<label class="fr"><input type="checkbox" data-a="feed" data-g="${g.id}" ${g.on?'checked':''} ${!g.on&&n>=LIMIT?'aria-disabled="true"':''}>
-          <span class="g">${esc(g.a)} vs ${esc(g.b)}<small>${esc([g.bowl||g.name,fmtWhen(g)].filter(Boolean).join(' \u00b7 '))}</small></span>
-          <span class="l">${esc(f)} ${MINUS}${g.line.toFixed(1)}<small>${st==='open'?'updating':'frozen'}</small></span></label>`}).join('')}</div>
+    <section class="panel"><header><h2>Week setup</h2><span class="hcount">${n} of ${LIMIT}</span><button class="btn" type="button" data-a="publish" ${n?'':'aria-disabled="true"'}>${target?'Save':'Publish'} ${n} games</button></header><div class="in">
+      ${modes}
+      <div class="field"><label for="weekName">Week name</label><input id="weekName" value="${esc(h.label)}" placeholder="Bowls"></div>
+      <div class="feed" role="group" aria-label="Games from the odds feed">${rows||'<p class="empty">No games in the feed yet</p>'}</div>
     </div></section>
-    <section class="panel codes"><header><h2>Friend codes</h2><button class="ghost" type="button" data-a="addfriend">Add a friend</button></header><div class="in">
-      ${state.codes.map((c,i)=>`<div class="cr"><span><b>${esc(c.name)}</b>${c.host?'<span class="badge-host">HOST</span>':''}</span><code>${esc(c.code)}</code>
-        <span><button class="ghost" type="button" data-a="copy" data-i="${i}">Copy</button> <button class="ghost" type="button" data-a="reset" data-i="${i}">Reset</button></span></div>`).join('')}
+    <section class="panel codes"><header><h2>Friend codes</h2></header><div class="in">${people}
+      <div class="cr"><span><input id="newFriend" aria-label="New friend name" placeholder="Name"></span><span></span><span><button class="ghost" type="button" data-a="addfriend">Add a friend</button></span></div>
     </div></section>`;
 }
 
@@ -739,35 +739,91 @@ function setTheme(t){
   $('#themeBtn').setAttribute('aria-checked',String(t==='dark'));
   try{localStorage.setItem('lcfl-theme',t)}catch(e){}
 }
-function signIn(code){
-  const c=state.codes.find(x=>x.code===code.trim().toUpperCase());
-  if(!c){$('#codeErr').textContent='Code not recognized';return}
-  $('#codeErr').textContent='';state.user=c;seedPicks();state.tab='picks';render();window.scrollTo(0,0);
+function signOut(msg){
+  if(state.token)rpc('logout',{p_token:state.token}).catch(()=>{});
+  try{localStorage.removeItem('lcfl-token')}catch(e){}
+  Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null});
+  state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',mode:'new',codes:{}};
+  FEED=[];FRIENDS=[];BOARD=[];CHAMPS=[];
+  $('#codeInput').value='';$('#codeErr').textContent=msg||'';render();
+}
+function handleErr(e){
+  if(/Not signed in/.test(e.message)){signOut('Enter your code again');return}
+  toast(e.message);
+}
+function applyWeek(w){
+  FRIENDS=w.players||[];
+  state.weekInfo=w.week||null;state.week=w.week?w.week.label:'';
+  FEED=(w.games||[]).map(adaptGame);
+  state.picks={};FEED.forEach(g=>{if(g.mine)state.picks[g.id]=g.mine});
+}
+async function refreshWeek(){
+  if(!state.token)return;
+  try{
+    const w=await api('get_week');applyWeek(w);
+    if(state.tab==='leaderboard'&&state.weekList.length)state.results=await api('season_results',{p_season:Math.max(...state.weekList.map(x=>x.season))});
+    computeBoard();render();
+  }catch(e){handleErr(e)}
+}
+async function boot(){
+  state.loading=true;state.tab='picks';render();
+  try{
+    const [w,champs,weeks]=await Promise.all([api('get_week'),api('get_champions'),api('list_weeks')]);
+    applyWeek(w);CHAMPS=champs.map(c=>({year:c.season,name:c.name}));state.weekList=weeks;
+    const season=weeks.length?Math.max(...weeks.map(x=>x.season)):new Date().getFullYear();
+    state.results=await api('season_results',{p_season:season});
+    computeBoard();
+  }catch(e){state.loading=false;handleErr(e);return}
+  state.loading=false;render();
+}
+async function signIn(code){
+  $('#codeErr').textContent='';
+  try{
+    const r=await rpc('login',{p_code:code});
+    if(r.error){$('#codeErr').textContent=r.error;return}
+    state.token=r.token;state.user=r.player;
+    try{localStorage.setItem('lcfl-token',JSON.stringify({token:r.token,player:r.player}))}catch(e){}
+    window.scrollTo(0,0);await boot();
+  }catch(e){$('#codeErr').textContent=e.message}
+}
+async function restore(){
+  try{const s=JSON.parse(localStorage.getItem('lcfl-token')||'null');if(s&&s.token&&s.player){state.token=s.token;state.user=s.player;await boot();return}}catch(e){}
+  render();
+}
+let saveQ=Promise.resolve();
+function savePick(g,next){
+  const prev=state.picks[g.id]||null,had=!!prev&&!!(prev.w||prev.s),has=!!(next.w||next.s);
+  if(next.w||next.s)state.picks[g.id]=next;else delete state.picks[g.id];
+  g.picked=Math.max(0,g.picked+(has?1:0)-(had?1:0));render();
+  saveQ=saveQ.then(()=>api('set_pick',{p_game:g.id,p_winner:next.w?SIDEDB[next.w]:null,p_spread:next.s||null})).catch(e=>{
+    if(prev)state.picks[g.id]=prev;else delete state.picks[g.id];
+    g.picked=Math.max(0,g.picked-(has?1:0)+(had?1:0));render();handleErr(e);
+  });
 }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,d=b.dataset;
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
-  if(a==='signout'){state.user=null;$('#codeInput').value='';render();return}
-  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);return}
+  if(a==='signout'){signOut();return}
+  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();return}
   if(a==='win'){
-    const g=FEED.find(x=>x.id===d.g);if(status(g)!=='open')return;
+    const g=FEED.find(x=>x.id===d.g);if(!g||status(g)!=='open')return;
     const prev=state.picks[g.id]||{w:null,s:null};
-    if(prev.w===d.side)state.picks[g.id]={w:null,s:prev.s==='ml'?null:prev.s};
-    else if(d.side===dogSide(g))state.picks[g.id]={w:d.side,s:'ml'};
-    else state.picks[g.id]={w:d.side,s:prev.s==='ml'?null:prev.s};
-    render();return;
+    if(prev.w===d.side)savePick(g,{w:null,s:prev.s==='ml'?null:prev.s});
+    else if(d.side===dogSide(g)&&!g.noline)savePick(g,{w:d.side,s:'ml'});
+    else savePick(g,{w:d.side,s:prev.s==='ml'?null:prev.s});
+    return;
   }
   if(a==='spr'){
-    const g=FEED.find(x=>x.id===d.g);if(status(g)!=='open')return;
+    const g=FEED.find(x=>x.id===d.g);if(!g||status(g)!=='open'||g.noline)return;
     const prev=state.picks[g.id]||{w:null,s:null};
     if(d.v==='ml'&&prev.w===g.fav)return;
     if(d.v!=='ml'&&prev.w===dogSide(g))return;
-    state.picks[g.id]={w:prev.w,s:prev.s===d.v?null:d.v};render();return;
+    savePick(g,{w:prev.w,s:prev.s===d.v?null:d.v});return;
   }
   if(a==='view'){state[d.k]=d.v;try{localStorage.setItem('lcfl-view',JSON.stringify({show:state.show}))}catch(x){}render();return}
-  if(a==='pastweek'){state.pastWeek=+d.w;render();return}
+  if(a==='pastweek'){state.pastWeek=d.w;render();return}
   if(a==='mini'){state.mini=d.m||null;render();window.scrollTo(0,0);return}
   if(a==='mine'){state.mineOpen=!state.mineOpen;render();return}
   if(a==='goto'){
@@ -780,30 +836,60 @@ document.addEventListener('click',e=>{
   }
   if(a==='rank'){state.rank=d.m;render();return}
   if(a==='row'){state.open=state.open===d.n?null:d.n;render();return}
-  if(a==='feed'){if(b.checked&&FEED.filter(x=>x.on).length>=LIMIT){b.checked=false;return}FEED.find(x=>x.id===d.g).on=b.checked;render();return}
-  if(a==='publish'){state.tab='picks';render();window.scrollTo(0,0);toast('Week published');return}
-  if(a==='copy'){const c=state.codes[+d.i].code;try{navigator.clipboard.writeText(c).then(()=>toast('Copied '+c),()=>toast(c))}catch(x){toast(c)}return}
-  if(a==='reset'){const c=state.codes[+d.i];c.code=c.name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()+'-'+(1000+Math.floor(Math.random()*9000));render();toast('New code for '+c.name+': '+c.code);return}
-  if(a==='addfriend'){toast('Not wired up in the preview')}
+  if(a==='feed'){
+    const h=state.host;
+    if(b.checked){if(h.sel.size>=LIMIT||b.getAttribute('aria-disabled')==='true'){b.checked=false;return}h.sel.add(d.g)}else h.sel.delete(d.g);
+    render();return;
+  }
+  if(a==='hmode'){state.host.mode=d.m;resetSel();render();return}
+  if(a==='publish'){
+    const h=state.host;if(!h.sel.size)return;
+    const label=(h.label||'').trim()||'Week';
+    (async()=>{
+      try{
+        let id=h.mode==='edit'&&state.weekInfo?state.weekInfo.id:null;
+        if(!id){
+          const first=h.feed.find(g=>h.sel.has(g.id));
+          id=(await api('host_create_week',{p_season:seasonOf(first),p_label:label})).id;
+        }
+        await api('host_set_week_games',{p_week:id,p_games:[...h.sel],p_label:label});
+        await api('host_publish_week',{p_week:id,p_published:true});
+        state.cache={};h.loaded=false;state.tab='picks';
+        await boot();toast('Week published');
+      }catch(e){handleErr(e)}
+    })();
+    return;
+  }
+  if(a==='copy'){const c=state.host.codes[d.i];try{navigator.clipboard.writeText(c).then(()=>toast('Copied '+c),()=>toast(c))}catch(x){toast(c)}return}
+  if(a==='reset'){
+    (async()=>{try{const r=await api('host_reset_code',{p_player:d.i});state.host.codes[d.i]=r.code;render();toast('New code for '+r.name)}catch(e){handleErr(e)}})();
+    return;
+  }
+  if(a==='addfriend'){
+    const name=($('#newFriend').value||'').trim();if(!name)return;
+    (async()=>{try{
+      const r=await api('host_add_player',{p_name:name});
+      state.host.players=await api('host_list_players');
+      const p=state.host.players.find(x=>x.name===name);if(p)state.host.codes[p.id]=r.code;
+      await refreshWeek();render();toast('Added '+name);
+    }catch(e){handleErr(e)}})();
+    return;
+  }
 });
-document.addEventListener('change',e=>{if(e.target.id==='yearSel'){state.pastYear=+e.target.value;render()}});
-document.addEventListener('input',e=>{if(e.target.id==='weekName')state.week=e.target.value||'Untitled week'});
+document.addEventListener('change',e=>{if(e.target.id==='yearSel'){state.pastYear=+e.target.value;state.pastWeek=null;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='weekName')state.host.label=e.target.value});
 document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()!=='m'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   setTheme(state.theme==='dark'?'light':'dark');
 });
 $('#signinForm').addEventListener('submit',e=>{e.preventDefault();signIn($('#codeInput').value)});
-function fillClock(){$('#clock').innerHTML=DEMO.map((c,i)=>`<option value="${i}" ${i===state.clock?'selected':''}>${c.label}</option>`).join('')}
-fillClock();
-$('#clock').addEventListener('change',e=>{state.clock=+e.target.value;render()});
-$('#set').addEventListener('change',e=>{const x=SETS[e.target.value];FEED=x.feed;DEMO=x.clocks;state.week=x.week;state.clock=1;fillClock();if(state.user)seedPicks();render()});
-$('#codeChips').innerHTML=state.codes.map(c=>`<button type="button" data-code="${c.code}">${c.code}${c.host?' (host)':''}</button>`).join('');
-$('#codeChips').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(b){$('#codeInput').value=b.dataset.code;$('#codeInput').focus()}});
 let saved=null;try{saved=localStorage.getItem('lcfl-theme')}catch(e){}
 if(saved!=='light'&&saved!=='dark')saved=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 (function(){const src=document.querySelector('.brand svg.logo');if(!src)return;const lg=src.cloneNode(true);const d=lg.querySelector('defs');if(d)d.remove();lg.setAttribute('class','hero');lg.setAttribute('aria-label','Lawrence College Football League');$('#signin').prepend(lg)})();
-setTheme(saved);render();
+setTheme(saved);restore();
+setInterval(()=>{if(state.token&&!document.hidden&&['picks','leaderboard'].includes(state.tab))refreshWeek()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.token&&['picks','leaderboard'].includes(state.tab))refreshWeek()});
 </script>
 </body>
 </html>
