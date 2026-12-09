@@ -170,12 +170,14 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .foot .ll{margin-left:auto}
 .note{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding:7px 10px;border:1.5px solid var(--accent);border-radius:6px;background:color-mix(in srgb,var(--accent) 8%,transparent);font:600 13px var(--sans)}
 .note button{margin-left:auto;padding:3px 12px}
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:20px 12px;max-width:560px;padding-top:6px}
-.swp{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;font:600 13px var(--sans);color:var(--muted)}
-.swp i{width:46px;height:46px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:var(--oc)}
-.swp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.swp[aria-pressed="true"]{color:var(--fg)}
-.swp[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.acc{position:relative;margin-top:20px;margin-bottom:96px;display:flex;justify-content:flex-start}
+.accbtn{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:600 13px var(--sans);color:var(--muted);cursor:pointer}
+.accbtn:hover{color:var(--fg)}
+.accbtn i{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px var(--bg),0 0 0 2.5px var(--ui3)}
+.accpop{position:absolute;left:0;top:calc(100% + 6px);display:grid;grid-template-columns:repeat(4,26px);gap:10px;padding:12px;background:var(--bg);border:1.5px solid var(--ui3);border-radius:6px;box-shadow:0 6px 18px rgba(16,15,15,.18);z-index:5}
+.swp{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--c);color:var(--oc);display:grid;place-items:center;cursor:pointer}
+.swp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.swp[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg)}
 .crow{display:flex;flex-wrap:wrap;gap:8px}
 .panel .in>.seg{margin-bottom:18px}
 .crow select{font:600 14px var(--sans);background:var(--bg);color:var(--fg);border:1.5px solid var(--ui3);border-radius:6px;padding:6px 8px;min-width:0}
@@ -693,20 +695,19 @@ function applyAccent(){
   if(!hex)return;
   r.style.setProperty('--accent',hex);r.style.setProperty('--on-accent',onColor(hex));
 }
-function accentView(){
+function accentMenu(){
   const cs=getComputedStyle(document.documentElement);
   const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const sw=ACCENTS.map(([id,name])=>{
     const hex=cs.getPropertyValue('--'+id).trim(),on=(state.accent||'orange')===id;
-    return `<button class="swp" type="button" data-a="accent" data-c="${id}" aria-pressed="${on}" style="--c:var(--${id});--oc:${onColor(hex)}"><i>${on?CHK:''}</i>${name}</button>`;
+    return `<button class="swp" type="button" data-a="accent" data-c="${id}" aria-pressed="${on}" aria-label="${name}" title="${name}" style="--c:var(--${id});--oc:${onColor(hex)}">${on?CHK:''}</button>`;
   }).join('');
-  return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">\u2190 Mini games</button></div><div class="head"><h1>Accent color</h1></div><div class="swatches" role="group" aria-label="Accent color">${sw}</div>`;
+  return `<div class="acc"><button class="accbtn" type="button" data-a="accmenu" aria-haspopup="true" aria-expanded="${!!state.accentOpen}"><span>Accent color</span><i aria-hidden="true"></i></button>${state.accentOpen?`<div class="accpop" role="group" aria-label="Accent color">${sw}</div>`:''}</div>`;
 }
 function gamesView(){
   if(state.mini==='top25')return top25View();
-  if(state.mini==='accent')return accentView();
   const soon=MINI.map(t=>`<div class="mgr"><span class="mgt">${esc(t)}</span><span class="chip final">Soon</span></div>`).join('');
-  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button>${soon}<button class="mgr" type="button" data-a="mini" data-m="accent"><span class="mgt">Accent color</span><span class="arr" aria-hidden="true"></span></button></div>`;
+  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>${accentMenu()}`;
 }
 function top25View(){
   return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">\u2190 Mini games</button></div><div class="head"><h1>Top 25</h1></div><div class="board">${Array.from({length:25},(_,i)=>`<div class="slot"><span class="rk num">${i+1}</span><span class="blank"></span></div>`).join('')}</div>`;
@@ -799,7 +800,7 @@ function setTheme(t){
   state.theme=t;document.documentElement.setAttribute('data-theme',t);
   $('#themeBtn').setAttribute('aria-checked',String(t==='dark'));
   try{localStorage.setItem('lcfl-theme',t)}catch(e){}
-  applyAccent();if(state.user&&state.mini==='accent')render();
+  applyAccent();if(state.user&&state.tab==='games'&&!state.mini)render();
 }
 function signOut(msg){
   if(state.token)rpc('logout',{p_token:state.token}).catch(()=>{});
@@ -866,11 +867,12 @@ function savePick(g,next){
 }
 
 document.addEventListener('click',e=>{
+  if(state.accentOpen&&!e.target.closest('.acc')){state.accentOpen=false;render()}
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,d=b.dataset;
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
   if(a==='signout'){signOut();return}
-  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();return}
+  if(a==='tab'){state.tab=d.t;state.mini=null;state.accentOpen=false;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();return}
   if(a==='win'){
     const g=FEED.find(x=>x.id===d.g);if(!g||status(g)!=='open')return;
     const prev=state.picks[g.id]||{w:null,s:null};
@@ -888,7 +890,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='view'){state[d.k]=d.v;try{localStorage.setItem('lcfl-view',JSON.stringify({show:state.show}))}catch(x){}render();return}
   if(a==='pastweek'){state.pastWeek=d.w;render();return}
-  if(a==='mini'){state.mini=d.m||null;render();window.scrollTo(0,0);return}
+  if(a==='mini'){state.mini=d.m||null;state.accentOpen=false;render();window.scrollTo(0,0);return}
   if(a==='mine'){state.mineOpen=!state.mineOpen;render();return}
   if(a==='goto'){
     state.mineOpen=false;
@@ -899,7 +901,8 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='keep'){api('ack_line',{p_game:d.g}).then(refreshWeek).catch(handleErr);return}
-  if(a==='accent'){state.accent=d.c;try{localStorage.setItem('lcfl-accent',d.c)}catch(x){}applyAccent();render();return}
+  if(a==='accmenu'){state.accentOpen=!state.accentOpen;render();return}
+  if(a==='accent'){state.accentOpen=false;state.accent=d.c;try{localStorage.setItem('lcfl-accent',d.c)}catch(x){}applyAccent();render();return}
   if(a==='rank'){state.rank=d.m;render();return}
   if(a==='row'){state.open=state.open===d.n?null:d.n;render();return}
   if(a==='feed'){
@@ -954,6 +957,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id==='champSeason')state.host.champSeason=+e.target.value;if(e.target.id==='champPlayer')state.host.champPlayer=e.target.value;if(e.target.id==='yearSel'){state.pastYear=+e.target.value;state.pastWeek=null;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='weekName')state.host.label=e.target.value});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&state.accentOpen){state.accentOpen=false;render();return}
   if(e.key.toLowerCase()!=='m'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   setTheme(state.theme==='dark'?'light':'dark');
