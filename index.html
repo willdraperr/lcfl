@@ -177,6 +177,7 @@ h2{font:900 19px/25px var(--serif);margin:0}
 .swp[aria-pressed="true"]{color:var(--fg)}
 .swp[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .crow{display:flex;flex-wrap:wrap;gap:8px}
+.panel .in>.seg{margin-bottom:18px}
 .crow select{font:600 14px var(--sans);background:var(--bg);color:var(--fg);border:1.5px solid var(--ui3);border-radius:6px;padding:6px 8px;min-width:0}
 .reveal{display:grid;margin-top:8px}
 .rv{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;align-items:center;padding:9px 0;border-top:1.5px dotted var(--ui3)}
@@ -533,7 +534,7 @@ function gridCard(g){
   const cells=FRIENDS.map(n=>{const me=n===state.user.name;const pk=(g.others&&g.others[n])||(me?state.picks[g.id]:null);return pickCell(g,pk,score,fin,me)}).join('');
   const sit=lv?`<div class="sit">${[lv.q?`<span><b>${esc(qtrTxt(lv.q))}</b></span>`:'',lv.dd?`<span>${esc(lv.dd)}</span>`:'',lv.spot?`<span>${esc(lv.spot)}</span>`:'',coverTxt(g,score)].join('')}</div>`:'';
   return `<article class="game" id="g-${g.id}"><div class="meta">${headHtml(g)}${chipFor(g)}</div>${sit}
-    <div class="res"><div class="rg"><div class="h ln">Line ${esc(abbr(g[f]))} ${MINUS}${g.line.toFixed(1)}</div>${heads}
+    <div class="res"><div class="rg"><div class="h ln">${g.noline?'':`${esc(abbr(g[f]))} ${g.line.toFixed(1)}`}</div>${heads}
     <div class="tm">${rows}</div>${cells}</div></div></article>`;
 }
 
