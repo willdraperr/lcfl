@@ -45,7 +45,7 @@ async function loadCanon() {
 }
 const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
 async function scoreboard(from, to) {
-  const { json } = await getJson(`${ESPN}/scoreboard?dates=${ymd(from)}-${ymd(to)}&limit=400`);
+  const { json } = await getJson(`${ESPN}/scoreboard?dates=${ymd(from)}-${ymd(to)}&groups=80&limit=400`);
   return json.events || [];
 }
 const patch = (id, fields) => dry ? console.log('PATCH', id, fields) : sb('PATCH', `/games?id=eq.${id}`, { ...fields, updated_at: new Date().toISOString() });
@@ -106,15 +106,21 @@ async function scores() {
   if (!rows.length) { console.log('No games on right now'); return 'No games on right now'; }
   const canon = await loadCanon();
   const t = rows.map(g => new Date(g.kickoff).getTime());
-  let live = 0, final = 0;
-  for (const ev of await scoreboard(Math.min(...t) - 86400e3, Math.max(...t) + 86400e3)) {
+  let live = 0, final = 0, notStarted = 0;
+  const hit = new Set();
+  const events = await scoreboard(Math.min(...t) - 86400e3, Math.max(...t) + 86400e3);
+  for (const ev of events) {
     const e = parseEspnEvent(ev, canon); if (!e) continue;
     const g = matchGame(rows, e); if (!g) continue;
-    const u = scoreUpdate(g, e); if (!u) continue;
+    hit.add(g.id);
+    const u = scoreUpdate(g, e); if (!u) { notStarted++; continue; }
     if (!g.name && e.bowl) u.name = e.bowl;
     await patch(g.id, u); u.status === 'final' ? final++ : live++;
   }
-  const summary = `Scores: ${live} live, ${final} final, ${rows.length} checked`;
+  // Say which of our games ESPN did not return, so a name mismatch shows up in the log and the status panel.
+  const missing = rows.filter(g => !hit.has(g.id)).map(g => `${g.away} at ${g.home}`);
+  const summary = `Scores: ${live} live, ${final} final, ${notStarted} not started on ESPN, ${rows.length} checked, ${events.length} ESPN games read`
+    + (missing.length ? `. No ESPN match for ${missing.slice(0, 4).join('; ')}${missing.length > 4 ? '; ...' : ''}` : '');
   console.log(summary);
   return summary;
 }
