@@ -44,9 +44,24 @@ async function loadCanon() {
   }
 }
 const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+// ESPN refuses a date range on this feed (400), so read it one day at a time. A day that fails is
+// skipped and mentioned; the whole read fails only when no day could be read.
 async function scoreboard(from, to) {
-  const { json } = await getJson(`${ESPN}/scoreboard?dates=${ymd(from)}-${ymd(to)}&groups=80&limit=400`);
-  return json.events || [];
+  const days = [];
+  for (let t = Math.floor(from / 86400e3) * 86400e3; t <= to; t += 86400e3) days.push(ymd(t));
+  const seen = new Map();
+  let ok = 0, failed = 0, lastErr;
+  for (let i = 0; i < days.length; i += 6) {
+    const results = await Promise.allSettled(days.slice(i, i + 6).map(d => getJson(`${ESPN}/scoreboard?dates=${d}&groups=80&limit=400`)));
+    for (const r of results) {
+      if (r.status !== 'fulfilled') { failed++; lastErr = r.reason; continue; }
+      ok++;
+      for (const ev of r.value.json.events || []) seen.set(ev.uid || ev.id || JSON.stringify(ev).slice(0, 200), ev);
+    }
+  }
+  if (!ok) throw lastErr || new Error('No scoreboard days to read');
+  if (failed) console.log(`ESPN scoreboard: ${failed} of ${days.length} days could not be read (${lastErr.message})`);
+  return [...seen.values()];
 }
 const patch = (id, fields) => dry ? console.log('PATCH', id, fields) : sb('PATCH', `/games?id=eq.${id}`, { ...fields, updated_at: new Date().toISOString() });
 
