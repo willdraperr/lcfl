@@ -689,11 +689,12 @@ function result(g,p,score){
   const [sa,sb]=score;if(sa===sb)return null;
   const win=sa>sb?'a':'b',fm=g.fav==='a'?sa-sb:sb-sa;
   const pk=p.w?(p.w===win?'w':'l'):null;
-  /* Same rules as the sheet: a margin equal to the line, either way, is a push for every spread pick (ML too).
+  /* A favorite that wins by exactly the line is a push for every spread pick (ML too). Imported past games
+     also push when the underdog wins by exactly the line, as the sheet scored them; a real game does not.
      ML wins when the underdog wins outright; +x wins only when the underdog covers but still loses. */
   let sp=null;
   if(p.s){
-    if(Math.abs(fm)===g.line)sp='p';
+    if(Math.abs(fm)===g.line&&(fm>0||g.noscore))sp='p';
     else if(p.s==='ml')sp=fm<0?'w':'l';
     else if(p.s==='fav')sp=fm>g.line?'w':'l';
     else sp=fm>0&&fm<g.line?'w':'l';

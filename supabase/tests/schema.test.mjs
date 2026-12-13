@@ -97,7 +97,9 @@ ok('final games only',res.every(r=>[gFinal,gFinal2].includes(r.game_id)));
   };
   const put=(g,who,w,sp)=>q("insert into public.picks(player_id,game_id,winner,spread) select id,$1,$2,$3 from public.players where name=$4",[g,w,sp,who]);
   const gDogOut=await gk(1,'home',3.5,24,21);   // away underdog wins outright by 3 (not the line)
-  const gDogPush=await gk(2,'home',3,24,21);    // underdog wins by exactly the line: push for everyone
+  const gDogPush=await gk(2,'home',3,24,21);    // real game, underdog wins by exactly the line: graded normally
+  const gImpPush=await gk(5,'home',3,24,21);    // imported game (no real score), same margin: the sheet's push
+  await q("update public.games set scores_known=false where id=$1",[gImpPush]);
   const gFavPush=await gk(3,'home',3,17,20);    // favorite wins by exactly the line: push
   const gClose=await gk(4,'home',6.5,20,24);    // favorite wins by 4, underdog covers and loses
   await put(gDogOut,'S. Srivastava','away','ml');
@@ -105,6 +107,9 @@ ok('final games only',res.every(r=>[gFinal,gFinal2].includes(r.game_id)));
   await put(gDogOut,'V. Kaushik','home','fav');
   await put(gDogPush,'S. Srivastava','away','ml');
   await put(gDogPush,'W. Draper','away','ml');
+  await put(gDogPush,'V. Kaushik','home','fav');
+  await put(gImpPush,'S. Srivastava','away','ml');
+  await put(gImpPush,'V. Kaushik','home','fav');
   await put(gFavPush,'S. Srivastava','home','fav');
   await put(gClose,'S. Srivastava','home','dog');
   await put(gClose,'W. Draper','home','fav');
@@ -113,11 +118,13 @@ ok('final games only',res.every(r=>[gFinal,gFinal2].includes(r.game_id)));
   ok('underdog wins outright: ML wins the spread',rw(gDogOut,'S. Srivastava').spread==='w');
   ok('underdog wins outright: +x pick loses',rw(gDogOut,'W. Draper').spread==='l'&&rw(gDogOut,'W. Draper').pick==='l');
   ok('underdog wins outright: favorite pick loses',rw(gDogOut,'V. Kaushik').spread==='l');
-  ok('underdog wins by the line: push, ML included',rw(gDogPush,'S. Srivastava').spread==='p'&&rw(gDogPush,'W. Draper').spread==='p');
+  ok('real game, underdog wins by the line: ML wins',rw(gDogPush,'S. Srivastava').spread==='w'&&rw(gDogPush,'W. Draper').spread==='w');
+  ok('real game, underdog wins by the line: favorite pick loses, not a push',rw(gDogPush,'V. Kaushik').spread==='l');
+  ok('imported game, underdog wins by the line: still a push for everyone',rw(gImpPush,'S. Srivastava').spread==='p'&&rw(gImpPush,'V. Kaushik').spread==='p');
   ok('underdog win by the line still counts for pickem',rw(gDogPush,'S. Srivastava').pick==='w');
   ok('favorite wins by the line: push',rw(gFavPush,'S. Srivastava').spread==='p');
   ok('underdog covers and loses: +x wins',rw(gClose,'S. Srivastava').spread==='w'&&rw(gClose,'W. Draper').spread==='l');
-  await q("delete from public.picks where game_id in ($1,$2,$3,$4)",[gDogOut,gDogPush,gFavPush,gClose]);
+  await q("delete from public.picks where game_id in ($1,$2,$3,$4,$5)",[gDogOut,gDogPush,gFavPush,gClose,gImpPush]);
   await q("delete from public.games where week_id=$1",[wkG]);
   await q("delete from public.weeks where id=$1",[wkG]);
 }
