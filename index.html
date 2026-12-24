@@ -14,7 +14,7 @@
 /* Layout: one column of paper. Picks page adds a sticky "My picks" box on the right (a collapsible bar on phones). Boxes have square corners with lines that overshoot a little, like drawn by hand. Games that have kicked off use a compact grid: teams stacked on the left, friends as columns. */
 :root{
   --bg:#FFFCF0; --bg2:#F2F0E5; --ui:#E6E4D9; --ui2:#DAD8CE; --ui3:#CECDC3;
-  --faint:#B7B5AC; --muted:#6F6E69; --fg:#100F0F;
+  --faint:#B7B5AC; --muted:#6F6E69; --fg:#100F0F; --logo:#100F0F;
   --accent:#BC5215; --on-accent:#FFFCF0;
   --red:#AF3029; --orange:#BC5215; --yellow:#AD8301; --green:#66800B; --cyan:#24837B; --blue:#205EA6; --purple:#5E409D; --magenta:#A02F6F;
   --ink:#100F0F;
@@ -29,7 +29,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#100F0F; --bg2:#1C1B1A; --ui:#282726; --ui2:#343331; --ui3:#403E3C;
-    --faint:#575653; --muted:#878580; --fg:#CECDC3;
+    --faint:#575653; --muted:#878580; --fg:#CECDC3; --logo:#878580;
     --accent:#DA702C; --on-accent:#100F0F;
     --red:#D14D41; --orange:#DA702C; --yellow:#D0A215; --green:#879A39; --cyan:#3AA99F; --blue:#4385BE; --purple:#8B7EC8; --magenta:#CE5D97;
     --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .75 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -38,7 +38,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#100F0F; --bg2:#1C1B1A; --ui:#282726; --ui2:#343331; --ui3:#403E3C;
-  --faint:#575653; --muted:#878580; --fg:#CECDC3;
+  --faint:#575653; --muted:#878580; --fg:#CECDC3; --logo:#878580;
   --accent:#DA702C; --on-accent:#100F0F;
   --red:#D14D41; --orange:#DA702C; --yellow:#D0A215; --green:#879A39; --cyan:#3AA99F; --blue:#4385BE; --purple:#8B7EC8; --magenta:#CE5D97;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .75 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -74,6 +74,7 @@ button.btn{border-color:var(--accent);background:var(--accent);color:var(--on-ac
 .brand{font:900 21px/1.1 var(--serif);display:flex;align-items:center;gap:10px;letter-spacing:-.005em;min-width:0}
 .brand svg{flex:none}
 .brand svg.logo{width:184px;height:42px}
+.logo,.hero{color:var(--logo)}
 .brand small{font:600 13px var(--sans);color:var(--muted);white-space:nowrap}
 .tools{display:flex;gap:14px;align-items:center;margin-left:auto}
 .who{font:600 13px var(--sans);color:var(--muted)}
