@@ -187,3 +187,37 @@ test('strength of record ranks run 1..n and an FCS win counts for almost nothing
   assert.deepEqual(ranks, ranks.map((_, i) => i + 1));
   assert.ok(cards.every(x => x.sor.rating > 0 && x.sor.rating <= 100));
 });
+
+// ---- poll history ----
+import { buildPolls } from './lib.mjs';
+const pw = (week, ap, cfp, seasonType = 'regular') => ({ season: 2026, seasonType, week, polls: [
+  { poll: 'Coaches Poll', ranks: [{ rank: 1, school: 'Nobody' }] },
+  { poll: 'AP Top 25', ranks: ap.map((school, i) => ({ rank: i + 1, school })) },
+  ...(cfp ? [{ poll: 'Playoff Committee Rankings', ranks: cfp.map((school, i) => ({ rank: i + 1, school })) }] : []),
+] });
+const pg = (id, week, home, hp, away, ap, o = {}) => ({ id, week, seasonType: 'regular', startDate: '2026-09-' + String(id).padStart(2, '0'), homeTeam: home, homePoints: hp, awayTeam: away, awayPoints: ap, completed: true, neutralSite: false, ...o });
+const polls = buildPolls({
+  weeks: [pw(3, ['Texas', 'Iowa'], ['Iowa', 'Texas']), pw(1, ['Ohio State', 'Texas']), pw(2, ['Texas', 'Ohio State']), pw(1, ['Iowa', 'Texas'], null, 'postseason')],
+  games: [
+    pg(1, 1, 'Ohio State', 20, 'Texas', 24), pg(2, 2, 'Ohio State', 7, 'Iowa', 10), pg(3, 3, 'Texas', 0, 'Iowa', 3, { neutralSite: true }),
+    pg(4, 1, 'Iowa', 30, 'Texas', 3, { seasonType: 'postseason' }), pg(5, 2, 'Texas', null, 'Rice', null, { completed: false }),
+  ],
+});
+const poll = (k, label) => polls.find(x => x.poll === k && x.label === label);
+test('poll history keeps only the AP poll and the committee ranking, in season order', () => {
+  assert.deepEqual(polls.filter(x => x.poll === 'ap').map(x => x.label), ['Preseason', 'Week 2', 'Week 3', 'Final']);
+  assert.deepEqual(polls.filter(x => x.poll === 'cfp').map(x => x.label), ['Week 3']);
+});
+test('each poll carries the games played since the one before it', () => {
+  assert.deepEqual(poll('ap', 'Preseason').data.results, {});
+  assert.deepEqual(poll('ap', 'Week 2').data.results.Texas, [{ opp: 'Ohio State', oppRank: 1, loc: 'A', w: true, pf: 24, pa: 20 }]);
+  assert.equal(poll('ap', 'Week 3').data.results.Texas, undefined);           // off week
+});
+test('a team that dropped out keeps the result that cost it', () => {
+  assert.equal(poll('ap', 'Week 3').data.ranks.some(r => r.team === 'Ohio State'), false);
+  assert.deepEqual(poll('ap', 'Week 3').data.results['Ohio State'].map(g => [g.opp, g.w]), [['Iowa', false]]);
+});
+test('the first committee ranking uses the week before it, and the final poll covers the rest of the season', () => {
+  assert.deepEqual(poll('cfp', 'Week 3').data.results.Iowa.map(g => g.opp), ['Ohio State']);
+  assert.deepEqual(poll('ap', 'Final').data.results.Iowa.map(g => [g.opp, g.loc]), [['Texas', 'N'], ['Texas', 'H']]);
+});

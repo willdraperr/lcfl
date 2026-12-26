@@ -224,3 +224,45 @@ export function buildCards({ teams, ratings, games }) {
   });
   return cards.sort((a, b) => a.sp.rank - b.sp.rank);
 }
+
+// Every AP and playoff committee ranking of a season, with the games that led to each one.
+// weeks: /rankings  games: /games, regular season and postseason (collegefootballdata.com).
+// A poll labelled week N comes out before the week N games, so its movement comes from the games
+// since the previous poll. The first AP poll is the preseason one, and the postseason one is the final.
+// Returns [{ season, poll, sort, label, data: { ranks: [{ team, rank }], results: { team: [game] } } }].
+export function buildPolls({ weeks, games }) {
+  const post = x => (/post/i.test(x.seasonType || '') ? 100 : 0);
+  const at = x => post(x) + Number(x.week);
+  const done = [], seen = new Set();
+  for (const g of games) {
+    if (seen.has(g.id) || g.completed === false || g.homePoints == null || g.awayPoints == null) continue;
+    seen.add(g.id); done.push(g);
+  }
+  done.sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  const out = [];
+  for (const [poll, re] of [['ap', /^ap\b/i], ['cfp', /playoff/i]]) {
+    const list = weeks.map(w => ({ w, p: (w.polls || []).find(p => re.test(p.poll || '') && (p.ranks || []).length) }))
+      .filter(x => x.p).sort((a, b) => at(a.w) - at(b.w));
+    let prev = null;
+    for (const { w, p } of list) {
+      const sort = at(w);
+      const ranks = p.ranks.filter(r => r.rank >= 1 && r.rank <= 25).map(r => ({ team: r.school, rank: r.rank })).sort((a, b) => a.rank - b.rank);
+      const before = new Map(prev ? prev.ranks.map(r => [r.team, r.rank]) : []);
+      const from = prev ? prev.sort : poll === 'ap' ? sort : sort - 1;
+      const to = post(w) ? Infinity : sort;                  // the final poll covers every bowl and playoff game
+      const results = {};
+      for (const t of new Set([...ranks.map(r => r.team), ...before.keys()])) {
+        const gs = done.filter(g => (g.homeTeam === t || g.awayTeam === t) && at(g) >= from && at(g) < to).map(g => {
+          const home = g.homeTeam === t, opp = home ? g.awayTeam : g.homeTeam;
+          const pf = home ? g.homePoints : g.awayPoints, pa = home ? g.awayPoints : g.homePoints;
+          return { opp, oppRank: before.get(opp) ?? null, loc: g.neutralSite ? 'N' : home ? 'H' : 'A', w: pf > pa, pf, pa };
+        });
+        if (gs.length) results[t] = gs;
+      }
+      const label = post(w) ? 'Final' : poll === 'ap' && !prev && sort <= 1 ? 'Preseason' : 'Week ' + w.week;
+      out.push({ season: w.season, poll, sort, label, data: { ranks, results } });
+      prev = { sort, ranks };
+    }
+  }
+  return out;
+}

@@ -1,9 +1,10 @@
-// Usage: node scripts/sync.mjs odds | scores | rankings | cards [--dry]
+// Usage: node scripts/sync.mjs odds | scores | rankings | cards | polls [--dry]
 // odds:   pulls spreads from The Odds API (costs 1 credit per run) and keeps lines current until kickoff.
 // scores: pulls live scores from ESPN's public scoreboard (free) while games are on.
 // rankings: pulls the College Football Playoff ranking, or the AP poll until it is out (free).
 // cards: pulls SP+ ratings and results from collegefootballdata.com (free key) for the Top 25 builder's team cards.
-import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings, buildCards } from './lib.mjs';
+// polls: pulls every AP and playoff ranking of the season, and the games between them, for the Rankings chart.
+import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings, buildCards, buildPolls } from './lib.mjs';
 
 const mode = process.argv[2], dry = process.argv.includes('--dry');
 const { SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
@@ -153,7 +154,7 @@ async function rankings() {
   return summary;
 }
 
-async function cards() {
+function cfbd() {
   const key = process.env.CFBD_API_KEY;
   if (!key) throw new Error('CFBD_API_KEY must be set');
   const now = new Date();
@@ -163,6 +164,32 @@ async function cards() {
     if (!r.ok) throw new Error(`CFBD ${r.status} ${path}${r.status === 401 ? ' (check the CFBD_API_KEY secret)' : ''}`);
     return r.json();
   };
+  return { season, get };
+}
+
+async function polls() {
+  const { season, get } = cfbd();
+  const [weeks, regular, post] = await Promise.all([
+    get(`/rankings?year=${season}&seasonType=both`), get(`/games?year=${season}&seasonType=regular`), get(`/games?year=${season}&seasonType=postseason`),
+  ]);
+  const rows = buildPolls({ weeks, games: [...regular, ...post] });
+  if (!rows.length) { const m = `No ${season} polls yet`; console.log(m); return m; }
+  const n = k => rows.filter(x => x.poll === k).length;
+  const summary = `Poll history: ${n('ap')} AP polls and ${n('cfp')} playoff rankings, ${season} season`;
+  console.log(summary);
+  if (dry) { console.log(JSON.stringify(rows[rows.length - 1]).slice(0, 600)); return summary; }
+  const stamp = new Date().toISOString();
+  const r = await fetch(SUPABASE_URL + '/rest/v1/poll_history?on_conflict=season,poll,sort', {
+    method: 'POST',
+    headers: { apikey: SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(rows.map(x => ({ ...x, updated_at: stamp }))),
+  });
+  if (!r.ok) throw new Error(`POST /poll_history ${r.status} ${(await r.text()).slice(0, 300)}`);
+  return summary;
+}
+
+async function cards() {
+  const { season, get } = cfbd();
   const [teams, ratings, games] = await Promise.all([get(`/teams/fbs?year=${season}`), get(`/ratings/sp?year=${season}`), get(`/games?year=${season}&seasonType=regular`)]);
   const list = buildCards({ teams, ratings, games });
   if (list.length < 100) { const m = `Only ${list.length} teams with SP+ ratings for ${season}, leaving the cards as they are`; console.log(m); return m; }
@@ -205,4 +232,5 @@ if (mode === 'odds') {
 } else if (mode === 'scores') await run('scores', scores);
 else if (mode === 'rankings') await run('rankings', rankings);
 else if (mode === 'cards') await run('cards', cards);
-else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings|cards [--dry]');
+else if (mode === 'polls') await run('polls', polls);
+else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings|cards|polls [--dry]');

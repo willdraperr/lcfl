@@ -341,5 +341,36 @@ ok('host list reaches games 100 days out',(await rpc('host_feed',host.token)).so
 // brute force limit
 for(let i=0;i<31;i++)await rpc('login','AAA-BBBBBB');
 ok('rate limit after repeated failures',/Too many/.test((await rpc('login',codes['W. Draper'])).error||''));
+// poll history, ballots, and the teams in the season results
+{
+  const me=host.token,other=zt.token;
+  ok('no poll history yet gives an empty list',JSON.stringify(await rpc('get_poll_history',me))==='[]');
+  await q("insert into public.poll_history(season,poll,sort,label,data) values (2025,'ap',1,'Preseason','{}'),(2026,'ap',2,'Week 2','{}'),(2026,'ap',1,'Preseason','{\"ranks\":[]}')");
+  ok('poll history returns the latest season in order',(await rpc('get_poll_history',me)).map(x=>x.season+x.label).join()==='2026Preseason,2026Week 2');
+  const teams=n=>JSON.stringify(Array.from({length:n},(_,i)=>'Team '+i));
+  const a=await rpc('save_ballot',me,null,'  First ',teams(25));
+  ok('ballot saved with a trimmed name',(await rpc('list_ballots',me))[0].name==='First');
+  ok('ballots are private',JSON.stringify(await rpc('list_ballots',other))==='[]');
+  ok('a ballot needs 25 teams',/25 teams/.test(await fails('save_ballot',me,null,'x',teams(24))||''));
+  ok('a ballot needs different teams',/different/.test(await fails('save_ballot',me,null,'x',JSON.stringify(new Array(25).fill('A')))||''));
+  await rpc('save_ballot',me,null,'Second',teams(25));await rpc('save_ballot',me,null,'',teams(25));
+  ok('a fourth ballot is refused',/already have 3/.test(await fails('save_ballot',me,null,'Fourth',teams(25))||''));
+  ok('a saved ballot can still be changed',(await rpc('save_ballot',me,a.id,'Renamed',teams(25))).id===a.id&&(await rpc('list_ballots',me)).length===3);
+  ok('nobody can change or delete another player\'s ballot',/no longer exists/.test(await fails('save_ballot',other,a.id,'Mine now',teams(25))||'')&&(await rpc('delete_ballot',other,a.id)).ok&&(await rpc('list_ballots',me)).length===3);
+  await rpc('delete_ballot',me,a.id);
+  ok('deleting makes room for another',!!(await rpc('save_ballot',me,null,'Fourth',teams(25))).id);
+  const sr=await rpc('season_results',me,2026);
+  ok('season results name both teams',sr.length>0&&sr.every(x=>x.away&&x.home));
+  await db.exec('set role anon');
+  for(const t of ['ballots','poll_history']){let e0=null;try{await q('select * from public.'+t)}catch(e){e0=e.message}ok('anon cannot read '+t,/permission denied/.test(e0||''))}
+  ok('anon can call the ballot functions',Array.isArray(await rpc('list_ballots',me)));
+  await db.exec('reset role');
+  // the migration itself runs over an existing database, twice
+  await db.exec("do $$ begin if not exists (select 1 from pg_roles where rolname='service_role') then create role service_role; end if; end $$");
+  const mig=fs.readFileSync(new URL('../migrations/013_polls_ballots.sql',import.meta.url),'utf8');
+  await db.exec(mig);await db.exec(mig);
+  ok('migration 013 can run on an existing database',(await rpc('list_ballots',me)).length===3&&(await rpc('season_results',me,2026)).every(x=>x.home));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

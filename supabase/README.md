@@ -104,3 +104,15 @@ The lines job now names each change (for example "BYU -1.5 to BYU -2.5") in its 
 ## Top 25 team data
 
 `011_team_cards.sql` adds the table behind the Top 25 mini game. The "Update team data" workflow fills it daily from collegefootballdata.com (SP+ ratings and game results). It needs a free API key from that site, saved as the GitHub secret `CFBD_API_KEY`.
+
+## Poll history, Top 25 ballots and conference records (migration 013)
+
+Run `013_polls_ballots.sql` once, after 012. It adds:
+
+- `poll_history`, behind the Rankings tab. The "Update rankings" workflow fills it every 6 hours from collegefootballdata.com
+  (`node scripts/sync.mjs polls`, same `CFBD_API_KEY` secret as the team data). It keeps every AP poll and playoff ranking of
+  the season with the games played between them, so the chart can say what moved each team.
+- `ballots`, the rankings saved in the Top 25 ballot mini game. Three per player at most, and each player only sees their own.
+- the two teams of each game in `season_results`, which the conference records on the Leaderboard need.
+
+Slot rules and scoring for the ballot are in `ballot-logic.js`, tested with `node --test scripts/ballot.test.mjs`.

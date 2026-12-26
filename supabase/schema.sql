@@ -117,6 +117,29 @@ create table public.team_cards (
   updated_at timestamptz not null default now()
 );
 alter table public.team_cards enable row level security;
+
+-- Every AP poll and playoff ranking of a season with the games between them, filled by the polls job
+create table public.poll_history (
+  season int not null,
+  poll text not null check (poll in ('ap','cfp')),
+  sort int not null,
+  label text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (season, poll, sort)
+);
+alter table public.poll_history enable row level security;
+
+-- Saved Top 25 ballots, at most three per player
+create table public.ballots (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  name text not null,
+  teams jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.ballots enable row level security;
+
 alter table public.weeks enable row level security;
 alter table public.games enable row level security;
 alter table public.picks enable row level security;
@@ -406,7 +429,7 @@ begin
   return coalesce((
     select jsonb_agg(row_to_json(x) order by x.week_sort, x.kickoff, x.game_id, x.player)
     from (
-      select w.sort as week_sort, w.label as week_label, g.id as game_id, g.kickoff, pl.name as player,
+      select w.sort as week_sort, w.label as week_label, g.id as game_id, g.kickoff, g.away, g.home, pl.name as player,
         case when k.winner is null then null
              when k.winner = (case when g.home_score > g.away_score then 'home' else 'away' end) then 'w' else 'l' end as pick,
         -- Spread rules: a favorite that wins by exactly the line is a push for every spread pick, ML included.
@@ -631,6 +654,61 @@ begin
 end $$;
 
 
+create function public.get_poll_history(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._me(p_token);
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('season', season, 'poll', poll, 'sort', sort, 'label', label, 'data', data) order by poll, sort)
+    from public.poll_history where season = (select max(season) from public.poll_history)), '[]'::jsonb);
+end $$;
+
+-- Ballots are private: each player only ever sees and changes their own.
+create function public.list_ballots(p_token uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me public.players;
+begin
+  me := public._me(p_token);
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'teams', teams, 'updated_at', updated_at) order by updated_at desc)
+    from public.ballots where player_id = me.id), '[]'::jsonb);
+end $$;
+
+create function public.save_ballot(p_token uuid, p_id uuid, p_name text, p_teams jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me public.players; v_id uuid; v_name text := left(coalesce(nullif(trim(p_name), ''), 'My Top 25'), 60);
+begin
+  me := public._me(p_token);
+  if p_teams is null or jsonb_typeof(p_teams) <> 'array' or jsonb_array_length(p_teams) <> 25 then
+    raise exception 'A ballot needs 25 teams';
+  end if;
+  if exists (select 1 from jsonb_array_elements(p_teams) t where jsonb_typeof(t) <> 'string' or length(t #>> '{}') not between 1 and 60)
+     or (select count(distinct t) from jsonb_array_elements_text(p_teams) t) <> 25 then
+    raise exception 'A ballot needs 25 different teams';
+  end if;
+  if p_id is not null then
+    update public.ballots set name = v_name, teams = p_teams, updated_at = now()
+      where id = p_id and player_id = me.id returning id into v_id;
+    if v_id is null then raise exception 'That ranking no longer exists'; end if;
+  else
+    perform 1 from public.players where id = me.id for update;   -- two saves at once cannot both take the last place
+    if (select count(*) from public.ballots where player_id = me.id) >= 3 then
+      raise exception 'You already have 3 saved rankings. Delete one first.';
+    end if;
+    insert into public.ballots (player_id, name, teams) values (me.id, v_name, p_teams) returning id into v_id;
+  end if;
+  return jsonb_build_object('id', v_id);
+end $$;
+
+create function public.delete_ballot(p_token uuid, p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me public.players;
+begin
+  me := public._me(p_token);
+  delete from public.ballots where id = p_id and player_id = me.id;
+  return jsonb_build_object('ok', true);
+end $$;
+
 -- ---------- permissions ----------
 
 revoke all on all tables in schema public from anon, authenticated;
@@ -661,7 +739,8 @@ grant execute on function
   public.host_set_week_games(uuid, uuid, uuid[], text), public.host_publish_week(uuid, uuid, boolean),
   public.host_list_players(uuid), public.host_reset_code(uuid, uuid), public.host_status(uuid),
   public.host_set_champion(uuid, int, uuid), public.host_clear_champion(uuid, int),
-  public.live_weeks(uuid), public.host_set_week_options(uuid, uuid, text), public.host_delete_week(uuid, uuid), public.get_rankings(uuid), public.get_team_cards(uuid)
+  public.live_weeks(uuid), public.host_set_week_options(uuid, uuid, text), public.host_delete_week(uuid, uuid), public.get_rankings(uuid), public.get_team_cards(uuid),
+  public.get_poll_history(uuid), public.list_ballots(uuid), public.save_ballot(uuid, uuid, text, jsonb), public.delete_ballot(uuid, uuid)
 to anon, authenticated;
 
 -- Make the API pick up the new functions right away

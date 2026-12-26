@@ -422,6 +422,7 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .tip{position:fixed;z-index:30;width:324px;max-width:calc(100vw - 16px);padding:10px 12px 8px;background:var(--bg);border:1.5px solid var(--ui3);border-radius:6px;box-shadow:4px 4px 0 var(--ui2);pointer-events:none;font:600 12px/1.3 var(--sans)}
 .tip .tt{display:flex;align-items:center;gap:8px;font:900 16px/1.1 var(--serif);margin-bottom:4px}
 .tip .tt span{flex:1 1 auto}
+.tip .tt .helmet{flex:none}
 .tip .tt em{font:700 12px var(--sans);font-style:normal;color:var(--muted)}
 .tip .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
 .tip .kv i{font-style:normal;color:var(--muted)}
@@ -522,6 +523,89 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
   .tc .tn{font-size:13px;overflow-wrap:anywhere}
   .tc .x,.tc .inf,.tc .mvb{width:20px;height:20px}
 }
+
+/* pick record by conference */
+.cfh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:40px 0 10px}
+.cfh h2{font:900 24px/1.1 var(--serif);margin:0}
+.cfh span{font:600 13px var(--sans);color:var(--muted)}
+.cfw{overflow-x:auto}
+.cft{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+.cft th{padding:6px 8px;font:700 12px var(--sans);color:var(--muted);text-align:right;border-bottom:2px solid var(--fg)}
+.cft th:first-child,.cft td:first-child{text-align:left;padding-left:4px}
+.cft td{padding:9px 8px;text-align:right;border-bottom:1.5px solid var(--ui3);white-space:nowrap;font:900 16px var(--serif)}
+.cft td:first-child{font:700 15px var(--sans)}
+.cft td i{display:block;font:600 12px var(--sans);color:var(--muted)}
+.cft td.top{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 -2px 0 var(--accent)}
+
+/* rankings: one line per team, week by week */
+.plbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:14px}
+.plkey{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font:600 13px var(--sans);color:var(--muted)}
+.plkey span{display:inline-flex;align-items:center;gap:6px}
+.plkey svg{width:14px;height:14px;flex:none}
+.plw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.plot{display:block;font-family:var(--sans)}
+.plot .gx{stroke:var(--ui);stroke-width:1}
+.plot .ax{font-size:12px;font-weight:700;fill:var(--muted)}
+.plot .nm{font-size:13px;font-weight:700;fill:var(--fg)}
+.plot .ln{fill:none;stroke:var(--faint);stroke-width:2;stroke-linejoin:round}
+.plot .out{stroke-dasharray:3 4;opacity:0}
+.plot .hit{fill:none;stroke:transparent;stroke-width:14}
+.plot .hn{fill:transparent}
+.plot .nd{stroke:var(--bg);stroke-width:2}
+.plot .nd.w{fill:var(--green)}.plot .nd.l{fill:var(--red)}.plot .nd.o{fill:var(--muted)}
+.plot .tm{cursor:pointer}
+.plot .tm:focus{outline:none}
+.plot .tm:focus-visible .nm{text-decoration:underline}
+.plot.hot .tm:not(.on){opacity:.22}
+.plot .tm.on .ln{stroke:var(--accent);stroke-width:3.5}
+.plot .tm.on .out{opacity:1}
+.plteam{margin-top:22px;max-width:640px}
+.plteam h2{display:flex;align-items:center;gap:10px;font:900 22px/1.2 var(--serif);margin:0 0 8px}
+.plr{display:grid;grid-template-columns:84px 44px 52px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1.5px solid var(--ui3);font:600 14px var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.plr b{font:900 16px var(--serif)}
+.plr .wk{color:var(--muted)}
+.plt{border-collapse:collapse;font:700 12px var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.plt th,.plt td{padding:5px 9px;border-bottom:1.5px solid var(--ui);text-align:left;white-space:nowrap}
+.plt thead th{color:var(--muted)}
+.plt tbody th{position:sticky;left:0;background:var(--bg);color:var(--muted);text-align:right}
+
+/* top 25 ballot: slots on the left, helmets to drag in on the right */
+.bsaved{margin-bottom:26px;max-width:640px}
+.bsr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:9px 0;border-top:1.5px solid var(--ui3)}
+.bsr:last-child{border-bottom:1.5px solid var(--ui3)}
+.bsr .n{flex:1 1 150px;min-width:0;font:700 15px var(--sans);overflow:hidden;text-overflow:ellipsis}
+.bsr .n small{font:600 12px var(--sans);color:var(--muted);margin-left:8px;white-space:nowrap}
+.bsr button{padding:3px 12px;font:600 13px var(--sans)}
+.bcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.bslots{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(13,auto);grid-auto-flow:column;gap:6px 14px}
+.bs{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 6px 0 0;border:1.5px dashed var(--ui3);border-radius:6px;background:transparent;-webkit-user-select:none;user-select:none}
+.bs.full{border-style:solid;background:var(--bg2);cursor:grab}
+.bs.aim{border-color:var(--accent);border-style:solid}
+.bs.over{border-color:var(--accent);border-style:solid;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.bs .r{flex:none;width:30px;text-align:right;font:900 17px var(--serif);color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
+.bs.full .r{color:var(--fg)}
+.bs .t{flex:1 1 auto;min-width:0;font:700 14px/1.1 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bs .pickme{flex:1 1 auto;align-self:stretch;background:none;border:0;padding:0;cursor:pointer}
+.bs .x{flex:none;width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--muted);font:700 15px/1 var(--sans);cursor:pointer}
+.bs .x:hover{color:var(--fg)}
+.bpool{position:sticky;top:calc(var(--hh,96px) + 14px);max-height:calc(100vh - var(--hh,96px) - 28px);display:flex;flex-direction:column}
+.bpills{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}
+.bpills button{padding:3px 10px;font:600 13px var(--sans);color:var(--muted);border:1.5px solid var(--ui3);border-radius:999px;background:transparent}
+.bpills button[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.bteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.bt1{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 3px;border:1.5px solid transparent;border-radius:6px;background:none;color:var(--fg);font:600 11.5px/1.15 var(--sans);text-align:center;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bt1:hover{border-color:var(--ui3);background:var(--bg2)}
+.bt1 img,.bs img{pointer-events:none}
+.bt1.gone{opacity:.35}
+.bclone{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
+.bact{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 18px}
+.bact input{flex:0 1 240px;min-width:0;padding:6px 2px;font:700 16px var(--sans);color:var(--fg);background:transparent;border:0;border-bottom:2px solid var(--ui3);border-radius:0}
+.bact input:focus{outline:none;border-bottom-color:var(--accent)}
+.bnote{font:600 13px var(--sans);color:var(--muted)}
+.cmprow.pts{grid-template-columns:34px 38px minmax(0,1fr) 44px 44px 44px}
+@media (max-width:900px){.bslots{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
+@media (max-width:640px){.bcols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}.bs{height:38px;gap:5px;padding-right:2px}.bs .r{width:22px;font-size:15px}.bs .t{font-size:12px}.bteams{grid-template-columns:1fr 1fr}.bt1{font-size:10.5px}.bpool{display:contents}.bpills{grid-column:1/-1;order:-1;padding-bottom:4px}.bteams{position:sticky;top:calc(var(--hh,96px) + 8px);max-height:calc(100vh - var(--hh,96px) - 16px)}
+  .plr{grid-template-columns:70px 34px 44px minmax(0,1fr);gap:8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -552,10 +636,11 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 
   <div id="app" hidden></div>
 </main>
-<footer class="wrap site"><div class="in"><div class="accents" id="accents" role="group" aria-label="Accent color"></div></div></footer>
+<footer class="wrap site"><div class="in"><div class="accents" id="accents" role="group" aria-label="Accent color" aria-keyshortcuts="C" title="C: next color"></div></div></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="top25-logic.js"></script>
+<script src="ballot-logic.js"></script>
 <script src="mascot-data.js"></script>
 <script src="mascot-logic.js"></script>
 <script>
@@ -841,7 +926,7 @@ function boardView(){
   }).join('');
   return `<div class="head"><h1>Leaderboard</h1>
     <div class="seg" role="group" aria-label="Rank by"><button type="button" data-a="rank" data-m="pickem" aria-pressed="${m==='pickem'}">Rank by Pickem</button><button type="button" data-a="rank" data-m="spread" aria-pressed="${m==='spread'}">Rank by Spread</button></div></div>
-    <div class="board"><div class="bh"><span>#</span><span>Player</span><span>Pickem<em>W–L · % · GB</em></span><span>Spread<em>W–L · % · GB</em></span><span></span></div>${body}</div>`;
+    <div class="board"><div class="bh"><span>#</span><span>Player</span><span>Pickem<em>W–L · % · GB</em></span><span>Spread<em>W–L · % · GB</em></span><span></span></div>${body}</div>${confBoard()}`;
 }
 
 /* ---------- past weeks: condensed table like the sheet ---------- */
@@ -888,7 +973,7 @@ function weeksView(){
 }
 
 /* ---------- mini games and the top 25 sandbox: starting points ---------- */
-const MINI=['Predict the AP Poll','Predict the Postseason Bracket'];
+const MINI=['Predict the Postseason Bracket'];
 /* Flexoki accents: the 600 shade on paper, the 400 shade on black. */
 const ACCENTS=[['red','Red'],['orange','Orange'],['yellow','Yellow'],['green','Green'],['cyan','Cyan'],['blue','Blue'],['purple','Purple'],['magenta','Magenta']];
 const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -900,6 +985,7 @@ function applyAccent(){
   r.style.setProperty('--accent',hex);r.style.setProperty('--on-accent',onColor(hex));
   syncDots();
 }
+function setAccent(id){state.accent=id;try{localStorage.setItem('lcfl-accent',id)}catch(e){}applyAccent()}
 function syncDots(){
   const box=$('#accents');
   if(!box.children.length)box.innerHTML=ACCENTS.map(([id,name])=>`<button class="dot" type="button" data-a="accent" data-c="${id}" aria-label="${name}" title="${name}" style="--c:var(--${id})"></button>`).join('');
@@ -908,8 +994,9 @@ function syncDots(){
 function gamesView(){
   if(state.mini==='top25')return top25View();
   if(state.mini==='mascot')return mascotView();
+  if(state.mini==='ballot')return ballotView();
   const soon=MINI.map(t=>`<div class="mgr"><span class="mgt">${esc(t)}</span><span class="chip final">Soon</span></div>`).join('');
-  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button><button class="mgr" type="button" data-a="mini" data-m="mascot"><span class="mgt">Mascot match</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>`;
+  return `<div class="head"><h1>Mini games</h1></div><div class="mg"><button class="mgr" type="button" data-a="mini" data-m="top25"><span class="mgt">Top 25</span><span class="arr" aria-hidden="true"></span></button><button class="mgr" type="button" data-a="mini" data-m="ballot"><span class="mgt">Top 25 ballot</span><span class="arr" aria-hidden="true"></span></button><button class="mgr" type="button" data-a="mini" data-m="mascot"><span class="mgt">Mascot match</span><span class="arr" aria-hidden="true"></span></button>${soon}</div>`;
 }
 /* ---------- mascot match ----------
    Rules live in mascot-logic.js and the school lists in mascot-data.js. A round lives in this browser only. */
@@ -1227,7 +1314,7 @@ function tipHtml(k,lab){
 function hideTip(){const t=document.getElementById('tip');if(t)t.hidden=true}
 function showTip(el){
   const t=document.getElementById('tip');if(!t||!el||!S25.byKey[el.dataset.k])return;
-  t.innerHTML=tipHtml(el.dataset.k,el.dataset.b||'');t.hidden=false;
+  t.style.width='';t.innerHTML=tipHtml(el.dataset.k,el.dataset.b||'');t.hidden=false;
   const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8;
   const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   let x=r.right+10,y=r.top;
@@ -1297,8 +1384,305 @@ document.addEventListener('pointerup',()=>endDrag(true));
 document.addEventListener('pointercancel',()=>endDrag(false));
 (function(){const t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','tooltip');t.hidden=true;document.body.appendChild(t)})();
 
+/* ---------- poll history: shared by the Rankings tab and the ballot ---------- */
+const SP={loaded:false,loading:false,err:'',rows:[],poll:'ap',team:null,view:'chart'};
+async function pollLoad(){
+  if(SP.loaded||SP.loading)return;
+  SP.loading=true;SP.err='';render();
+  try{SP.rows=await api('get_poll_history');SP.loaded=true}
+  catch(e){SP.err=/find the function/i.test(e.message)?'Poll history is not set up yet':e.message}
+  SP.loading=false;render();
+}
+const pollsOf=k=>SP.rows.filter(r=>r.poll===k).sort((a,b)=>a.sort-b.sort);
+const gameTxt=g=>`${g.w?'W':'L'} ${g.pf}–${g.pa} ${g.loc==='A'?'at':'vs'} ${g.oppRank?'#'+g.oppRank+' ':''}${g.opp}`;
+/* One entry per team: where it stood in every poll, and how it got there. */
+function pollTeams(list){
+  const teams=new Map();
+  list.forEach((p,i)=>p.data.ranks.forEach((r,j)=>{
+    const k=kOf(r.team);
+    if(!teams.has(k))teams.set(k,{k,name:r.team,at:list.map(()=>null)});
+    teams.get(k).at[i]={rank:r.rank,row:j+1};
+  }));
+  for(const t of teams.values())list.forEach((p,i)=>{
+    const last=i?t.at[i-1]:null,prev=last&&!last.out?last:null,cur=t.at[i],games=(p.data.results&&p.data.results[t.name])||[];
+    if(cur)Object.assign(cur,{games,prev:prev?prev.rank:null});
+    else if(prev)t.at[i]={out:true,games,prev:prev.rank};
+  });
+  return [...teams.values()];
+}
+const nodeKind=x=>!x.games.length?'o':x.games[x.games.length-1].w?'w':'l';
+function moveTxt(x,first){
+  if(x.out)return 'Dropped out from #'+x.prev;
+  if(x.prev==null)return first?'':'New this week';
+  const d=x.prev-x.rank;return d===0?'No change':d>0?`Up ${d} from #${x.prev}`:`Down ${-d} from #${x.prev}`;
+}
+const noGame=i=>i===0?'First ranking':'No game';
+const NODE={w:(x,y)=>`<circle class="nd w" cx="${x}" cy="${y}" r="6"/>`,l:(x,y)=>`<path class="nd l" d="M${x} ${y-7.5}l7.5 7.5-7.5 7.5-7.5-7.5z"/>`,o:(x,y)=>`<circle class="nd o" cx="${x}" cy="${y}" r="4.5"/>`};
+function pollChart(list,teams){
+  const box=$('#app').clientWidth||900,L=74,R=150,T=30,RH=27,n=list.length;
+  const CW=Math.max(52,n>1?(box-L-R)/(n-1):0),W=L+R+CW*Math.max(0,n-1);
+  const outs=list.map(()=>0),x=i=>L+i*CW,y=r=>T+(r-.5)*RH;
+  const maxOut=Math.max(0,...list.map((_,i)=>teams.filter(t=>t.at[i]&&t.at[i].out).length)),H=T+(25+(maxOut?maxOut+.9:0))*RH+6;
+  const ty=(p,i)=>p.out?(p.y==null?(p.y=y(26.3+outs[i]++)):p.y):y(p.row);
+  let g='';
+  for(let r=1;r<=25;r++)g+=`<line class="gx" x1="${L-14}" x2="${W-R+14}" y1="${y(r)}" y2="${y(r)}"/><text class="ax" x="22" y="${y(r)+4}" text-anchor="end">${r}</text>`;
+  g+=list.map((p,i)=>`<text class="ax" x="${x(i)}" y="16" text-anchor="middle">${esc(p.label.replace('Preseason','Pre').replace('Week','Wk'))}</text>`).join('');
+  if(maxOut)g+=`<text class="ax" x="22" y="${y(26.3)+4}" text-anchor="end">Out</text>`;
+  const body=teams.map(t=>{
+    let d='',out='',pen=false,nodes='',label='';
+    t.at.forEach((p,i)=>{
+      if(!p){pen=false;return}
+      const px=x(i).toFixed(1),py=ty(p,i).toFixed(1);
+      if(p.out){const q=t.at[i-1];out+=`M${x(i-1).toFixed(1)} ${ty(q,i-1).toFixed(1)}L${px} ${py}`;pen=false;label+=`<text class="ax" x="${+px+11}" y="${+py+4}">${esc(abbr(t.name))}</text>`}
+      else{d+=(pen?'L':'M')+px+' '+py;pen=true}
+      nodes+=NODE[nodeKind(p)](+px,+py)+`<circle class="hn" data-i="${i}" cx="${px}" cy="${py}" r="13"/>`;
+      if(i===0&&!p.out)label+=`<image href="helmets/${t.k}.png" x="28" y="${+py-10}" width="25" height="20"/>`;
+      if(i===n-1&&!p.out)label+=`<image href="helmets/${t.k}.png" x="${+px+16}" y="${+py-10}" width="25" height="20"/><text class="nm" x="${+px+47}" y="${+py+4.5}">${esc(t.name)}</text>`;
+    });
+    return `<g class="tm" data-a="pollteam" data-k="${t.k}" tabindex="${t.at[n-1]&&!t.at[n-1].out?0:-1}" role="button" aria-label="${esc(t.name)}, show every week"><path class="ln" d="${d}"/>${out?`<path class="ln out" d="${out}"/>`:''}<path class="hit" d="${d}"/>${nodes}${label}</g>`;
+  }).join('');
+  return `<div class="plw" id="plw"><svg class="plot" id="plot" width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="group" aria-label="Rank of each team by week">${g}${body}</svg></div>`;
+}
+const pollTable=list=>`<div class="plw"><table class="plt"><thead><tr><th></th>${list.map(p=>`<th scope="col">${esc(p.label)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:25},(_,r)=>`<tr><th scope="row">${r+1}</th>${list.map(p=>`<td>${p.data.ranks[r]?esc(p.data.ranks[r].team):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function pollPanel(list,t){
+  if(!t)return '<p class="bnote">Pick a team to see its whole season.</p>';
+  return `<h2>${helmet(t.name,true)}<span>${esc(t.name)}</span></h2>`+t.at.map((x,i)=>{
+    const m=!x?'':x.out?'':x.prev==null?(i?'New':''):x.prev===x.rank?'=':(x.prev>x.rank?'▲ ':'▼ ')+Math.abs(x.prev-x.rank);
+    const c=!x||x.out||x.prev==null||x.prev===x.rank?'eq':x.prev>x.rank?'up':'dn';
+    const gs=x?x.games:((list[i].data.results||{})[t.name]||[]);
+    return `<div class="plr"><span class="wk">${esc(list[i].label)}</span><b>${x&&!x.out?'#'+x.rank:'NR'}</b><span class="d ${c}">${m}</span><span>${gs.length?gs.map(g=>esc(gameTxt(g))).join('<br>'):x?noGame(i):''}</span></div>`;
+  }).join('');
+}
+let PT={list:[],teams:[]};
+function pollsView(){
+  const head='<div class="head"><h1>Rankings</h1></div>';
+  if(!SP.loaded)return head+`<p class="empty">${SP.err?esc(SP.err):'Loading'}</p>`;
+  if(!SP.rows.length)return head+'<p class="empty">No polls yet</p>';
+  const has=k=>SP.rows.some(r=>r.poll===k);
+  if(!has(SP.poll))SP.poll=has('ap')?'ap':'cfp';
+  const list=pollsOf(SP.poll),teams=pollTeams(list);PT={list,teams};
+  const seg=(a,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,l,off])=>`<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}"${off?' disabled':''}>${l}</button>`).join('')}</div>`;
+  const key=(k,l)=>`<span><svg viewBox="-8 -8 16 16" class="plot" aria-hidden="true">${NODE[k](0,0)}</svg>${l}</span>`;
+  const chart=SP.view==='chart';
+  return `<div class="head"><h1>Rankings</h1>${seg('pollset',SP.poll,[['ap','AP poll',!has('ap')],['cfp','CFP',!has('cfp')]])}</div>
+    <div class="plbar">${seg('pollview',SP.view,[['chart','Chart'],['table','Table']])}${chart?`<div class="plkey">${key('w','Won')}${key('l','Lost')}${key('o','No game')}</div>`:''}</div>
+    ${chart?pollChart(list,teams)+`<div class="plteam" id="plteam">${pollPanel(list,teams.find(t=>t.k===SP.team))}</div>`:pollTable(list)}`;
+}
+function pollLight(k){
+  const s=$('#plot');if(!s)return;
+  k=k||SP.team;const on=[...s.querySelectorAll('.tm')].find(e=>e.dataset.k===k);
+  s.classList.toggle('hot',!!on);
+  s.querySelectorAll('.tm.on').forEach(e=>{if(e!==on)e.classList.remove('on')});
+  if(on)on.classList.add('on');
+}
+function pollTip(el){
+  const tm=el.closest('.tm'),t=PT.teams.find(x=>x.k===tm.dataset.k),i=+el.dataset.i,x=t&&t.at[i],tip=document.getElementById('tip');if(!x)return;
+  tip.innerHTML=`<div class="tt">${helmet(t.name,true)}<span>${esc(t.name)}</span><em>${x.out?'NR':'#'+x.rank}</em></div><div class="kv"><i>${esc(PT.list[i].label)}</i><b>${moveTxt(x,i===0)}</b></div>`
+    +(x.games.length?x.games.map(g=>`<div class="tres" style="grid-template-columns:minmax(0,1fr) auto"><span class="on">${g.loc==='A'?'at':'vs'} ${g.oppRank?'#'+g.oppRank+' ':''}${esc(g.opp)}</span><span class="wl ${g.w?'w':'l'}">${g.w?'W':'L'} ${g.pf}–${g.pa}</span></div>`).join(''):`<div class="kv"><i>${noGame(i)}</i></div>`);
+  tip.hidden=false;tip.style.width='250px';
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  let l=r.right+6;if(l+w>vw-8)l=r.left-w-6;if(l<8)l=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2));
+  let tp=r.top-10;if(l<r.right&&l+w>r.left)tp=r.bottom+8;
+  if(tp+h>vh-8)tp=l<r.right&&l+w>r.left?r.top-h-8:vh-h-8;
+  tip.style.left=l+'px';tip.style.top=Math.max(8,tp)+'px';
+}
+function pollAct(a,d,e){
+  if(a==='pollset'){SP.poll=d.v;render();pollLight();return}
+  if(a==='pollview'){SP.view=d.v;render();pollLight();return}
+  if(a==='pollteam'){
+    const node=e.target.closest('.hn');
+    SP.team=SP.team===d.k&&!node?null:d.k;pollLight();
+    $('#plteam').innerHTML=pollPanel(PT.list,PT.teams.find(t=>t.k===SP.team));
+    if(node)pollTip(node);
+  }
+}
+
+/* ---------- pick record by conference: games between two teams of the same conference ---------- */
+const CONF_SHORT={'American Athletic':'American','Mid-American':'MAC','Mountain West':'Mountain West','Conference USA':'CUSA'};
+function confBoard(){
+  const rows=(state.results||[]).filter(r=>r.away&&r.home);
+  if(!rows.length||!S25.loaded)return '';
+  const conf=t=>{const c=S25.byKey[kOf(t)];return c&&c.conf&&!/independent/i.test(c.conf)?c.conf:null};
+  const by=new Map(),mode=state.rank==='spread'?'spread':'pick';
+  for(const r of rows){
+    const c=conf(r.away);if(!c||c!==conf(r.home))continue;
+    if(!by.has(c))by.set(c,{games:new Set(),p:{}});
+    const b=by.get(c);b.games.add(r.game_id);
+    const v=r[mode];if(v!=='w'&&v!=='l')continue;
+    const s=b.p[r.player]||(b.p[r.player]={c:0,n:0});s.n++;if(v==='w')s.c++;
+  }
+  if(!by.size)return '';
+  const names=BOARD.map(p=>p.name),MIN=3;
+  const body=[...by].sort((a,b)=>b[1].games.size-a[1].games.size||a[0].localeCompare(b[0])).map(([c,b])=>{
+    const pct=n=>b.p[n]&&b.p[n].n>=MIN?b.p[n].c/b.p[n].n:-1,best=Math.max(...names.map(pct)),lead=names.filter(n=>pct(n)===best);
+    return `<tr><td>${esc(CONF_SHORT[c]||c)}<i>${b.games.size} game${b.games.size===1?'':'s'}</i></td>${names.map(n=>{const s=b.p[n];return s?`<td${best>=0&&lead.length<names.length&&lead.includes(n)?' class="top"':''}>${rec(s)}<i>${Math.round(s.c/s.n*100)}%</i></td>`:'<td>–</td>'}).join('')}</tr>`;
+  }).join('');
+  return `<div class="cfh"><h2>By conference</h2><span>${mode==='spread'?'Spread':'Pickem'} record in conference games. The best record is marked once someone has ${MIN} picks.</span></div>
+    <div class="cfw"><table class="cft"><thead><tr><th></th>${names.map(n=>`<th scope="col">${esc(lastName(n))}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+/* ---------- top 25 ballot ----------
+   Slot rules and scoring live in ballot-logic.js. Saved ballots are in the database, the one being built is on this device. */
+const SB={ready:false,saved:null,err:'',slots:BL.empty(),name:'',id:null,stash:null,likely:true,confs:[],aim:null,view:'edit',open:null,cmp:false,poll:null,del:null,busy:false};
+const BLUE=['Alabama','Georgia','Ohio State','Michigan','Texas','Oregon','Notre Dame','Penn State','LSU','Clemson','Oklahoma','Tennessee','Florida State','Miami','USC','Texas A&M','Florida','Auburn','Ole Miss','Washington','Wisconsin','Indiana'].map(t=>helmetFile(t));
+const balDate=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function balStore(){try{localStorage.setItem('lcfl-ballot',JSON.stringify({slots:SB.slots,name:SB.name,id:SB.id,stash:SB.stash}))}catch(e){}}
+async function balLoad(){
+  t25Load();pollLoad();
+  if(!SB.ready){
+    SB.ready=true;
+    try{const s=JSON.parse(localStorage.getItem('lcfl-ballot')||'null');if(s&&BL.valid(s.slots)){SB.slots=s.slots;SB.name=String(s.name||'');SB.id=s.id||null;SB.stash=s.stash&&BL.valid(s.stash.slots)?s.stash:null}}catch(e){}
+  }
+  try{SB.saved=await api('list_ballots');SB.err=''}
+  catch(e){SB.saved=[];SB.err=/find the function/i.test(e.message)?'Saving is not set up yet':e.message}
+  if(SB.id&&!SB.saved.some(b=>b.id===SB.id))SB.id=null;
+  render();
+}
+function balPool(){
+  const ap=pollsOf('ap'),last=ap[ap.length-1],likely=new Set([...BLUE,...(last?last.data.ranks.map(r=>kOf(r.team)):[]),...S25.order.slice(0,30)]);
+  const keys=S25.order.filter(k=>(!SB.likely&&!SB.confs.length)||(SB.likely&&likely.has(k))||SB.confs.includes(S25.byKey[k].conf||'Independent'));
+  return keys.sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+}
+function balHead(sub){return `<div class="back"><button class="ghost" type="button" data-a="${SB.view==='final'?'balback':'mini'}" data-m="">← ${SB.view==='final'?'Ballot':'Mini games'}</button></div><div class="head"><h1>${esc(sub)}</h1></div>`}
+function ballotView(){
+  if(!S25.loaded||SB.saved==null)return balHead('Top 25 ballot')+`<p class="empty">${S25.err?esc(S25.err):'Loading'}</p>`;
+  if(!S25.order.length)return balHead('Top 25 ballot')+'<p class="empty">Team data has not loaded yet.</p>';
+  if(SB.view==='final'){const b=SB.saved.find(x=>x.id===SB.open);if(b)return balFinal(b);SB.view='edit'}
+  const full=BL.isFull(SB.slots),n=BL.count(SB.slots),noRoom=!SB.id&&SB.saved.length>=BL.MAX_SAVED;
+  const saved=SB.saved.length?`<div class="bsaved">${SB.saved.map(b=>SB.del===b.id
+    ?`<div class="bsr"><span class="n">Delete ${esc(b.name)}?</span><button class="ghost" type="button" data-a="baldelok" data-id="${b.id}">Delete</button><button class="ghost" type="button" data-a="baldelno">Keep</button></div>`
+    :`<div class="bsr"><span class="n">${esc(b.name)}<small>${balDate(b.updated_at)}</small></span><button class="ghost" type="button" data-a="balopen" data-id="${b.id}">Open</button><button class="ghost" type="button" data-a="baldel" data-id="${b.id}">Delete</button></div>`).join('')}</div>`:'';
+  const slots=SB.slots.map((k,i)=>k
+    ?`<div class="bs full${SB.aim===i?' aim':''}" data-slot="${i}" data-bdrag="${esc(k)}" tabindex="0" role="group" aria-label="${i+1}, ${esc(nameOf(k))}. Up and down arrows move it."><span class="r">${i+1}</span>${helmet(nameOf(k),true)}<span class="t">${esc(nameOf(k))}</span><button class="x" type="button" data-a="balrm" data-i="${i}" aria-label="Remove ${esc(nameOf(k))}">×</button>${GRIP}</div>`
+    :`<div class="bs${SB.aim===i?' aim':''}" data-slot="${i}"><span class="r">${i+1}</span><button class="pickme" type="button" data-a="balaim" data-i="${i}" aria-pressed="${SB.aim===i}" aria-label="Fill slot ${i+1} next"></button></div>`).join('');
+  const confs=[...new Set(S25.order.map(k=>S25.byKey[k].conf||'Independent'))].sort((a,b)=>{const P=['SEC','Big Ten','Big 12','ACC'],r=c=>P.indexOf(c)<0?9:P.indexOf(c);return r(a)-r(b)||a.localeCompare(b)});
+  const pill=(a,v,on,l)=>`<button type="button" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
+  const used=new Set(SB.slots);
+  return balHead('Top 25 ballot')+saved+`<div class="bact"><input id="balName" aria-label="Name of this ranking" placeholder="Name this ranking" maxlength="60" value="${esc(SB.name)}">
+      <button class="btn" type="button" data-a="balpub"${full&&!noRoom&&!SB.busy?'':' disabled'}>${SB.id?'Publish changes':'Publish'}</button>
+      <button class="ghost" type="button" data-a="balclear"${n||SB.id?'':' disabled'}>${SB.id?'Start a new one':'Clear'}</button>
+      <span class="bnote">${SB.err?esc(SB.err):noRoom?'You have 3 saved rankings. Delete one to publish this.':n+' of 25'}</span></div>
+    <div class="bcols"><div class="bslots" id="bslots">${slots}</div>
+    <div class="bpool"><div class="bpills" role="group" aria-label="Show teams">${pill('ballikely','1',SB.likely,'Likely ranked')}${confs.map(c=>pill('balconf',c,SB.confs.includes(c),CONF_SHORT[c]||c.replace('FBS Independents','Independent'))).join('')}</div>
+      <div class="bteams" id="bteams">${balPool().filter(k=>!used.has(k)).map(k=>`<button class="bt1" type="button" data-a="baladd" data-k="${k}" data-bdrag="${esc(k)}">${helmet(nameOf(k),true)}<span>${esc(nameOf(k))}</span></button>`).join('')}</div></div></div>`;
+}
+function balFinal(b){
+  const keys=b.teams,ap=pollsOf('ap').slice().reverse();
+  if(!ap.some(p=>String(p.sort)===SB.poll))SB.poll=ap.length?String(ap[0].sort):null;
+  const p=SB.cmp&&ap.find(x=>String(x.sort)===SB.poll);
+  const nm={};if(p)p.data.ranks.forEach(r=>nm[kOf(r.team)]=r.team);
+  const label=k=>S25.byKey[k]?nameOf(k):nm[k]||k;
+  const bar=`<div class="bact"><button class="btn" type="button" data-a="balcopy">Copy ranking</button><button class="ghost" type="button" data-a="baledit">Edit</button>${ap.length?`<button class="ghost" type="button" data-a="balcmp" aria-pressed="${!!p}">${p?'Hide comparison':'Compare with AP poll'}</button>`:''}${p?`<select class="sel" id="balPoll" aria-label="AP poll">${ap.map(x=>`<option value="${x.sort}"${String(x.sort)===SB.poll?' selected':''}>${esc(x.label)}</option>`).join('')}</select>`:''}</div>`;
+  let body;
+  if(p){
+    const c=BL.compare(keys,Object.fromEntries(p.data.ranks.map(r=>[kOf(r.team),r.rank])));
+    const df=x=>x.diff==null?'<span class="d nr">NR</span>':x.diff===0?'<span class="d eq">=</span>':`<span class="d ${x.diff>0?'up':'dn'}">${x.diff>0?'▲':'▼'} ${Math.abs(x.diff)}</span>`;
+    body=`<div class="sum" style="margin:0 0 18px"><div><b>${c.total}</b><span>Points of 100</span></div><div><b>${c.inPoll}/25</b><span>In the poll</span></div><div><b>${c.exact}</b><span>Exact rank</span></div></div>
+      <p class="bnote">4 points for the exact rank, 3 for one spot off, 2 for two spots off, 1 for any other team in the poll.</p>
+      <div class="cmprow pts hd"><span class="n">You</span><span></span><span>Team</span><span class="c">AP</span><span class="d">Diff</span><span class="d">Pts</span></div>`
+      +c.rows.map(x=>`<div class="cmprow pts"><span class="n">${x.mine}</span>${helmet(label(x.key),true)}<span>${esc(label(x.key))}</span><span class="c">${x.theirs==null?'':x.theirs}</span>${df(x)}<span class="d">${x.pts}</span></div>`).join('')
+      +(c.left.length?'<h2 class="t25h">In the AP poll, not in yours</h2>'+c.left.map(x=>`<div class="frow"><span class="n">${x.rank}</span>${helmet(label(x.key),true)}<span>${esc(label(x.key))}</span><span></span></div>`).join(''):'');
+  }else body=keys.map((k,i)=>`<div class="frow"><span class="n">${i+1}</span>${helmet(label(k),true)}<span>${esc(label(k))}</span><span class="sub">${S25.byKey[k]?esc(CONF_SHORT[S25.byKey[k].conf]||S25.byKey[k].conf||''):''}</span></div>`).join('');
+  return balHead(b.name)+`<div class="fwrap">${bar}${body}</div>`;
+}
+/* Redraw without losing the scroll position of the team list. */
+function balDraw(){const y=$('#bteams')?$('#bteams').scrollTop:0;balStore();render();if($('#bteams'))$('#bteams').scrollTop=y}
+/* Editing a saved ranking sets an unfinished new one aside; it comes back afterwards. */
+function balNew(){const s=SB.id?SB.stash:null;SB.slots=s?s.slots:BL.empty();SB.name=s?s.name:'';SB.id=null;SB.stash=null;SB.aim=null}
+function balPut(k,i){SB.slots=BL.place(SB.slots,k,i);SB.aim=null;balDraw()}
+async function balAct(a,d){
+  if(a==='baladd'){const i=SB.aim!=null?SB.aim:BL.nextEmpty(SB.slots);if(i<0){toast('All 25 slots are full');return}balPut(d.k,i);return}
+  if(a==='balrm'){SB.slots=BL.remove(SB.slots,+d.i);balDraw();return}
+  if(a==='balaim'){SB.aim=SB.aim===+d.i?null:+d.i;balDraw();return}
+  if(a==='ballikely'){SB.likely=!SB.likely;render();return}
+  if(a==='balconf'){SB.confs=SB.confs.includes(d.v)?SB.confs.filter(c=>c!==d.v):SB.confs.concat(d.v);render();return}
+  if(a==='balclear'){balNew();balDraw();return}
+  if(a==='balback'){SB.view='edit';SB.cmp=false;render();window.scrollTo(0,0);return}
+  if(a==='balopen'){SB.open=d.id;SB.view='final';SB.cmp=false;SB.del=null;render();window.scrollTo(0,0);return}
+  if(a==='baldel'){SB.del=d.id;render();return}
+  if(a==='baldelno'){SB.del=null;render();return}
+  if(a==='balcmp'){SB.cmp=!SB.cmp;render();return}
+  const b=SB.saved.find(x=>x.id===SB.open);
+  if(a==='balcopy'&&b){copyText(BL.toText(b.teams.map(nameOf)));return}
+  if(a==='baledit'&&b){if(!SB.id&&BL.count(SB.slots))SB.stash={slots:SB.slots,name:SB.name};SB.slots=b.teams.slice();SB.name=b.name;SB.id=b.id;SB.view='edit';SB.cmp=false;SB.aim=null;balDraw();window.scrollTo(0,0);return}
+  if(SB.busy)return;
+  SB.busy=true;
+  try{
+    if(a==='baldelok'){
+      await api('delete_ballot',{p_id:d.id});
+      if(SB.id===d.id)SB.id=null;SB.del=null;SB.saved=await api('list_ballots');balStore();
+    }else if(a==='balpub'&&BL.isFull(SB.slots)){
+      const name=SB.name.trim()||'Top 25, '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      const r=await api('save_ballot',{p_id:SB.id,p_name:name,p_teams:SB.slots});
+      SB.saved=await api('list_ballots');SB.open=r.id;SB.view='final';SB.cmp=false;
+      balNew();balStore();window.scrollTo(0,0);
+    }
+  }catch(e){handleErr(e)}
+  SB.busy=false;render();
+}
+/* Dragging a helmet. A mouse can drag from anywhere on it. On a touch screen a sideways pull picks a team up from the
+   list, so up and down still scrolls, and a team already in a slot moves by its grip. */
+let BD=null;
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0||BD)return;
+  const el=e.target.closest&&e.target.closest('[data-bdrag]');if(!el||e.target.closest('.x'))return;
+  if(e.pointerType==='touch'&&el.dataset.slot!=null&&!e.target.closest('.grip'))return;
+  BD={k:el.dataset.bdrag,el,x:e.clientX,y:e.clientY,on:false,to:null,id:e.pointerId};
+});
+function balOver(){
+  const hit=document.elementFromPoint(BD.x,BD.y),s=hit&&hit.closest('.bs');
+  if(BD.over&&BD.over!==s)BD.over.classList.remove('over');
+  BD.over=s||null;BD.to=s?+s.dataset.slot:null;if(s)s.classList.add('over');
+}
+function balScroll(){
+  if(!BD||!BD.on)return;
+  const top=($('.top')||{}).offsetHeight||0,h=window.innerHeight,z=60,v=BD.y<top+z?-1:BD.y>h-z?1:0;
+  if(v){window.scrollBy(0,v*10);balOver()}
+  requestAnimationFrame(balScroll);
+}
+document.addEventListener('pointermove',e=>{
+  if(!BD||e.pointerId!==BD.id)return;
+  if(!BD.on){
+    if(Math.hypot(e.clientX-BD.x,e.clientY-BD.y)<6)return;
+    BD.on=true;BD.el.classList.add('gone');
+    const c=document.createElement('div');c.className='bclone';c.innerHTML=helmet(nameOf(BD.k));document.body.appendChild(c);BD.clone=c;
+    requestAnimationFrame(balScroll);
+  }
+  BD.x=e.clientX;BD.y=e.clientY;
+  BD.clone.style.transform=`translate(${BD.x-BD.clone.offsetWidth/2}px,${BD.y-BD.clone.offsetHeight/2}px)`;
+  balOver();
+});
+function balDrop(commit){
+  const D=BD;if(!D)return;BD=null;if(!D.on)return;
+  D.clone.remove();D.el.classList.remove('gone');if(D.over)D.over.classList.remove('over');
+  BDROP=Date.now();
+  if(commit&&D.to!=null)balPut(D.k,D.to);
+}
+let BDROP=0;
+document.addEventListener('pointerup',()=>balDrop(true));
+document.addEventListener('pointercancel',()=>balDrop(false));
+document.addEventListener('click',e=>{if(Date.now()-BDROP<80&&e.target.closest&&e.target.closest('.bcols')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('[data-bdrag]'))e.preventDefault()});
+document.addEventListener('input',e=>{if(e.target.id==='balName'){SB.name=e.target.value;balStore()}});
+document.addEventListener('change',e=>{if(e.target.id==='balPoll'){SB.poll=e.target.value;render()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&BD){balDrop(false);return}
+  const s=e.target.classList&&e.target.classList.contains('bs')&&e.target;
+  if(s&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+    e.preventDefault();const i=+s.dataset.slot,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=BL.SIZE)return;
+    SB.slots=BL.move(SB.slots,i,j);balDraw();const n=document.querySelector(`.bs[data-slot="${j}"]`);if(n)n.focus();return;
+  }
+  const t=e.target.closest&&e.target.closest('.plot .tm');
+  if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pollAct('pollteam',t.dataset,e)}
+});
+document.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse'||!e.target.closest||!$('#plot'))return;
+  const tm=e.target.closest('.plot .tm'),n=e.target.closest('.hn');
+  pollLight(tm?tm.dataset.k:null);if(n)pollTip(n);
+});
+
 /* ---------- host status: when each job last ran, and the free-tier limits ---------- */
-const JOBS=[['cards','Team data',36*3600e3,'once a day'],['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['rankings','Rankings',3*3600e3*4,'every 3 hours']];
+const JOBS=[['cards','Team data',36*3600e3,'once a day'],['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['polls','Poll history',6*3600e3*2.5,'every 6 hours'],['rankings','Rankings',3*3600e3*4,'every 3 hours']];
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago'}
 function systemPanel(){
   const st=state.host.status;
@@ -1434,13 +1818,13 @@ function render(){
   $('#signin').hidden=signed;app.hidden=!signed;$('#nav').hidden=!signed;$('#outBtn').hidden=!signed;
   $('#who').textContent=signed?state.user.name+(state.user.host?' · host':''):'';
   if(signed){
-    const tabs=[['picks','Picks'],['weeks','Weeks'],['leaderboard','Leaderboard'],['games','Mini games']];
+    const tabs=[['picks','Picks'],['weeks','Weeks'],['leaderboard','Leaderboard'],['polls','Rankings'],['games','Mini games']];
     if(state.user.host)tabs.push(['host','Host']);
     if(!tabs.some(t=>t[0]===state.tab))state.tab='picks';
     const lc=liveCount();
     $('#nav').innerHTML=tabs.map(t=>`<button class="pen" type="button" data-a="tab" data-t="${t[0]}" ${state.tab===t[0]?'aria-current="page"':''}>${t[1]}${t[0]==='picks'&&lc?'<span class="livedot" role="img" aria-label="Games in progress"></span>':''}</button>`).join('');
-    const V={picks:picksView,weeks:weeksView,leaderboard:boardView,games:gamesView,host:hostView};
-    app.innerHTML=state.tab==='picks'||state.tab==='weeks'||(state.tab==='games'&&state.mini==='top25')?V[state.tab]():`<div class="narrow">${V[state.tab]()}</div>`;
+    const V={picks:picksView,weeks:weeksView,leaderboard:boardView,polls:pollsView,games:gamesView,host:hostView};
+    app.innerHTML=state.tab==='picks'||state.tab==='weeks'||(state.tab==='games'&&(state.mini==='top25'||state.mini==='ballot'))||state.tab==='polls'?V[state.tab]():`<div class="narrow">${V[state.tab]()}</div>`;
     hideTip();
   }
   sizeHeader();
@@ -1461,6 +1845,7 @@ function signOut(msg){
   try{localStorage.removeItem('lcfl-token')}catch(e){}
   Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null,liveWeeks:[],weekId:null,ranks:{}});
   S25.loaded=false;S25.cards=[];S25.run=null;
+  SP.loaded=false;SP.rows=[];SP.team=null;Object.assign(SB,{ready:false,saved:null,slots:BL.empty(),name:'',id:null,stash:null,view:'edit',open:null,del:null});
   state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},mode:'reg',wk:0};
   FEED=[];FRIENDS=[];BOARD=[];CHAMPS=[];
   $('#codeInput').value='';$('#codeErr').textContent=msg||'';render();
@@ -1533,9 +1918,11 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,d=b.dataset;
   if(a.startsWith('t25')){t25Act(a,d);return}
   if(a.startsWith('mm')){mmAct(a,d);return}
+  if(a.startsWith('bal')){balAct(a,d);return}
+  if(a.startsWith('poll')){pollAct(a,d,e);return}
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
   if(a==='signout'){signOut();return}
-  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();return}
+  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='polls')pollLoad();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();if(d.t==='leaderboard')t25Load();return}
   if(a==='win'){
     const g=FEED.find(x=>x.id===d.g);if(!g||status(g)!=='open')return;
     const prev=state.picks[g.id]||{w:null,s:null};
@@ -1553,7 +1940,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='view'){state[d.k]=d.v;try{localStorage.setItem('lcfl-view',JSON.stringify({show:state.show}))}catch(x){}render();return}
   if(a==='pastweek'){state.pastWeek=d.w;render();return}
-  if(a==='mini'){state.mini=d.m||null;render();window.scrollTo(0,0);if(d.m==='top25')t25Load();return}
+  if(a==='mini'){state.mini=d.m||null;render();window.scrollTo(0,0);if(d.m==='top25')t25Load();if(d.m==='ballot')balLoad();return}
   if(a==='mine'){state.mineOpen=!state.mineOpen;render();return}
   if(a==='goto'){
     state.mineOpen=false;
@@ -1564,7 +1951,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='keep'){api('ack_line',{p_game:d.g}).then(refreshWeek).catch(handleErr);return}
-  if(a==='accent'){state.accent=d.c;try{localStorage.setItem('lcfl-accent',d.c)}catch(x){}applyAccent();return}
+  if(a==='accent'){setAccent(d.c);return}
   if(a==='rank'){state.rank=d.m;render();return}
   if(a==='row'){state.open={...state.open,[d.n]:!state.open[d.n]};render();return}
   if(a==='feed'){
@@ -1634,8 +2021,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&DRAG&&DRAG.on){endDrag(false);return}
   if(e.key==='Escape'&&S25.cmpOpen){S25.cmpOpen=false;render();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tc[role=button]')){e.preventDefault();e.target.click();return}
-  if(e.key.toLowerCase()!=='m'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+  const key=e.key.toLowerCase();if((key!=='m'&&key!=='c')||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(key==='c'){const i=ACCENTS.findIndex(x=>x[0]===(state.accent||'orange'));setAccent(ACCENTS[(i+1)%ACCENTS.length][0]);return}
   setTheme(state.theme==='dark'?'light':'dark');
 });
 $('#signinForm').addEventListener('submit',e=>{e.preventDefault();signIn($('#codeInput').value)});
