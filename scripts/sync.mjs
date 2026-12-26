@@ -1,10 +1,11 @@
-// Usage: node scripts/sync.mjs odds | scores | rankings | cards | polls [--dry]
+// Usage: node scripts/sync.mjs odds | scores | rankings | cards | polls | season [--dry]
 // odds:   pulls spreads from The Odds API (costs 1 credit per run) and keeps lines current until kickoff.
 // scores: pulls live scores from ESPN's public scoreboard (free) while games are on.
 // rankings: pulls the College Football Playoff ranking, or the AP poll until it is out (free).
 // cards: pulls SP+ ratings and results from collegefootballdata.com (free key) for the Top 25 builder's team cards.
 // polls: pulls every AP and playoff ranking of the season, and the games between them, for the Rankings chart.
-import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings, buildCards, buildPolls } from './lib.mjs';
+// season: wins, playoff results and the Week 1 lock for Fatal Four and the win-total draft.
+import { makeCanon, pickLine, parseEspnEvent, matchGame, scoreUpdate, parseRankings, buildCards, buildPolls, buildTeamSeasons, weekOneLock, defaultLock } from './lib.mjs';
 
 const mode = process.argv[2], dry = process.argv.includes('--dry');
 const { SUPABASE_SERVICE_KEY, ODDS_API_KEY } = process.env;
@@ -207,6 +208,42 @@ async function cards() {
   return summary;
 }
 
+async function season() {
+  const { season: cur, get } = cfbd();
+  const known = await sb('GET', '/mg_seasons?select=season,lock_at&order=season');
+  // Once a season is over (February on), open the next one.
+  if (new Date().getUTCMonth() >= 1 && known.length && !known.some(s => s.season === cur + 1) && known.some(s => s.season <= cur) && new Date().getUTCMonth() < 7) {
+    const next = { season: cur + 1, lock_at: defaultLock(cur + 1) };
+    if (dry) console.log('INSERT', next); else await sb('POST', '/mg_seasons', next);
+    known.push(next);
+  }
+  const notes = [];
+  for (const y of new Set([cur, ...known.map(s => s.season).filter(s => s > cur)])) {
+    const [regular, postseason] = await Promise.all([get(`/games?year=${y}&seasonType=regular`), get(`/games?year=${y}&seasonType=postseason`)]);
+    const row = known.find(s => s.season === y), lock = weekOneLock(y, regular);
+    if (row && lock && Date.now() < Date.parse(row.lock_at) && Date.parse(lock) !== Date.parse(row.lock_at)) {
+      if (!dry) await sb('PATCH', `/mg_seasons?season=eq.${y}`, { lock_at: lock, updated_at: new Date().toISOString() });
+      notes.push(`${y} lock moved to ${lock}`);
+    }
+    const teams = buildTeamSeasons({ season: y, regular, postseason });
+    if (!teams.length) { notes.push(`${y}: no results yet`); continue; }
+    const best = teams.slice().sort((a, b) => b.w - a.w).slice(0, 3).map(t => `${t.team} ${t.w}-${t.l}`);
+    const semis = teams.filter(t => t.semi).map(t => t.team), champ = teams.find(t => t.champ);
+    notes.push(`${y}: ${teams.length} teams, best ${best.join(', ')}, ${teams.reduce((n, t) => n + t.cfp_w, 0)} playoff wins, ${semis.length} semifinalists${champ ? `, champion ${champ.team}` : ''}`);
+    if (dry) continue;
+    const stamp = new Date().toISOString();
+    const r = await fetch(SUPABASE_URL + '/rest/v1/team_seasons?on_conflict=season,team', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(teams.map(t => ({ ...t, updated_at: stamp }))),
+    });
+    if (!r.ok) throw new Error(`POST /team_seasons ${r.status} ${(await r.text()).slice(0, 300)}`);
+  }
+  const summary = 'Season games: ' + notes.join('; ');
+  console.log(summary);
+  return summary;
+}
+
 // Each run leaves one row in sync_status so the Host tab can show when a job last ran and whether it worked.
 async function record(job, ok, detail) {
   if (dry) return;
@@ -233,4 +270,5 @@ if (mode === 'odds') {
 else if (mode === 'rankings') await run('rankings', rankings);
 else if (mode === 'cards') await run('cards', cards);
 else if (mode === 'polls') await run('polls', polls);
-else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings|cards|polls [--dry]');
+else if (mode === 'season') await run('season', season);
+else throw new Error('Usage: node scripts/sync.mjs odds|scores|rankings|cards|polls|season [--dry]');

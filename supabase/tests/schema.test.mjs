@@ -372,5 +372,76 @@ ok('rate limit after repeated failures',/Too many/.test((await rpc('login',codes
   ok('migration 013 can run on an existing database',(await rpc('list_ballots',me)).length===3&&(await rpc('season_results',me,2026)).every(x=>x.home));
 }
 
+// Fatal Four and the win-total draft
+{
+  const me=host.token,other=zt.token,Y=2027;
+  const T=Array.from({length:40},(_,i)=>'Team '+String(i).padStart(2,'0'));
+  for(const t of T)await q("insert into public.team_cards(team,data) values ($1,'{}') on conflict do nothing",[t]);
+  const J=a=>JSON.stringify(a);
+  let g=await rpc('get_season_games',me,null);
+  ok('season games start with 2027, open and empty',g.season===Y&&!g.locked&&g.fatal.length===0&&g.draft===null&&g.players.length>=4);
+  ok('a bubble needs 4 teams',/at least 4/.test(await fails('save_fatal',me,Y,'x',J(T.slice(0,3)),T[0])||''));
+  ok('a bubble needs real, different teams',/different FBS/.test(await fails('save_fatal',me,Y,'x',J([T[0],T[0],T[1],T[2]]),T[0])||'')&&/different FBS/.test(await fails('save_fatal',me,Y,'x',J([T[0],'Nope',T[1],T[2]]),T[0])||''));
+  ok('the champion comes from the bubble',/in your bubble/.test(await fails('save_fatal',me,Y,'x',J(T.slice(0,4)),T[9])||'')&&/in your bubble/.test(await fails('save_fatal',me,Y,'x',J(T.slice(0,4)),null)||''));
+  await rpc('save_fatal',me,Y,' Mine ',J(T.slice(0,5)),T[0]);
+  const at=async()=>(await rpc('get_season_games',me,Y)).fatal[0].at;
+  const t0=await at();
+  await rpc('save_fatal',me,Y,'Renamed',J(T.slice(0,5).reverse()),T[0]);
+  ok('a new name keeps the entry time',(await at())===t0);
+  await rpc('save_fatal',me,Y,'Renamed',J(T.slice(0,4)),T[1]);
+  ok('new teams move the entry time',(await at())>t0);
+  await rpc('save_fatal',other,Y,'Theirs',J(T.slice(2,8)),T[3]);
+  g=await rpc('get_season_games',me,Y);
+  const them=g.fatal.find(f=>!f.teams);
+  ok('before the lock others only show that they are in',g.fatal.length===2&&!!them&&Object.keys(them).join()==='player');
+  ok('every save is logged',(await q('select count(*)::int as n from public.fatal_log'))[0].n===4);
+  // draft
+  ok('only the host starts the draft',/Host only/.test(await fails('host_start_draft',other,Y)||''));
+  ok('no picks before the draft',/not started/.test(await fails('draft_pick',me,Y,0,T[0])||''));
+  await rpc('host_start_draft',me,Y);
+  ok('a draft starts once',/already started/.test(await fails('host_start_draft',me,Y)||''));
+  g=await rpc('get_season_games',me,Y);
+  const ord=g.draft.order,k=ord.length;
+  ok('everyone is in the order once',new Set(ord).size===k&&k===g.players.length);
+  // sign each player in directly, whatever their code is by now
+  const tok={};
+  for(const n of ord)tok[n]=(await q("insert into public.sessions(player_id) select id from public.players where name=$1 returning token",[n]))[0].token;
+  ok('out of turn is refused',/not your turn/.test(await fails('draft_pick',tok[ord[1]],Y,0,T[0])||''));
+  ok('an unknown team is refused',/Not an FBS/.test(await fails('draft_pick',tok[ord[0]],Y,0,'Nope')||''));
+  const seq=[...ord,...ord.slice().reverse(),...ord];
+  for(let i=0;i<seq.length;i++)await rpc('draft_pick',tok[seq[i]],Y,i,T[i]);
+  g=await rpc('get_season_games',me,Y);
+  ok('picks snake back and forth',g.draft.picks.map(p=>p.player).join()===seq.join());
+  const nx=ord[k-1];
+  ok('a taken team is refused',/taken/.test(await fails('draft_pick',tok[nx],Y,seq.length,T[0])||''));
+  ok('a double tap at the turn does not use the second pick',/already in/.test(await fails('draft_pick',tok[nx],Y,seq.length-1,T[21])||''));
+  await rpc('draft_pick',tok[nx],Y,seq.length,T[20]);
+  ok('undo is for the host and the pick they saw',/Host only/.test(await fails('host_undo_draft',other,Y,seq.length+1)||'')&&/moved on/.test(await fails('host_undo_draft',me,Y,3)||''));
+  await rpc('host_undo_draft',me,Y,seq.length+1);
+  ok('undo takes back one pick',(await rpc('get_season_games',me,Y)).draft.picks.length===seq.length);
+  // the lock
+  await q("update public.mg_seasons set lock_at=now()-interval '1 minute' where season=2027");
+  ok('no bubble changes after the lock',/locked/.test(await fails('save_fatal',me,Y,'x',J(T.slice(0,4)),T[0])||''));
+  g=await rpc('get_season_games',me,Y);
+  ok('bubbles show after the lock',g.locked&&g.fatal.every(f=>f.teams.length>=4));
+  for(let i=seq.length;i<k*8;i++){const r=Math.floor(i/k),j=i%k;await rpc('draft_pick',tok[ord[r%2?k-1-j:j]],Y,i,T[i])}
+  ok('a running draft can finish after the lock, with 8 teams each',/over/.test(await fails('draft_pick',tok[ord[0]],Y,k*8,T[39])||''));
+  for(let i=k*8;i>=0;i--)await rpc('host_undo_draft',me,Y,i);
+  ok('undoing everything cancels the draft',(await rpc('get_season_games',me,Y)).draft===null);
+  ok('a draft cannot start after the lock',/already started/.test(await fails('host_start_draft',me,Y)||''));
+  await db.exec('set role anon');
+  for(const t of ['mg_seasons','team_seasons','fatal_entries','fatal_log','drafts','draft_picks']){let e0=null;try{await q('select * from public.'+t)}catch(e){e0=e.message}ok('anon cannot read '+t,/permission denied/.test(e0||''))}
+  ok('anon can call the season games functions',!!(await rpc('get_season_games',me,null)).season);
+  await db.exec('reset role');
+  const mig=fs.readFileSync(new URL('../migrations/014_fatal_four_draft.sql',import.meta.url),'utf8');
+  await db.exec(mig);await db.exec(mig);
+  ok('migration 014 can run again and keeps the entries',(await rpc('get_season_games',me,Y)).fatal.length===2);
+  // and on a database that has never had these tables
+  await db.exec('drop table public.draft_picks,public.drafts,public.fatal_log,public.fatal_entries,public.team_seasons,public.mg_seasons cascade; drop function public.get_season_games(uuid,int),public.save_fatal(uuid,int,text,jsonb,text),public.host_start_draft(uuid,int),public.draft_pick(uuid,int,int,text),public.host_undo_draft(uuid,int,int)');
+  await db.exec(mig);
+  g=await rpc('get_season_games',me,null);
+  ok('migration 014 sets everything up from scratch',g.season===Y&&g.lock_at.startsWith('2027-09-02T16:00'),g.lock_at);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

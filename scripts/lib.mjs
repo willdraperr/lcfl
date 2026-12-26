@@ -266,3 +266,59 @@ export function buildPolls({ weeks, games }) {
   }
   return out;
 }
+
+// ---------- season-long mini games (Fatal Four and the win-total draft) ----------
+
+// Labor Day is the first Monday of September.
+const laborDay = y => { const d = new Date(Date.UTC(y, 8, 1)); d.setUTCDate(1 + (8 - d.getUTCDay()) % 7); return d.getTime(); };
+// Thursday noon Eastern before Labor Day: a stand-in lock until the schedule is out.
+export const defaultLock = y => new Date(laborDay(y) - 4 * 86400e3 + 16 * 3600e3).toISOString();
+const isFbs = g => g.homeClassification === 'fbs' || g.awayClassification === 'fbs';
+
+// First kickoff of Week 1: the first game with an FBS team from the Wednesday before Labor Day on, so Week 0 is
+// left out. Null until the schedule has one.
+export function weekOneLock(season, games) {
+  const from = laborDay(season) - 5 * 86400e3 + 4 * 3600e3, to = laborDay(season) + 2 * 86400e3;
+  const t = games.filter(isFbs).map(g => Date.parse(g.startDate)).filter(x => x >= from && x < to);
+  return t.length ? new Date(Math.min(...t)).toISOString() : null;
+}
+
+// A conference title game: named so in the notes or, with no note, a conference game on the first weekend of
+// December or later. Those are not regular-season wins here.
+export function isTitleGame(g) {
+  if (g.notes) return /championship/i.test(g.notes);
+  const d = new Date(g.startDate), y = d.getUTCFullYear(), dec1 = new Date(Date.UTC(y, 11, 1)).getUTCDay();
+  const friday = Date.UTC(y, 11, 1 + (5 - dec1 + 7) % 7, 5);
+  return !!g.conferenceGame && d.getUTCMonth() === 11 && d.getTime() >= friday;
+}
+
+// One row per FBS team that has played: regular-season record, playoff wins, semifinalist, champion.
+export function buildTeamSeasons({ season, regular, postseason }) {
+  const rows = new Map();
+  const row = (g, side) => {
+    if (g[side + 'Classification'] !== 'fbs' || !g[side + 'Team']) return null;
+    const t = g[side + 'Team'];
+    if (!rows.has(t)) rows.set(t, { season, team: t, w: 0, l: 0, cfp_w: 0, semi: false, champ: false });
+    return rows.get(t);
+  };
+  const done = g => g.completed && g.homePoints != null && g.awayPoints != null && g.homePoints !== g.awayPoints;
+  for (const g of regular) {
+    if (!done(g) || isTitleGame(g)) continue;
+    const h = row(g, 'home'), a = row(g, 'away'), hw = g.homePoints > g.awayPoints;
+    if (h) h[hw ? 'w' : 'l']++;
+    if (a) a[hw ? 'l' : 'w']++;
+  }
+  for (const g of postseason) {
+    const round = g.playoff && g.playoff.round;
+    if (!round) continue;
+    const h = row(g, 'home'), a = row(g, 'away');
+    if (round === 'semifinal') { if (h) h.semi = true; if (a) a.semi = true; }
+    if (!done(g)) continue;
+    const win = g.homePoints > g.awayPoints ? h : a;
+    if (!win) continue;
+    win.cfp_w++;
+    if (round === 'quarterfinal') win.semi = true;
+    if (round === 'championship') win.champ = true;
+  }
+  return [...rows.values()].sort((x, y) => x.team.localeCompare(y.team));
+}

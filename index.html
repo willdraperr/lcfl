@@ -570,6 +570,52 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .plt thead th{color:var(--muted)}
 .plt tbody th{position:sticky;left:0;background:var(--bg);color:var(--muted);text-align:right}
 
+/* Fatal Four and the win-total draft */
+.sgintro{max-width:660px;text-wrap:balance;margin:0 0 16px;font:600 17px/1.4 var(--serif)}
+.sgrules{max-width:660px;margin:0 0 20px;font:500 14px/1.5 var(--sans)}
+.sgrules summary{cursor:pointer;font:700 13px var(--sans);color:var(--muted)}
+.sgrules ul{margin:8px 0 0;padding-left:18px}
+.sgwho{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 20px;font:700 14px var(--sans)}
+.sgwho span{color:var(--muted)}
+.sgwho .in{color:var(--fg)}
+.sgwho .in::after{content:' ✓';color:var(--green)}
+.sg .bt1,.sg .bs.full{cursor:default}
+.sg button.bt1{cursor:pointer}
+.sg .bs .crown{flex:none;align-self:stretch;width:40px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--ui3);cursor:pointer}
+.sg .bs .crown:hover{color:var(--muted)}
+.sg .bs .crown[aria-pressed="true"],.sgh .crown{color:var(--accent)}
+.crown svg{width:20px;height:20px;fill:currentColor;display:block}
+.sgrow{padding:16px 0;border-top:1.5px solid var(--ui3)}
+.sgrow:last-child{border-bottom:1.5px solid var(--ui3)}
+.sgrow header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.sgrow header b{font:900 22px/1.1 var(--serif)}
+.sgrow header .pl{min-width:22px;color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
+.sgrow header small{font:600 14px var(--sans);color:var(--muted)}
+.sgrow .chip{align-self:center}
+.sgrow .chip.win{--st:var(--green)}.sgrow .chip.pop{--st:var(--red)}
+.sghs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sgh{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;padding:7px 3px;border:1.5px solid transparent;border-radius:6px;font:600 11.5px/1.15 var(--sans);text-align:center}
+.sgh small{font:600 11.5px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.sgh.hit{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.sgh.out{opacity:.45}
+.sgh .crown{position:absolute;top:2px;right:4px}.sgh .crown svg{width:16px;height:16px}
+.sgmiss{margin:10px 0 0;font:600 13px var(--sans);color:var(--red)}
+.clock{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 20px;padding:14px 16px;border:1.5px solid var(--ui3);border-radius:6px;background:var(--bg2)}
+.clock b{font:900 22px/1.15 var(--serif)}
+.clock span{font:600 14px var(--sans);color:var(--muted)}
+.clock .grow{flex:1 1 auto}
+.clock.me{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg2))}
+.dbar{position:sticky;top:calc(var(--hh,96px) + 8px);z-index:5}
+.dboard{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;margin:0 0 26px}
+.dboard th{font:900 15px var(--serif);padding:4px 2px;overflow:hidden;text-overflow:ellipsis}
+.dboard th:first-child,.dboard td:first-child{width:24px;font:700 12px var(--sans);color:var(--muted);text-align:center;border:0;background:none}
+.dboard td{height:68px;padding:4px 2px;border:1.5px dashed var(--ui3);border-radius:6px;text-align:center;vertical-align:middle;font:600 11.5px/1.15 var(--sans);overflow-wrap:anywhere}
+.dboard td .helmet{display:block;margin:0 auto 3px}
+.dboard td.full{border-style:solid;background:var(--bg2)}
+.dboard td.now{border:2px solid var(--accent);color:var(--fg);font-weight:700}
+.dpool .bteams{position:static;max-height:none;overflow:visible}
+.dpool .bt1[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+@media (max-width:640px){.sg .bs .crown{width:32px}.dpool .bteams{grid-template-columns:repeat(4,minmax(0,1fr))}.dboard{border-spacing:3px}.sgh{width:74px}.clock{padding:12px}.clock b{font-size:19px}}
 /* top 25 ballot: slots on the left, helmets to drag in on the right */
 .bsaved{margin-bottom:26px;max-width:640px}
 .bsr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:9px 0;border-top:1.5px solid var(--ui3)}
@@ -646,6 +692,7 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 
 <script src="top25-logic.js"></script>
 <script src="ballot-logic.js"></script>
+<script src="season-logic.js"></script>
 <script src="mascot-data.js"></script>
 <script src="coach-data.js"></script>
 <script src="mascot-logic.js"></script>
@@ -1001,8 +1048,10 @@ function gamesView(){
   if(state.mini==='top25')return top25View();
   if(QUIZ[state.mini]){SM=QUIZ[state.mini];return quizView()}
   if(state.mini==='ballot')return ballotView();
+  if(state.mini==='fatal')return fatalView();
+  if(state.mini==='draft')return draftView();
   const soon=MINI.map(t=>`<div class="mgr"><span class="mgt">${esc(t)}</span><span class="chip final">Soon</span></div>`).join('');
-  const list=[['top25','Top 25'],['ballot','Top 25 ballot'],['mascot','Mascot match'],['coach','Coach match']];
+  const list=[['top25','Top 25'],['ballot','Top 25 ballot'],['mascot','Mascot match'],['coach','Coach match'],['fatal','Fatal Four'],['draft','Win-total draft']];
   return `<div class="head"><h1>Mini games</h1></div><div class="mg">${list.map(([m,t])=>`<button class="mgr" type="button" data-a="mini" data-m="${m}"><span class="mgt">${t}</span><span class="arr" aria-hidden="true"></span></button>`).join('')}${soon}</div>`;
 }
 /* ---------- mascot match and coach match ----------
@@ -1559,12 +1608,18 @@ async function balLoad(){
   if(SB.id&&!SB.saved.some(b=>b.id===SB.id))SB.id=null;
   render();
 }
-function balPool(){
+function balPool(o=SB){
   const ap=pollsOf('ap'),last=ap[ap.length-1],likely=new Set([...BLUE,...(last?last.data.ranks.map(r=>kOf(r.team)):[]),...S25.order.slice(0,30)]);
-  const keys=S25.order.filter(k=>(!SB.likely&&!SB.confs.length)||(SB.likely&&likely.has(k))||SB.confs.includes(S25.byKey[k].conf||'Independent'));
+  const keys=S25.order.filter(k=>(!o.likely&&!o.confs.length)||(o.likely&&likely.has(k))||o.confs.includes(S25.byKey[k].conf||'Independent'));
   return keys.sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
 }
 function balHead(sub){return `<div class="back"><button class="ghost" type="button" data-a="${SB.view==='final'?'balback':'mini'}" data-m="">← ${SB.view==='final'?'Ballot':'Mini games'}</button></div><div class="head"><h1>${esc(sub)}</h1></div>`}
+/* The Likely ranked and conference pills over a list of teams. o holds what is on, pre names the actions. */
+function poolPills(o,pre){
+  const confs=[...new Set(S25.order.map(k=>S25.byKey[k].conf||'Independent'))].sort((a,b)=>{const P=['SEC','Big Ten','Big 12','ACC'],r=c=>P.indexOf(c)<0?9:P.indexOf(c);return r(a)-r(b)||a.localeCompare(b)});
+  const pill=(a,v,on,l)=>`<button type="button" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
+  return `<div class="bpills" role="group" aria-label="Show teams">${pill(pre+'likely','1',o.likely,'Likely ranked')}${confs.map(c=>pill(pre+'conf',c,o.confs.includes(c),CONF_SHORT[c]||c.replace('FBS Independents','Independent'))).join('')}</div>`;
+}
 /* ghost is the team being dragged, drawn where it would land. */
 function slotsHtml(slots,ghost){
   return slots.map((k,i)=>k
@@ -1584,14 +1639,12 @@ function ballotView(){
   const saved=SB.saved.length?`<div class="bsaved">${SB.saved.map(b=>SB.del===b.id
     ?`<div class="bsr"><span class="n">Delete ${esc(b.name)}?</span><button class="ghost" type="button" data-a="baldelok" data-id="${b.id}">Delete</button><button class="ghost" type="button" data-a="baldelno">Keep</button></div>`
     :`<div class="bsr"><span class="n">${esc(b.name)}<small>${balDate(b.updated_at)}</small></span><button class="ghost" type="button" data-a="balopen" data-id="${b.id}">Open</button><button class="ghost" type="button" data-a="baldel" data-id="${b.id}">Delete</button></div>`).join('')}</div>`:'';
-  const confs=[...new Set(S25.order.map(k=>S25.byKey[k].conf||'Independent'))].sort((a,b)=>{const P=['SEC','Big Ten','Big 12','ACC'],r=c=>P.indexOf(c)<0?9:P.indexOf(c);return r(a)-r(b)||a.localeCompare(b)});
-  const pill=(a,v,on,l)=>`<button type="button" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
   return balHead('Top 25 ballot')+saved+`<div class="bact"><input id="balName" aria-label="Name of this ranking" placeholder="Name this ranking" maxlength="60" value="${esc(SB.name)}">
       <button class="btn" type="button" data-a="balpub"${full&&!noRoom&&!SB.busy?'':' disabled'}>${SB.id?'Publish changes':'Publish'}</button>
       <button class="ghost" type="button" data-a="balclear"${n||SB.id?'':' disabled'}>${SB.id?'Start a new one':'Clear'}</button>
       <span class="bnote">${SB.err?esc(SB.err):noRoom?'You have 3 saved rankings. Delete one to publish this.':n+' of 25'}</span></div>
     <div class="bcols"><div class="bslots" id="bslots">${slotsHtml(SB.slots)}</div>
-    <div class="bpool"><div class="bpills" role="group" aria-label="Show teams">${pill('ballikely','1',SB.likely,'Likely ranked')}${confs.map(c=>pill('balconf',c,SB.confs.includes(c),CONF_SHORT[c]||c.replace('FBS Independents','Independent'))).join('')}</div>
+    <div class="bpool">${poolPills(SB,'bal')}
       <div class="bteams" id="bteams">${teamsHtml(SB.slots)}</div></div></div>`;
 }
 function balFinal(b){
@@ -1751,8 +1804,146 @@ document.addEventListener('pointerover',e=>{
   pollLight(tm?tm.dataset.k:null);if(n&&(!SP.team||tm.dataset.k===SP.team))pollTip(n);
 });
 
+/* ---------- season games: Fatal Four and the win-total draft ----------
+   Standings rules live in season-logic.js. The database checks every save, hides bubbles until the lock and keeps the turn order.
+   Teams go by their full name here, as they do in the database. */
+const sgStart=()=>({data:null,err:'',season:null,busy:false,likely:true,confs:[],teams:[],champ:null,name:'',dirty:false,sel:null,undo:false});
+const SGS=sgStart();
+const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.6 4L12 4l4.4 7L21 7l-1.8 11H4.8z"/></svg>';
+function sgReset(){Object.assign(SGS,sgStart())}
+function sgStore(){try{if(SGS.dirty)localStorage.setItem('lcfl-ff',JSON.stringify({who:state.user.name,season:SGS.data.season,teams:SGS.teams,champ:SGS.champ,name:SGS.name}));else localStorage.removeItem('lcfl-ff')}catch(e){}}
+const sgMine=()=>SGS.data.fatal.find(f=>f.player===state.user.name);
+/* Put the saved bubble in the builder, or the unsaved one left on this device. */
+function sgFill(){
+  const m=sgMine();let s=null;
+  try{s=JSON.parse(localStorage.getItem('lcfl-ff')||'null')}catch(e){}
+  const keep=s&&s.who===state.user.name&&s.season===SGS.data.season&&Array.isArray(s.teams)&&!SGS.data.locked;
+  const v=keep?s:m?{teams:m.teams,champ:m.champion,name:m.name}:{teams:[],champ:null,name:''};
+  Object.assign(SGS,{teams:v.teams.map(String),champ:v.champ||null,name:String(v.name||''),dirty:!!keep});
+}
+async function sgFetch(){
+  try{SGS.data=await api('get_season_games',{p_season:SGS.season});SGS.err=''}
+  catch(e){if(/Not signed in/.test(e.message)){handleErr(e);return false}SGS.err=/find the function/i.test(e.message)?'This game is not set up yet':e.message;return false}
+  return true;
+}
+async function sgLoad(){
+  t25Load();pollLoad();
+  const ok=await sgFetch();if(!state.user)return;
+  if(ok&&!SGS.dirty)sgFill();
+  sgDraw();
+}
+/* Redraw, keeping the keyboard focus and the scroll position of the team list. */
+function sgDraw(){
+  if(state.tab!=='games'||!['fatal','draft'].includes(state.mini))return;
+  const f=document.activeElement,key=f&&f.dataset&&f.dataset.a?[f.dataset.a,f.dataset.k||f.dataset.v||'']:null,list=$('#bteams'),top=list?list.scrollTop:0;
+  render();
+  const now=$('#bteams');if(now)now.scrollTop=top;
+  if(key){const el=[...document.querySelectorAll(`#app [data-a="${key[0]}"]`)].find(x=>(x.dataset.k||x.dataset.v||'')===key[1]);if(el)el.focus({preventScroll:true})}
+}
+function sgHead(title){
+  const d=SGS.data,pick=d&&d.seasons.length>1?`<select class="sel" id="sgSeason" aria-label="Season">${d.seasons.map(y=>`<option value="${y}" ${y===d.season?'selected':''}>${y}</option>`).join('')}</select>`:'';
+  const at=d&&new Date(d.lock_at),soon=d&&at-Date.now()<14*864e5;
+  const when=!d?'':d.locked?`${d.season} season`:`${d.season} season · ${state.mini==='draft'?'Start before':'Locks at'} the first Week 1 kickoff, ${at.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',...(soon?{hour:'numeric',minute:'2-digit'}:{})})}`;
+  return `<div class="back"><button class="ghost" type="button" data-a="mini" data-m="">← Mini games</button></div><div class="head"><div><h1>${title}</h1><div class="t25sub">${when}</div></div><div class="mpick">${pick}</div></div>`;
+}
+const sgWait=title=>`${sgHead(title)}<p class="empty">${esc(SGS.err||S25.err||'Loading')}</p>`;
+const sgPool=used=>balPool(SGS).map(nameOf).filter(t=>!used.has(t));
+const sgHelmet=(t,cls,extra,crown)=>`<div class="sgh${cls}">${helmet(t,true)}<span>${esc(t)}</span>${extra||''}${crown?`<span class="crown" role="img" aria-label="Champion pick">${CROWN}</span>`:''}</div>`;
+
+const FATAL_RULES=`<details class="sgrules"><summary>Rules</summary><ul><li>Pick at least 4 teams. There is no maximum, but the smallest bubble that survives wins.</li><li>If your bubble is missing any of the four playoff semifinalists, it pops.</li><li>Pick a national champion from your bubble. It only breaks ties between the smallest survivors. If that doesn't settle it, they share the win.</li><li>Change anything until the lock. Nobody sees your bubble before then.</li><li>If everyone survives, the biggest bubble loses. If everyone pops, nobody wins.</li></ul></details>`;
+function fatalView(){
+  const d=SGS.data;
+  if(!d||!S25.loaded)return `<div class="sg">${sgWait('Fatal Four')}</div>`;
+  return `<div class="sg">${sgHead('Fatal Four')}<p class="sgintro">Pick the fewest teams that will contain all four playoff semifinalists.</p>${FATAL_RULES}${d.locked?fatalTable(d):fatalBuild(d)}</div>`;
+}
+function fatalBuild(d){
+  const n=SGS.teams.length,saved=!!sgMine(),inn=new Set(d.fatal.map(f=>f.player));
+  const note=SGS.err?SGS.err:n<SG.MIN?`${n} of at least ${SG.MIN} teams`:!SGS.champ?'Tap a crown to pick your champion':SGS.dirty?`${n} teams · Not saved yet`:`${n} teams · Saved`;
+  const rows=SGS.teams.map((t,i)=>`<div class="bs full"><span class="r">${i+1}</span>${helmet(t,true)}<span class="t">${esc(t)}</span><button class="crown" type="button" data-a="sgcrown" data-k="${esc(t)}" aria-pressed="${SGS.champ===t}" aria-label="${esc(t)} wins the title" title="Champion">${CROWN}</button><button class="x" type="button" data-a="sgrm" data-k="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></div>`).join('')
+    +Array.from({length:Math.max(0,SG.MIN-n)},(_,i)=>`<div class="bs"><span class="r">${n+i+1}</span></div>`).join('');
+  return `<div class="sgwho">${d.players.map(p=>`<span class="${inn.has(p)?'in':''}">${esc(p)}</span>`).join('')}</div>
+    <div class="bact"><input id="sgName" aria-label="Name of your bubble" placeholder="Name your bubble" maxlength="40" value="${esc(SGS.name)}">
+      <button class="btn" type="button" data-a="sgsave"${n>=SG.MIN&&SGS.champ&&SGS.dirty&&!SGS.busy?'':' disabled'}>${saved?'Save changes':'Save bubble'}</button>
+      ${SGS.dirty&&saved?'<button class="ghost" type="button" data-a="sgrevert">Undo changes</button>':''}
+      <span class="bnote" id="sgNote" role="status">${esc(note)}</span></div>
+    <div class="bcols"><div class="bslots">${rows}</div><div class="bpool">${poolPills(SGS,'sg')}<div class="bteams" id="bteams">${sgPool(new Set(SGS.teams)).map(t=>`<button class="bt1" type="button" data-a="sgadd" data-k="${esc(t)}">${helmet(t,true)}<span>${esc(t)}</span></button>`).join('')}</div></div></div>`;
+}
+function fatalTable(d){
+  const r=SG.fatal(d.fatal,d.teams),out=d.players.filter(p=>!d.fatal.some(f=>f.player===p)),hit=new Set(r.semis);
+  if(!r.rows.length)return '<p class="empty">Nobody entered this season.</p>';
+  const say=r.everyonePopped?'Everyone popped. Nobody wins.':r.winners.length?`${r.winners.join(' and ')} ${r.winners.length>1?'share the win':'wins'}.`:r.phase==='tied'?`${r.tied.join(' and ')} are tied. The title game decides it.`:r.semis.length?`${r.semis.length} of 4 semifinalists are in.`:'Bubbles are locked. The semifinalists decide who survives.';
+  return `<div class="clock"><b>${esc(say)}</b></div>`+r.rows.map(e=>{
+    const tag=e.winner?['win','Winner']:e.popped?['pop','Popped']:e.loser?['pop','Biggest bubble']:r.phase==='waiting'?['final','Alive']:['win','Survived'];
+    return `<section class="sgrow"><header><b>${esc(e.player)}</b><small>${esc(e.name)} · ${e.size} teams</small><span class="chip ${tag[0]}">${tag[1]}</span></header><div class="sghs">${e.teams.map(t=>sgHelmet(t,hit.has(t)?' hit':r.semis.length>=4?' out':'','',t===e.champion)).join('')}</div>${e.missed.length?`<p class="sgmiss">Missed ${esc(e.missed.join(', '))}</p>`:''}</section>`;
+  }).join('')+(out.length?`<p class="bnote">No bubble: ${esc(out.join(', '))}</p>`:'');
+}
+
+function draftView(){
+  const d=SGS.data;
+  if(!d||!S25.loaded)return `<div class="sg">${sgWait('Win-total draft')}</div>`;
+  const D=d.draft,host=state.user.host,intro=`<p class="sgintro">Draft 8 teams each. A regular-season win is worth 1 point and a playoff win is worth 2.</p>`;
+  if(!D)return `<div class="sg">${sgHead('Win-total draft')}${intro}<div class="clock"><b>${d.locked?'There was no draft this season.':'The draft has not started.'}</b>${d.locked?'':host?`<span class="grow">Starting it draws a random order. After that, each of you picks when it's your turn.</span><button class="btn" type="button" data-a="sgstart"${SGS.busy?' disabled':''}>Start the draft</button>`:'<span>The host starts it, which draws a random order.</span>'}</div></div>`;
+  const me=state.user.name,n=D.picks.length,total=D.order.length*D.rounds,who=SG.onClock(D.order,n,D.rounds),mine=who===me,wait=SG.until(D.order,n,D.rounds,me);
+  const undo=!host||(!who&&d.teams.length)?'':SGS.undo?`<span>${n?`Take back ${esc(D.picks[n-1].team)}?`:'Cancel the draft?'}</span><button class="ghost" type="button" data-a="sgundook">Yes</button><button class="ghost" type="button" data-a="sgundono">No</button>`:`<button class="ghost" type="button" data-a="sgundo">${n?'Undo last pick':'Cancel draft'}</button>`;
+  const sel=mine&&SGS.sel&&!D.picks.some(p=>p.team===SGS.sel)?SGS.sel:null;
+  const bar=who?`<div class="clock dbar${mine?' me':''}" role="status"><b>${mine?(sel?`Draft ${esc(sel)}?`:"You're up"):`${esc(who)} is picking`}</b><span class="grow">Round ${Math.floor(n/D.order.length)+1}, pick ${n+1} of ${total}${!mine&&wait!=null?` · You pick ${wait===1?'next':`in ${wait} picks`}`:mine&&!sel?' · Choose a team below':''}</span>${sel?`<button class="btn" type="button" data-a="sgpick"${SGS.busy?' disabled':''}>Draft ${esc(sel)}</button><button class="ghost" type="button" data-a="sgunsel">Cancel</button>`:undo}</div>`:'';
+  const r=SG.draft(D.order,D.picks,d.teams),win=r.rows.filter(x=>x.winner).map(x=>x.player);
+  const table=who&&!r.started?'':`${win.length?`<div class="clock"><b>${esc(win.join(' and '))} ${win.length>1?'share the win':'wins'}.</b></div>`:''}${r.rows.map(x=>`<section class="sgrow"><header><b class="pl">${x.place}</b><b>${esc(x.player)}</b><small>${x.pts} ${x.pts===1?'point':'points'} · ${x.w} ${x.w===1?'win':'wins'}${x.cfp_w?`, ${x.cfp_w} in the playoff`:''}</small>${x.winner?'<span class="chip win">Winner</span>':''}</header><div class="sghs">${x.teams.map(t=>sgHelmet(t.team,'',`<small>${t.w}–${t.l}${t.cfp_w?` +${t.cfp_w*SG.CFP}`:''}</small>`)).join('')}</div></section>`).join('')}`;
+  const col=(i,p)=>{const k=D.order.length,m=i*k+(i%2?k-1-p:p),x=D.picks[m];return x?`<td class="full">${helmet(x.team,true)}${esc(x.team)}</td>`:`<td class="${m===n?'now':''}">${m===n?'Picking':''}</td>`};
+  const board=`<table class="dboard"><thead><tr><td></td>${D.order.map(p=>`<th scope="col">${esc(lastName(p))}</th>`).join('')}</tr></thead><tbody>${Array.from({length:D.rounds},(_,i)=>`<tr><td>${i+1}</td>${D.order.map((p,j)=>col(i,j)).join('')}</tr>`).join('')}</tbody></table>`;
+  const pool=who?`<h2 class="t25h">Teams left</h2><div class="dpool">${poolPills(SGS,'sg')}<div class="bteams">${sgPool(new Set(D.picks.map(p=>p.team))).map(t=>mine?`<button class="bt1" type="button" data-a="sgsel" data-k="${esc(t)}" aria-pressed="${sel===t}">${helmet(t,true)}<span>${esc(t)}</span></button>`:`<div class="bt1">${helmet(t,true)}<span>${esc(t)}</span></div>`).join('')}</div></div>`:'';
+  return `<div class="sg">${sgHead('Win-total draft')}${intro}${bar}${table}${who?'':'<h2 class="t25h">Draft board</h2>'}${board}${pool}${who?'':undo?`<div class="t25bar">${undo}</div>`:''}</div>`;
+}
+/* One write at a time. Whatever happens, show what the database now has. */
+async function sgSend(fn,args,done){
+  if(SGS.busy)return;
+  SGS.busy=true;sgDraw();let ok=false;
+  try{await api(fn,{p_season:SGS.data.season,...args});ok=true}catch(e){handleErr(e)}
+  if(!state.user)return;
+  if(ok&&done)done();
+  await sgFetch();SGS.busy=false;sgDraw();
+}
+async function sgAct(a,d){
+  const change=()=>{SGS.dirty=true;sgStore();sgDraw()};
+  switch(a){
+    case 'sglikely':SGS.likely=!SGS.likely;sgDraw();break;
+    case 'sgconf':SGS.confs=SGS.confs.includes(d.v)?SGS.confs.filter(c=>c!==d.v):SGS.confs.concat(d.v);sgDraw();break;
+    case 'sgadd':if(!SGS.teams.includes(d.k)){SGS.teams=SGS.teams.concat(d.k);change()}break;
+    case 'sgrm':SGS.teams=SGS.teams.filter(t=>t!==d.k);if(SGS.champ===d.k)SGS.champ=null;change();break;
+    case 'sgcrown':SGS.champ=SGS.champ===d.k?null:d.k;change();break;
+    case 'sgrevert':SGS.dirty=false;sgStore();sgFill();sgDraw();break;
+    case 'sgsave':{
+      const sent=JSON.stringify([SGS.name,SGS.teams,SGS.champ]);
+      await sgSend('save_fatal',{p_name:SGS.name,p_teams:SGS.teams,p_champion:SGS.champ},()=>{if(JSON.stringify([SGS.name,SGS.teams,SGS.champ])===sent){SGS.dirty=false;sgStore()}toast('Bubble saved')});
+      break;
+    }
+    case 'sgstart':await sgSend('host_start_draft',{});break;
+    case 'sgsel':SGS.sel=SGS.sel===d.k?null:d.k;sgDraw();break;
+    case 'sgunsel':SGS.sel=null;sgDraw();break;
+    case 'sgpick':if(SGS.sel)await sgSend('draft_pick',{p_n:SGS.data.draft.picks.length,p_team:SGS.sel},()=>{SGS.sel=null});break;
+    case 'sgundo':SGS.undo=true;sgDraw();break;
+    case 'sgundono':SGS.undo=false;sgDraw();break;
+    case 'sgundook':SGS.undo=false;await sgSend('host_undo_draft',{p_count:SGS.data.draft.picks.length});break;
+  }
+}
+document.addEventListener('input',e=>{
+  if(e.target.id!=='sgName')return;
+  SGS.name=e.target.value;SGS.dirty=true;sgStore();
+  const b=$('[data-a=sgsave]'),n=SGS.teams.length;if(b)b.disabled=!(n>=SG.MIN&&SGS.champ);
+  if(n>=SG.MIN&&SGS.champ)$('#sgNote').textContent=`${n} teams · Not saved yet`;
+});
+document.addEventListener('change',e=>{if(e.target.id==='sgSeason'){SGS.season=+e.target.value;SGS.dirty=false;SGS.sel=null;sgLoad()}});
+/* While a draft is going, look for new picks every 15 seconds and when the page comes back. */
+async function sgWatch(){
+  const D=SGS.data&&SGS.data.draft;
+  if(document.hidden||SGS.busy||!state.user||state.tab!=='games'||state.mini!=='draft'||!SGS.data||SGS.data.locked&&!D||(D&&D.picks.length>=D.order.length*D.rounds))return;
+  const was=JSON.stringify(D);
+  if(await sgFetch()&&!SGS.busy&&JSON.stringify(SGS.data.draft)!==was){SGS.undo=false;sgDraw()}
+}
+setInterval(sgWatch,15000);
+document.addEventListener('visibilitychange',sgWatch);
 /* ---------- host status: when each job last ran, and the free-tier limits ---------- */
-const JOBS=[['cards','Team data',36*3600e3,'once a day'],['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['polls','Poll history',6*3600e3*2.5,'every 6 hours'],['rankings','Rankings',3*3600e3*4,'every 3 hours']];
+const JOBS=[['cards','Team data',36*3600e3,'once a day'],['odds','Lines',3*3600e3*2.5,'every 3 hours'],['scores','Scores',3600e3,'every 10 minutes'],['polls','Poll history',6*3600e3*2.5,'every 6 hours'],['rankings','Rankings',3*3600e3*4,'every 3 hours'],['season','Fatal Four and draft results',36*3600e3,'once a day']];
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts))/6e4));if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago'}
 function systemPanel(){
   const st=state.host.status;
@@ -1894,7 +2085,7 @@ function render(){
     const lc=liveCount();
     $('#nav').innerHTML=tabs.map(t=>`<button class="pen" type="button" data-a="tab" data-t="${t[0]}" ${state.tab===t[0]?'aria-current="page"':''}>${t[1]}${t[0]==='picks'&&lc?'<span class="livedot" role="img" aria-label="Games in progress"></span>':''}</button>`).join('');
     const V={picks:picksView,weeks:weeksView,leaderboard:boardView,polls:pollsView,games:gamesView,host:hostView};
-    app.innerHTML=state.tab==='picks'||state.tab==='weeks'||(state.tab==='games'&&(state.mini==='top25'||state.mini==='ballot'))||state.tab==='polls'?V[state.tab]():`<div class="narrow">${V[state.tab]()}</div>`;
+    app.innerHTML=state.tab==='picks'||state.tab==='weeks'||(state.tab==='games'&&['top25','ballot','fatal','draft'].includes(state.mini))||state.tab==='polls'?V[state.tab]():`<div class="narrow">${V[state.tab]()}</div>`;
     hideTip();
   }
   sizeHeader();
@@ -1915,7 +2106,7 @@ function signOut(msg){
   try{localStorage.removeItem('lcfl-token')}catch(e){}
   Object.assign(state,{user:null,token:null,picks:{},cache:{},results:[],weekList:[],weekInfo:null,week:'',tab:'picks',mini:null,liveWeeks:[],weekId:null,ranks:{}});
   S25.loaded=false;S25.cards=[];S25.run=null;
-  SP.loaded=false;SP.rows=[];SP.team=null;Object.assign(SB,{ready:false,saved:null,slots:BL.empty(),name:'',id:null,stash:null,view:'edit',open:null,del:null});
+  SP.loaded=false;SP.rows=[];SP.team=null;Object.assign(SB,{ready:false,saved:null,slots:BL.empty(),name:'',id:null,stash:null,view:'edit',open:null,del:null});sgReset();
   state.host={loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},mode:'reg',wk:0};
   FEED=[];FRIENDS=[];BOARD=[];CHAMPS=[];
   $('#codeInput').value='';$('#codeErr').textContent=msg||'';render();
@@ -1988,6 +2179,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,d=b.dataset;
   if(a.startsWith('t25')){t25Act(a,d);return}
   if(a.startsWith('mm')){mmAct(a,d);return}
+  if(a.startsWith('sg')){sgAct(a,d);return}
   if(a.startsWith('bal')){balAct(a,d);return}
   if(a.startsWith('poll')){pollAct(a,d,e);return}
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
@@ -2010,7 +2202,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='view'){state[d.k]=d.v;try{localStorage.setItem('lcfl-view',JSON.stringify({show:state.show}))}catch(x){}render();return}
   if(a==='pastweek'){state.pastWeek=d.w;render();return}
-  if(a==='mini'){state.mini=d.m||null;render();window.scrollTo(0,0);if(d.m==='top25')t25Load();if(d.m==='ballot')balLoad();return}
+  if(a==='mini'){state.mini=d.m||null;render();window.scrollTo(0,0);if(d.m==='top25')t25Load();if(d.m==='ballot')balLoad();if(d.m==='fatal'||d.m==='draft')sgLoad();return}
   if(a==='mine'){state.mineOpen=!state.mineOpen;render();return}
   if(a==='goto'){
     state.mineOpen=false;

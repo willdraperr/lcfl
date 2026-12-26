@@ -116,3 +116,18 @@ Run `013_polls_ballots.sql` once, after 012. It adds:
 - the two teams of each game in `season_results`, which the conference records on the Leaderboard need.
 
 Slot rules and scoring for the ballot are in `ballot-logic.js`, tested with `node --test scripts/ballot.test.mjs`.
+
+## Fatal Four and the win-total draft (migration 014)
+
+Run `014_fatal_four_draft.sql` once, after 013. It adds the two season-long mini games, starting with 2027.
+
+- `mg_seasons` has one row per season with the lock time, the first kickoff of Week 1. The "Update team data" workflow also runs
+  `node scripts/sync.mjs season`, which moves the lock to the real kickoff once the schedule is out, adds the next season
+  each February, and fills `team_seasons` with wins, playoff wins, semifinalists and the champion.
+- `fatal_entries` holds one bubble per player. The database hides other players' bubbles until the lock and refuses changes after it.
+  `fatal_log` keeps every save.
+- `drafts` and `draft_picks` hold the snake draft. The host starts it on the page, which draws a random order. The database checks
+  whose turn it is. The host can take back the last pick. A draft has to start before the lock but may finish after it.
+- Regular-season wins leave out conference title games. Each is worth 1 point, and each playoff win 2.
+
+Standings rules are in `season-logic.js`, tested with `node --test scripts/season.test.mjs`.

@@ -20,3 +20,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+      - run: node scripts/sync.mjs season
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
