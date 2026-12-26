@@ -1499,7 +1499,9 @@ function pollAct(a,d,e){
 
 /* ---------- pick record by conference: games between two teams of the same conference ---------- */
 const CONF_SHORT={'American Athletic':'American','Mid-American':'MAC','Mountain West':'Mountain West','Conference USA':'CUSA'};
+const SHOW_CONF=false;   // hidden for now: set to true to show it under the Leaderboard
 function confBoard(){
+  if(!SHOW_CONF)return '';
   const rows=(state.results||[]).filter(r=>r.away&&r.home);
   if(!rows.length||!S25.loaded)return '';
   const conf=t=>{const c=S25.byKey[kOf(t)];return c&&c.conf&&!/independent/i.test(c.conf)?c.conf:null};
@@ -1922,7 +1924,7 @@ document.addEventListener('click',e=>{
   if(a.startsWith('poll')){pollAct(a,d,e);return}
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
   if(a==='signout'){signOut();return}
-  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='polls')pollLoad();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();if(d.t==='leaderboard')t25Load();return}
+  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='polls')pollLoad();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();if(SHOW_CONF&&d.t==='leaderboard')t25Load();return}
   if(a==='win'){
     const g=FEED.find(x=>x.id===d.g);if(!g||status(g)!=='open')return;
     const prev=state.picks[g.id]||{w:null,s:null};
