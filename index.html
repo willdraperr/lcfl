@@ -525,9 +525,10 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 }
 
 /* pick record by conference */
-.cfh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:40px 0 10px}
+.cfh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:40px 0 10px}
 .cfh h2{font:900 24px/1.1 var(--serif);margin:0}
-.cfh span{font:600 13px var(--sans);color:var(--muted)}
+.cfh button{padding:3px 12px;font:600 13px var(--sans)}
+.cfh span{flex:1 1 100%;font:600 13px var(--sans);color:var(--muted)}
 .cfw{overflow-x:auto}
 .cft{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
 .cft th{padding:6px 8px;font:700 12px var(--sans);color:var(--muted);text-align:right;border-bottom:2px solid var(--fg)}
@@ -553,7 +554,7 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .plot .hn{fill:transparent}
 .plot .nd{stroke:var(--bg);stroke-width:2}
 .plot .nd.w{fill:var(--green)}.plot .nd.l{fill:var(--red)}.plot .nd.o{fill:var(--muted)}
-.plot .tm{cursor:pointer}
+.plot .tm{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .plot .tm:focus{outline:none}
 .plot .tm:focus-visible .nm{text-decoration:underline}
 .plot.hot .tm:not(.on){opacity:.22}
@@ -709,7 +710,7 @@ let FEED=[],FRIENDS=[],CHAMPS=[],BOARD=[];
 const LIMIT=12;
 const state={
   user:null,token:null,tab:'picks',rank:'pickem',open:{},week:'',weekInfo:null,theme:'light',mineOpen:false,pastWeek:null,pastYear:null,mini:null,
-  show:'all',accent:'orange',picks:{},loading:false,results:[],weekList:[],cache:{},liveWeeks:[],weekId:null,ranks:{},
+  show:'all',accent:'orange',confOpen:false,picks:{},loading:false,results:[],weekList:[],cache:{},liveWeeks:[],weekId:null,ranks:{},
   host:{loaded:false,feed:[],sel:new Set(),players:[],label:'',editId:null,lock:'noon',confirmDel:null,codes:{},champSeason:null,champPlayer:'',mode:'reg',wk:0}
 };
 const VALID={show:['all','open','live','final']};
@@ -1418,7 +1419,7 @@ const nodeKind=x=>!x.games.length?'o':x.games[x.games.length-1].w?'w':'l';
 function moveTxt(x,first){
   if(x.out)return 'Dropped out from #'+x.prev;
   if(x.prev==null)return first?'':'New this week';
-  const d=x.prev-x.rank;return d===0?'No change':d>0?`Up ${d} from #${x.prev}`:`Down ${-d} from #${x.prev}`;
+  const d=x.prev-x.rank;return d===0?'No change':`<span class="d ${d>0?'up':'dn'}" role="img" aria-label="${d>0?'Up':'Down'} ${Math.abs(d)}">${d>0?'▲':'▼'} ${Math.abs(d)}</span> from #${x.prev}`;
 }
 const noGame=i=>i===0?'First ranking':'No game';
 const NODE={w:(x,y)=>`<circle class="nd w" cx="${x}" cy="${y}" r="6"/>`,l:(x,y)=>`<path class="nd l" d="M${x} ${y-7.5}l7.5 7.5-7.5 7.5-7.5-7.5z"/>`,o:(x,y)=>`<circle class="nd o" cx="${x}" cy="${y}" r="4.5"/>`};
@@ -1474,7 +1475,7 @@ function pollsView(){
 }
 function pollLight(k){
   const s=$('#plot');if(!s)return;
-  k=k||SP.team;const on=[...s.querySelectorAll('.tm')].find(e=>e.dataset.k===k);
+  k=SP.team||k;const on=[...s.querySelectorAll('.tm')].find(e=>e.dataset.k===k);
   s.classList.toggle('hot',!!on);
   s.querySelectorAll('.tm.on').forEach(e=>{if(e!==on)e.classList.remove('on')});
   if(on)on.classList.add('on');
@@ -1490,22 +1491,26 @@ function pollTip(el){
   if(tp+h>vh-8)tp=l<r.right&&l+w>r.left?r.top-h-8:vh-h-8;
   tip.style.left=l+'px';tip.style.top=Math.max(8,tp)+'px';
 }
+/* A picked team stays lit, and only its points answer the pointer, until another team is picked or a click lands outside. */
+function pollPin(k){
+  SP.team=k;pollLight();
+  const on=k&&$('#plot .tm.on');
+  if(on&&on.nextElementSibling){const f=document.activeElement===on;on.parentNode.appendChild(on);if(f)on.focus({preventScroll:true})}   // on top, so no other line covers its points
+  const box=$('#plteam');if(box)box.innerHTML=pollPanel(PT.list,PT.teams.find(t=>t.k===k));
+}
+document.addEventListener('click',e=>{if(SP.team&&$('#plot')&&e.target.closest&&!e.target.closest('.plot .tm,#plteam,[data-a^="poll"]'))pollPin(null)});
 function pollAct(a,d,e){
-  if(a==='pollset'){SP.poll=d.v;render();pollLight();return}
-  if(a==='pollview'){SP.view=d.v;render();pollLight();return}
+  if(a==='pollset'){SP.poll=d.v;render();pollPin(SP.team);return}
+  if(a==='pollview'){SP.view=d.v;render();pollPin(SP.team);return}
   if(a==='pollteam'){
     const node=e.target.closest('.hn');
-    SP.team=SP.team===d.k&&!node?null:d.k;pollLight();
-    $('#plteam').innerHTML=pollPanel(PT.list,PT.teams.find(t=>t.k===SP.team));
-    if(node)pollTip(node);
+    pollPin(d.k);if(node)pollTip(node);
   }
 }
 
 /* ---------- pick record by conference: games between two teams of the same conference ---------- */
 const CONF_SHORT={'American Athletic':'American','Mid-American':'MAC','Mountain West':'Mountain West','Conference USA':'CUSA'};
-const SHOW_CONF=false;   // hidden for now: set to true to show it under the Leaderboard
 function confBoard(){
-  if(!SHOW_CONF)return '';
   const rows=(state.results||[]).filter(r=>r.away&&r.home);
   if(!rows.length||!S25.loaded)return '';
   const conf=t=>{const c=S25.byKey[kOf(t)];return c&&c.conf&&!/independent/i.test(c.conf)?c.conf:null};
@@ -1518,12 +1523,14 @@ function confBoard(){
     const s=b.p[r.player]||(b.p[r.player]={c:0,n:0});s.n++;if(v==='w')s.c++;
   }
   if(!by.size)return '';
+  const head=`<div class="cfh"><h2>By conference</h2><button class="ghost" type="button" data-a="confshow" aria-expanded="${state.confOpen}">${state.confOpen?'Hide':'Show'}</button>`;
+  if(!state.confOpen)return head+'</div>';
   const names=BOARD.map(p=>p.name),MIN=3;
   const body=[...by].sort((a,b)=>b[1].games.size-a[1].games.size||a[0].localeCompare(b[0])).map(([c,b])=>{
     const pct=n=>b.p[n]&&b.p[n].n>=MIN?b.p[n].c/b.p[n].n:-1,best=Math.max(...names.map(pct)),lead=names.filter(n=>pct(n)===best);
     return `<tr><td>${esc(CONF_SHORT[c]||c)}<i>${b.games.size} game${b.games.size===1?'':'s'}</i></td>${names.map(n=>{const s=b.p[n];return s?`<td${best>=0&&lead.length<names.length&&lead.includes(n)?' class="top"':''}>${rec(s)}<i>${Math.round(s.c/s.n*100)}%</i></td>`:'<td>–</td>'}).join('')}</tr>`;
   }).join('');
-  return `<div class="cfh"><h2>By conference</h2><span>${mode==='spread'?'Spread':'Pickem'} record in conference games. The best record is marked once someone has ${MIN} picks.</span></div>
+  return head+`<span>${mode==='spread'?'Spread':'Pickem'} record in conference games. The best record is marked once someone has ${MIN} picks.</span></div>
     <div class="cfw"><table class="cft"><thead><tr><th></th>${names.map(n=>`<th scope="col">${esc(lastName(n))}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
@@ -1721,6 +1728,7 @@ document.addEventListener('input',e=>{if(e.target.id==='balName'){SB.name=e.targ
 document.addEventListener('change',e=>{if(e.target.id==='balPoll'){SB.poll=e.target.value;render()}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&BD){balDrop(false);return}
+  if(e.key==='Escape'&&SP.team&&$('#plot')){pollPin(null);return}
   const s=e.target.classList&&e.target.classList.contains('bs')&&e.target;
   if(s&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
     e.preventDefault();const i=+s.dataset.slot,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=BL.SIZE)return;
@@ -1732,7 +1740,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse'||!e.target.closest||!$('#plot'))return;
   const tm=e.target.closest('.plot .tm'),n=e.target.closest('.hn');
-  pollLight(tm?tm.dataset.k:null);if(n)pollTip(n);
+  pollLight(tm?tm.dataset.k:null);if(n&&(!SP.team||tm.dataset.k===SP.team))pollTip(n);
 });
 
 /* ---------- host status: when each job last ran, and the free-tier limits ---------- */
@@ -1976,7 +1984,7 @@ document.addEventListener('click',e=>{
   if(a.startsWith('poll')){pollAct(a,d,e);return}
   if(a==='theme'){setTheme(state.theme==='dark'?'light':'dark');return}
   if(a==='signout'){signOut();return}
-  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='polls')pollLoad();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();if(SHOW_CONF&&d.t==='leaderboard')t25Load();return}
+  if(a==='tab'){state.tab=d.t;state.mini=null;render();window.scrollTo(0,0);if(d.t==='host')loadHost();else if(d.t==='polls')pollLoad();else if(d.t==='leaderboard'||d.t==='picks')refreshWeek();if(d.t==='leaderboard')t25Load();return}
   if(a==='win'){
     const g=FEED.find(x=>x.id===d.g);if(!g||status(g)!=='open')return;
     const prev=state.picks[g.id]||{w:null,s:null};
@@ -2007,6 +2015,7 @@ document.addEventListener('click',e=>{
   if(a==='keep'){api('ack_line',{p_game:d.g}).then(refreshWeek).catch(handleErr);return}
   if(a==='accent'){setAccent(d.c);return}
   if(a==='rank'){state.rank=d.m;render();return}
+  if(a==='confshow'){state.confOpen=!state.confOpen;try{localStorage.setItem('lcfl-conf',state.confOpen?'1':'')}catch(x){}render();return}
   if(a==='row'){state.open={...state.open,[d.n]:!state.open[d.n]};render();return}
   if(a==='feed'){
     const h=state.host;
@@ -2083,6 +2092,7 @@ document.addEventListener('keydown',e=>{
 $('#signinForm').addEventListener('submit',e=>{e.preventDefault();signIn($('#codeInput').value)});
 let saved=null;try{saved=localStorage.getItem('lcfl-theme')}catch(e){}
 if(saved!=='light'&&saved!=='dark')saved=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+try{state.confOpen=!!localStorage.getItem('lcfl-conf')}catch(e){}
 try{const a=localStorage.getItem('lcfl-accent');if(ACCENTS.some(x=>x[0]===a))state.accent=a}catch(e){}
 setTheme(saved);restore();
 setInterval(()=>{if(state.token&&!document.hidden&&['picks','leaderboard'].includes(state.tab))refreshWeek()},30000);
