@@ -576,18 +576,23 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .bsr .n{flex:1 1 150px;min-width:0;font:700 15px var(--sans);overflow:hidden;text-overflow:ellipsis}
 .bsr .n small{font:600 12px var(--sans);color:var(--muted);margin-left:8px;white-space:nowrap}
 .bsr button{padding:3px 12px;font:600 13px var(--sans)}
-.bcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
-.bslots{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(13,auto);grid-auto-flow:column;gap:6px 14px}
+.bcols{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;align-items:start}
+.bslots{position:relative;display:grid;gap:6px}
 .bs{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 6px 0 0;border:1.5px dashed var(--ui3);border-radius:6px;background:transparent;-webkit-user-select:none;user-select:none}
 .bs.full{border-style:solid;background:var(--bg2);cursor:grab}
 .bs.aim{border-color:var(--accent);border-style:solid}
-.bs.over{border-color:var(--accent);border-style:solid;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.bs.held,.bt1.held{border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.bs.held>*,.bt1.held>*{opacity:.7}
+.dragging,.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .bs .r{flex:none;width:30px;text-align:right;font:900 17px var(--serif);color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
 .bs.full .r{color:var(--fg)}
 .bs .t{flex:1 1 auto;min-width:0;font:700 14px/1.1 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bs .pickme{flex:1 1 auto;align-self:stretch;background:none;border:0;padding:0;cursor:pointer}
 .bs .x{flex:none;width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--muted);font:700 15px/1 var(--sans);cursor:pointer}
 .bs .x:hover{color:var(--fg)}
+.bs.full{touch-action:pan-y;-webkit-touch-callout:none}
+.bs .grab{flex:none;align-self:stretch;width:26px;display:grid;place-items:center;margin-right:-6px;touch-action:none;cursor:grab}
+@media (pointer:coarse){.bs .grab{width:38px}}
 .bpool{position:sticky;top:calc(var(--hh,96px) + 14px);max-height:calc(100vh - var(--hh,96px) - 28px);display:flex;flex-direction:column}
 .bpills{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}
 .bpills button{padding:3px 10px;font:600 13px var(--sans);color:var(--muted);border:1.5px solid var(--ui3);border-radius:999px;background:transparent}
@@ -596,15 +601,14 @@ button.mgr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .bt1{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 3px;border:1.5px solid transparent;border-radius:6px;background:none;color:var(--fg);font:600 11.5px/1.15 var(--sans);text-align:center;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bt1:hover{border-color:var(--ui3);background:var(--bg2)}
 .bt1 img,.bs img{pointer-events:none}
-.bt1.gone{opacity:.35}
-.bclone{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
+.bclone{position:fixed;left:0;top:0;z-index:40;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 8px;border:1.5px solid var(--accent);border-radius:6px;background:var(--bg);box-shadow:5px 5px 0 var(--ui3);font:700 14px var(--sans);white-space:nowrap;pointer-events:none;opacity:.92}
+.bclone.in{opacity:0}
 .bact{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 18px}
 .bact input{flex:0 1 240px;min-width:0;padding:6px 2px;font:700 16px var(--sans);color:var(--fg);background:transparent;border:0;border-bottom:2px solid var(--ui3);border-radius:0}
 .bact input:focus{outline:none;border-bottom-color:var(--accent)}
 .bnote{font:600 13px var(--sans);color:var(--muted)}
 .cmprow.pts{grid-template-columns:34px 38px minmax(0,1fr) 44px 44px 44px}
-@media (max-width:900px){.bslots{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
-@media (max-width:640px){.bcols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}.bs{height:38px;gap:5px;padding-right:2px}.bs .r{width:22px;font-size:15px}.bs .t{font-size:12px}.bteams{grid-template-columns:1fr 1fr}.bt1{font-size:10.5px}.bpool{display:contents}.bpills{grid-column:1/-1;order:-1;padding-bottom:4px}.bteams{position:sticky;top:calc(var(--hh,96px) + 8px);max-height:calc(100vh - var(--hh,96px) - 16px)}
+@media (max-width:640px){.bcols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}.bs{height:38px;gap:4px;padding-right:0}.bs .grab{width:30px;margin-right:0}.bs .r{width:22px;font-size:15px}.bs .t{font-size:12px}.bteams{grid-template-columns:1fr 1fr}.bt1{font-size:10.5px}.bpool{display:contents}.bpills{grid-column:1/-1;order:-1;padding-bottom:4px}.bteams{position:sticky;top:calc(var(--hh,96px) + 8px);max-height:calc(100vh - var(--hh,96px) - 16px)}
   .plr{grid-template-columns:70px 34px 44px minmax(0,1fr);gap:8px;font-size:13px}}
 </style>
 </head>
@@ -1546,6 +1550,17 @@ function balPool(){
   return keys.sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
 }
 function balHead(sub){return `<div class="back"><button class="ghost" type="button" data-a="${SB.view==='final'?'balback':'mini'}" data-m="">← ${SB.view==='final'?'Ballot':'Mini games'}</button></div><div class="head"><h1>${esc(sub)}</h1></div>`}
+/* ghost is the team being dragged, drawn where it would land. */
+function slotsHtml(slots,ghost){
+  return slots.map((k,i)=>k
+    ?`<div class="bs full${k===ghost?' held':SB.aim===i?' aim':''}" data-slot="${i}" data-bdrag="${esc(k)}" tabindex="0" role="group" aria-label="${i+1}, ${esc(nameOf(k))}. Up and down arrows move it."><span class="r">${i+1}</span>${helmet(nameOf(k),true)}<span class="t">${esc(nameOf(k))}</span><button class="x" type="button" data-a="balrm" data-i="${i}" aria-label="Remove ${esc(nameOf(k))}">×</button><span class="grab">${GRIP}</span></div>`
+    :`<div class="bs${SB.aim===i?' aim':''}" data-slot="${i}"><span class="r">${i+1}</span><button class="pickme" type="button" data-a="balaim" data-i="${i}" aria-pressed="${SB.aim===i}" aria-label="Fill slot ${i+1} next"></button></div>`).join('');
+}
+function teamsHtml(slots,ghost){
+  const used=new Set(slots),keys=balPool();
+  if(ghost&&!keys.includes(ghost)){keys.push(ghost);keys.sort((a,b)=>nameOf(a).localeCompare(nameOf(b)))}
+  return keys.filter(k=>!used.has(k)).map(k=>`<button class="bt1${k===ghost?' held':''}" type="button" data-a="baladd" data-k="${k}" data-bdrag="${esc(k)}">${helmet(nameOf(k),true)}<span>${esc(nameOf(k))}</span></button>`).join('');
+}
 function ballotView(){
   if(!S25.loaded||SB.saved==null)return balHead('Top 25 ballot')+`<p class="empty">${S25.err?esc(S25.err):'Loading'}</p>`;
   if(!S25.order.length)return balHead('Top 25 ballot')+'<p class="empty">Team data has not loaded yet.</p>';
@@ -1554,19 +1569,15 @@ function ballotView(){
   const saved=SB.saved.length?`<div class="bsaved">${SB.saved.map(b=>SB.del===b.id
     ?`<div class="bsr"><span class="n">Delete ${esc(b.name)}?</span><button class="ghost" type="button" data-a="baldelok" data-id="${b.id}">Delete</button><button class="ghost" type="button" data-a="baldelno">Keep</button></div>`
     :`<div class="bsr"><span class="n">${esc(b.name)}<small>${balDate(b.updated_at)}</small></span><button class="ghost" type="button" data-a="balopen" data-id="${b.id}">Open</button><button class="ghost" type="button" data-a="baldel" data-id="${b.id}">Delete</button></div>`).join('')}</div>`:'';
-  const slots=SB.slots.map((k,i)=>k
-    ?`<div class="bs full${SB.aim===i?' aim':''}" data-slot="${i}" data-bdrag="${esc(k)}" tabindex="0" role="group" aria-label="${i+1}, ${esc(nameOf(k))}. Up and down arrows move it."><span class="r">${i+1}</span>${helmet(nameOf(k),true)}<span class="t">${esc(nameOf(k))}</span><button class="x" type="button" data-a="balrm" data-i="${i}" aria-label="Remove ${esc(nameOf(k))}">×</button>${GRIP}</div>`
-    :`<div class="bs${SB.aim===i?' aim':''}" data-slot="${i}"><span class="r">${i+1}</span><button class="pickme" type="button" data-a="balaim" data-i="${i}" aria-pressed="${SB.aim===i}" aria-label="Fill slot ${i+1} next"></button></div>`).join('');
   const confs=[...new Set(S25.order.map(k=>S25.byKey[k].conf||'Independent'))].sort((a,b)=>{const P=['SEC','Big Ten','Big 12','ACC'],r=c=>P.indexOf(c)<0?9:P.indexOf(c);return r(a)-r(b)||a.localeCompare(b)});
   const pill=(a,v,on,l)=>`<button type="button" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
-  const used=new Set(SB.slots);
   return balHead('Top 25 ballot')+saved+`<div class="bact"><input id="balName" aria-label="Name of this ranking" placeholder="Name this ranking" maxlength="60" value="${esc(SB.name)}">
       <button class="btn" type="button" data-a="balpub"${full&&!noRoom&&!SB.busy?'':' disabled'}>${SB.id?'Publish changes':'Publish'}</button>
       <button class="ghost" type="button" data-a="balclear"${n||SB.id?'':' disabled'}>${SB.id?'Start a new one':'Clear'}</button>
       <span class="bnote">${SB.err?esc(SB.err):noRoom?'You have 3 saved rankings. Delete one to publish this.':n+' of 25'}</span></div>
-    <div class="bcols"><div class="bslots" id="bslots">${slots}</div>
+    <div class="bcols"><div class="bslots" id="bslots">${slotsHtml(SB.slots)}</div>
     <div class="bpool"><div class="bpills" role="group" aria-label="Show teams">${pill('ballikely','1',SB.likely,'Likely ranked')}${confs.map(c=>pill('balconf',c,SB.confs.includes(c),CONF_SHORT[c]||c.replace('FBS Independents','Independent'))).join('')}</div>
-      <div class="bteams" id="bteams">${balPool().filter(k=>!used.has(k)).map(k=>`<button class="bt1" type="button" data-a="baladd" data-k="${k}" data-bdrag="${esc(k)}">${helmet(nameOf(k),true)}<span>${esc(nameOf(k))}</span></button>`).join('')}</div></div></div>`;
+      <div class="bteams" id="bteams">${teamsHtml(SB.slots)}</div></div></div>`;
 }
 function balFinal(b){
   const keys=b.teams,ap=pollsOf('ap').slice().reverse();
@@ -1622,43 +1633,84 @@ async function balAct(a,d){
   }catch(e){handleErr(e)}
   SB.busy=false;render();
 }
-/* Dragging a helmet. A mouse can drag from anywhere on it. On a touch screen a sideways pull picks a team up from the
-   list, so up and down still scrolls, and a team already in a slot moves by its grip. */
+/* Dragging a team. The ghost follows the pointer until it is over a slot or the team list. There it snaps in, and the
+   other teams move to show exactly what a drop would do. Every preview starts from the ballot as it was at pick up.
+   A mouse can drag from anywhere on a team. On a touch screen a sideways pull picks a team up, so up and down still
+   scrolls, and the grip on a filled slot drags in any direction. */
 let BD=null;
 document.addEventListener('pointerdown',e=>{
   if(e.button!==0||BD)return;
   const el=e.target.closest&&e.target.closest('[data-bdrag]');if(!el||e.target.closest('.x'))return;
-  if(e.pointerType==='touch'&&el.dataset.slot!=null&&!e.target.closest('.grip'))return;
-  BD={k:el.dataset.bdrag,el,x:e.clientX,y:e.clientY,on:false,to:null,id:e.pointerId};
+  BD={k:el.dataset.bdrag,x:e.clientX,y:e.clientY,on:false,at:'',id:e.pointerId,sideways:e.pointerType==='touch'&&!e.target.closest('.grab')};
 });
+/* Where the pointer is: a slot number, 'pool', or null. Uses the layout, not what is under the pointer, because teams slide about. */
+function balSpot(){
+  const list=$('#bslots'),pool=$('#bteams');if(!list||!pool)return null;
+  const inside=(r,m)=>BD.x>=r.left-m&&BD.x<=r.right+m&&BD.y>=r.top-m&&BD.y<=r.bottom+m,a=list.getBoundingClientRect(),b=pool.getBoundingClientRect();
+  if(inside(a,4)){
+    const y=BD.y-a.top;let best=0,bd=Infinity;
+    [...list.children].forEach((c,i)=>{const d=Math.abs(y-(c.offsetTop+c.offsetHeight/2));if(d<bd){bd=d;best=i}});
+    return best;
+  }
+  return inside({left:b.left,right:b.right,top:b.top,bottom:Math.max(b.bottom,Math.min(a.bottom,window.innerHeight))},8)?'pool':null;
+}
+function balAfter(to){
+  const at=SB.slots.indexOf(BD.k);
+  if(to===null)return SB.slots;
+  if(to==='pool')return at<0?SB.slots:BL.remove(SB.slots,at);
+  return BL.place(SB.slots,BD.k,to);
+}
+/* Redraw both lists for a possible drop and slide every team from its old place to its new one. */
+function balPreview(slots){
+  const list=$('#bslots'),pool=$('#bteams');if(!list||!pool)return;
+  const all=()=>[...document.querySelectorAll('.bcols [data-bdrag]')],from=new Map(all().map(e=>[e.dataset.bdrag,e.getBoundingClientRect()])),y=pool.scrollTop;
+  list.innerHTML=slotsHtml(slots,BD.k);pool.innerHTML=teamsHtml(slots,BD.k);pool.scrollTop=y;
+  const g=pool.querySelector('.held');
+  if(g&&BD.at==='pool'){const a=g.getBoundingClientRect(),b=pool.getBoundingClientRect();if(a.top<b.top)pool.scrollTop-=b.top-a.top;else{const low=Math.min(b.bottom,window.innerHeight-8);if(a.bottom>low)pool.scrollTop+=a.bottom-low}}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const e of all()){
+    const a=from.get(e.dataset.bdrag),b=e.getBoundingClientRect();if(!a||e.dataset.bdrag===BD.k)continue;
+    const dx=a.left-b.left,dy=a.top-b.top;
+    if((dx||dy)&&Math.abs(a.width-b.width)<2)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:140,easing:'ease-out'});
+  }
+}
 function balOver(){
-  const hit=document.elementFromPoint(BD.x,BD.y),s=hit&&hit.closest('.bs');
-  if(BD.over&&BD.over!==s)BD.over.classList.remove('over');
-  BD.over=s||null;BD.to=s?+s.dataset.slot:null;if(s)s.classList.add('over');
+  const to=balSpot();
+  if(to===BD.at)return;
+  BD.at=to;BD.clone.classList.toggle('in',to!==null&&!(to==='pool'&&SB.slots.indexOf(BD.k)<0));   // still in the list it came from: keep following the pointer
+  
+  balPreview(balAfter(to));
+  const g=document.querySelector('.bcols .held');           // a snapped ghost that is off screen would leave nothing to see
+  if(g&&g.getBoundingClientRect().top>window.innerHeight-20)BD.clone.classList.remove('in');
 }
 function balScroll(){
   if(!BD||!BD.on)return;
-  const top=($('.top')||{}).offsetHeight||0,h=window.innerHeight,z=60,v=BD.y<top+z?-1:BD.y>h-z?1:0;
-  if(v){window.scrollBy(0,v*10);balOver()}
+  const top=($('.top')||{}).offsetHeight||0,h=window.innerHeight,z=60,v=BD.y<top+z?-1:BD.y>h-z?1:0,list=$('#bslots');
+  if(v&&list){const r=list.getBoundingClientRect();if(BD.x<=r.right+20&&(v<0?r.top<top+20:r.bottom>h-20)){window.scrollBy(0,v*10);balOver()}}
   requestAnimationFrame(balScroll);
 }
 document.addEventListener('pointermove',e=>{
   if(!BD||e.pointerId!==BD.id)return;
   if(!BD.on){
-    if(Math.hypot(e.clientX-BD.x,e.clientY-BD.y)<6)return;
-    BD.on=true;BD.el.classList.add('gone');
-    const c=document.createElement('div');c.className='bclone';c.innerHTML=helmet(nameOf(BD.k));document.body.appendChild(c);BD.clone=c;
+    const dx=Math.abs(e.clientX-BD.x),dy=Math.abs(e.clientY-BD.y);
+    if(Math.hypot(dx,dy)<6)return;
+    if(BD.sideways&&dy>dx){BD=null;return}                    // an up or down swipe is a scroll
+    BD.on=true;BD.at='';SB.aim=null;
+    try{document.body.setPointerCapture(BD.id)}catch(x){}      // the lists are redrawn during the drag, so the page keeps the pointer
+    document.documentElement.classList.add('dragging');
+    const c=document.createElement('div');c.className='bclone';c.innerHTML=helmet(nameOf(BD.k),true)+`<span>${esc(nameOf(BD.k))}</span>`;document.body.appendChild(c);BD.clone=c;
     requestAnimationFrame(balScroll);
   }
   BD.x=e.clientX;BD.y=e.clientY;
-  BD.clone.style.transform=`translate(${BD.x-BD.clone.offsetWidth/2}px,${BD.y-BD.clone.offsetHeight/2}px)`;
+  BD.clone.style.transform=`translate(${BD.x-28}px,${BD.y-BD.clone.offsetHeight/2}px)`;
   balOver();
 });
 function balDrop(commit){
-  const D=BD;if(!D)return;BD=null;if(!D.on)return;
-  D.clone.remove();D.el.classList.remove('gone');if(D.over)D.over.classList.remove('over');
-  BDROP=Date.now();
-  if(commit&&D.to!=null)balPut(D.k,D.to);
+  const D=BD;if(!D)return;
+  if(!D.on){BD=null;return}
+  const next=commit?balAfter(D.at===''?null:D.at):SB.slots;
+  BD=null;D.clone.remove();document.documentElement.classList.remove('dragging');
+  BDROP=Date.now();SB.slots=next;balDraw();
 }
 let BDROP=0;
 document.addEventListener('pointerup',()=>balDrop(true));
